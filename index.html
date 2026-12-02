@@ -25,15 +25,17 @@ body {
   width: 64px;
   height: 64px;
   background: #0B0D11;
+  border: none;
+  padding: 0;
   transform: translate(-50%, -50%);
-  text-decoration: none;
   cursor: pointer;
   z-index: 50;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   box-shadow: 0 10px 28px rgba(11, 13, 17, 0.16);
   transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+              box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.24s ease;
   outline: none;
 }
 
@@ -64,6 +66,241 @@ body {
   transform: translate(-50%, -50%) scale(0.92);
 }
 
+.black-square.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.75);
+}
+
+/* Minimalist Role Chooser Modal */
+.chooser-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.72);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+
+.chooser-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chooser-card {
+  width: 100%;
+  max-width: 320px;
+  background: #FFFFFF;
+  border: 1.5px solid #0B0D11;
+  box-shadow: 0 22px 54px rgba(11, 13, 17, 0.14);
+  padding: 18px 18px 16px 18px;
+  box-sizing: border-box;
+  transform: scale(0.9) translateY(8px);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chooser-backdrop.is-open .chooser-card {
+  transform: scale(1) translateY(0);
+}
+
+.chooser-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #E3E6EE;
+}
+
+.chooser-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0B0D11;
+}
+
+.chooser-title::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: #0B0D11;
+  display: inline-block;
+}
+
+.chooser-close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  font-family: monospace;
+  font-size: 16px;
+  line-height: 1;
+  color: #6C7280;
+  cursor: pointer;
+  padding: 2px 5px;
+}
+
+.chooser-close:hover {
+  color: #0B0D11;
+}
+
+.role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.role-btn {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  background: #FFFFFF;
+  border: 1px solid #D5DAE4;
+  padding: 12px 13px;
+  cursor: pointer;
+  font-family: monospace;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.role-btn:hover,
+.role-btn:focus-visible {
+  border-color: #0B0D11;
+  background: #F6F8FC;
+  transform: translateX(2px);
+  outline: none;
+}
+
+.role-btn.is-presenter:hover,
+.role-btn.is-presenter:focus-visible {
+  border-color: #1A47C8;
+  background: #EEF3FE;
+}
+
+.role-name {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0B0D11;
+}
+
+.role-desc {
+  display: block;
+  font-size: 11px;
+  color: #6C7280;
+  margin-top: 2px;
+}
+
+.role-arrow {
+  font-size: 14px;
+  color: #6C7280;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.role-btn:hover .role-arrow {
+  transform: translateX(3px);
+  color: #0B0D11;
+}
+
+.role-btn.is-presenter:hover .role-arrow {
+  color: #1A47C8;
+}
+
+/* Inline Presenter Passphrase Step */
+.pass-panel {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pass-panel.is-active {
+  display: flex;
+}
+
+.role-list.is-hidden {
+  display: none;
+}
+
+.pass-label {
+  font-size: 12px;
+  color: #3E4452;
+  line-height: 1.45;
+}
+
+.pass-input {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: monospace;
+  font-size: 16px;
+  padding: 10px 11px;
+  border: 1.5px solid #C4C9D6;
+  background: #F6F8FC;
+  color: #0B0D11;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.pass-input:focus {
+  border-color: #1A47C8;
+  background: #FFFFFF;
+}
+
+.pass-err {
+  font-size: 11px;
+  color: #DF3B2B;
+  min-height: 15px;
+}
+
+.pass-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pass-btn {
+  appearance: none;
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 9px 13px;
+  border: 1px solid #C4C9D6;
+  background: #FFFFFF;
+  color: #3E4452;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pass-btn:hover {
+  border-color: #0B0D11;
+  color: #0B0D11;
+}
+
+.pass-btn.primary {
+  flex: 1;
+  background: #0B0D11;
+  border-color: #0B0D11;
+  color: #FFFFFF;
+}
+
+.pass-btn.primary:hover {
+  background: #1A47C8;
+  border-color: #1A47C8;
+}
+
+/* Fullscreen expanding portal overlay */
 .portal-overlay {
   position: fixed;
   inset: 0;
@@ -129,49 +366,215 @@ body {
 
 <body>
 	nothing to see here
-<a id="talk-square" class="black-square" href="stringy-gravity/" aria-label="Open presentation"></a>
+
+<button id="talk-square" class="black-square" type="button" aria-label="Open talk options"></button>
+
+<div id="chooser-backdrop" class="chooser-backdrop" aria-hidden="true">
+  <div class="chooser-card" role="dialog" aria-modal="true" aria-label="Select view mode">
+    <div class="chooser-head">
+      <span id="chooser-title" class="chooser-title">Select Mode</span>
+      <button id="chooser-close" class="chooser-close" type="button" aria-label="Close">&times;</button>
+    </div>
+
+    <div id="role-list" class="role-list">
+      <button type="button" class="role-btn" id="btn-audience">
+        <span>
+          <span class="role-name">Audience</span>
+          <span class="role-desc">Follow live or explore freely</span>
+        </span>
+        <span class="role-arrow">&rarr;</span>
+      </button>
+
+      <button type="button" class="role-btn" id="btn-monitor">
+        <span>
+          <span class="role-name">Monitor</span>
+          <span class="role-desc">Clean screen locked to presenter</span>
+        </span>
+        <span class="role-arrow">&rarr;</span>
+      </button>
+
+      <button type="button" class="role-btn is-presenter" id="btn-presenter">
+        <span>
+          <span class="role-name">Presenter</span>
+          <span class="role-desc">Speaker notes &amp; live remote</span>
+        </span>
+        <span class="role-arrow">&rarr;</span>
+      </button>
+    </div>
+
+    <form id="pass-panel" class="pass-panel">
+      <div class="pass-label">Enter presenter passphrase to unlock speaker notes and live control.</div>
+      <input id="home-pass-input" class="pass-input" type="password" placeholder="Passphrase" autocomplete="off" />
+      <div id="home-pass-err" class="pass-err"></div>
+      <div class="pass-actions">
+        <button type="button" class="pass-btn" id="btn-pass-back">&larr; Back</button>
+        <button type="submit" class="pass-btn primary" id="btn-pass-submit">Unlock &rarr;</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div class="portal-overlay" aria-hidden="true">
   <div id="portal-expander" class="portal-expander"></div>
 </div>
 
+<script src="stringy-gravity/data/presenter_key.js"></script>
 <script>
 (function () {
   var sq = document.getElementById("talk-square");
+  var backdrop = document.getElementById("chooser-backdrop");
+  var closeBtn = document.getElementById("chooser-close");
+  var titleEl = document.getElementById("chooser-title");
+  var roleList = document.getElementById("role-list");
+  var passPanel = document.getElementById("pass-panel");
+  var passInput = document.getElementById("home-pass-input");
+  var passErr = document.getElementById("home-pass-err");
+  var passSubmit = document.getElementById("btn-pass-submit");
   var exp = document.getElementById("portal-expander");
   var busy = false;
 
-  function resetPortal() {
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function verifyPresenterPassphrase(passphrase) {
+    var cfg = window.PRESENTER_CONFIG;
+    if (!cfg || !window.crypto || !crypto.subtle) return false;
+    var enc = new TextEncoder();
+    var baseKey = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(passphrase),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    var aesKey = await crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: b64ToBytes(cfg.salt),
+        iterations: cfg.iterations || 250000,
+        hash: "SHA-256"
+      },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+    await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(cfg.iv) },
+      aesKey,
+      b64ToBytes(cfg.encryptedPrivateKey)
+    );
+    return true;
+  }
+
+  function showRoles() {
+    titleEl.textContent = "Select Mode";
+    roleList.classList.remove("is-hidden");
+    passPanel.classList.remove("is-active");
+    passErr.textContent = "";
+    passInput.value = "";
+  }
+
+  function openChooser() {
+    if (busy) return;
+    showRoles();
+    sq.classList.add("is-hidden");
+    backdrop.classList.add("is-open");
+    backdrop.setAttribute("aria-hidden", "false");
+  }
+
+  function closeChooser() {
+    if (busy) return;
+    backdrop.classList.remove("is-open");
+    backdrop.setAttribute("aria-hidden", "true");
+    sq.classList.remove("is-hidden");
+  }
+
+  function launchPortal(targetUrl) {
+    if (busy) return;
+    busy = true;
+    backdrop.classList.remove("is-open");
+    sq.classList.add("is-hidden");
+
+    exp.classList.remove("is-launching");
+    void exp.offsetWidth;
+    exp.classList.add("is-launching");
+
+    try { sessionStorage.setItem("portalEnter", "1"); } catch (err) {}
+
+    setTimeout(function () {
+      window.location.href = targetUrl;
+    }, 640);
+  }
+
+  function resetAll() {
     busy = false;
-    if (exp) exp.classList.remove("is-launching");
-    if (sq) sq.style.opacity = "";
+    exp.classList.remove("is-launching");
+    backdrop.classList.remove("is-open");
+    backdrop.setAttribute("aria-hidden", "true");
+    sq.classList.remove("is-hidden");
+    showRoles();
   }
 
-  window.addEventListener("pageshow", resetPortal);
+  window.addEventListener("pageshow", resetAll);
 
-  if (sq && exp) {
-    sq.addEventListener("click", function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      if (busy) return;
-      busy = true;
+  sq.addEventListener("click", openChooser);
+  closeBtn.addEventListener("click", closeChooser);
+  backdrop.addEventListener("click", function (e) {
+    if (e.target === backdrop) closeChooser();
+  });
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && backdrop.classList.contains("is-open")) {
+      closeChooser();
+    }
+  });
 
-      var rect = sq.getBoundingClientRect();
-      exp.style.width = rect.width + "px";
-      exp.style.height = rect.height + "px";
+  document.getElementById("btn-audience").addEventListener("click", function () {
+    try { sessionStorage.removeItem("presenterPass"); } catch (err) {}
+    launchPortal("stringy-gravity/");
+  });
 
-      sq.style.opacity = "0";
-      exp.classList.remove("is-launching");
-      void exp.offsetWidth;
-      exp.classList.add("is-launching");
+  document.getElementById("btn-monitor").addEventListener("click", function () {
+    try { sessionStorage.removeItem("presenterPass"); } catch (err) {}
+    launchPortal("stringy-gravity/?projector");
+  });
 
-      try { sessionStorage.setItem("portalEnter", "1"); } catch (err) {}
+  document.getElementById("btn-presenter").addEventListener("click", function () {
+    titleEl.textContent = "Presenter";
+    roleList.classList.add("is-hidden");
+    passPanel.classList.add("is-active");
+    passErr.textContent = "";
+    passInput.value = "";
+    setTimeout(function () { passInput.focus(); }, 60);
+  });
 
-      setTimeout(function () {
-        window.location.href = sq.getAttribute("href");
-      }, 640);
-    });
-  }
+  document.getElementById("btn-pass-back").addEventListener("click", showRoles);
+
+  passPanel.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var val = passInput.value.trim();
+    if (!val) {
+      passErr.textContent = "Please enter passphrase.";
+      return;
+    }
+    passSubmit.disabled = true;
+    passSubmit.textContent = "Checking...";
+    passErr.textContent = "";
+    try {
+      await verifyPresenterPassphrase(val);
+      try { sessionStorage.setItem("presenterPass", val); } catch (err) {}
+      launchPortal("stringy-gravity/");
+    } catch (err) {
+      passErr.textContent = "Incorrect passphrase.";
+      passInput.select();
+      passSubmit.disabled = false;
+      passSubmit.textContent = "Unlock \u2192";
+    }
+  });
 })();
 </script>
 </body>
