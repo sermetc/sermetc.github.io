@@ -214,6 +214,12 @@
 
     return {
       isReady: () => ready && ws && ws.readyState === 1,
+      ensureConnected: () => {
+        if (!ws || ws.readyState === 2 || ws.readyState === 3) {
+          clearTimeout(reconnTimer);
+          connect();
+        }
+      },
       publish: (str) => {
         if (!ready || !ws || ws.readyState !== 1) return false;
         try {
@@ -310,19 +316,66 @@
   }
 
   // ========================================================================
-  // Publish (Presenter -> ntfy.sh)
+  // Dual-Channel Publish:
+  //   1. Instant (~35ms, ZERO rate limit) over ECDSA-signed MQTT WSS!
+  //   2. Rate-limit-safe coalesced backup (max 1 POST / 1.5s) to ntfy.sh
+  //      for port-443 firewalls & late-join cache (never spammed by slider!).
   // ========================================================================
-  async function publishSigned(payloadObj) {
-    if (!privKey || !isBroadcasting) return;
+  let ntfyBackoffUntil = 0;
+  let ntfyCoalesceTimer = null;
+  let ntfyPendingEnvelope = null;
+  let lastNtfyPostAt = 0;
+
+  async function flushNtfyBackup() {
+    const envStr = ntfyPendingEnvelope;
+    ntfyPendingEnvelope = null;
+    if (!envStr) return;
+    if (Date.now() < ntfyBackoffUntil) return;
+    lastNtfyPostAt = Date.now();
     try {
-      const envelope = await signPayload(privKey, payloadObj);
-      await fetch(`${cfg.relay}/${cfg.channel}`, {
+      const resp = await fetch(`${cfg.relay}/${cfg.channel}`, {
         method: "POST",
-        body: JSON.stringify(envelope),
+        body: envStr,
       });
-      setSyncLog(`Synced · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
+      if (resp.status === 429) {
+        ntfyBackoffUntil = Date.now() + 25000;
+        if (!(pointerBus && pointerBus.isReady())) {
+          setSyncLog("Rate-limited · using live WS");
+        }
+        return;
+      }
+      if (resp.ok && !(pointerBus && pointerBus.isReady())) {
+        setSyncLog(`Synced (HTTP) · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
+      }
     } catch (_) {
-      setSyncLog("Offline / sync retry needed");
+      if (!(pointerBus && pointerBus.isReady())) {
+        setSyncLog("Offline · retrying...");
+      }
+    }
+  }
+
+  function scheduleNtfyBackup(envStr, immediate = false) {
+    ntfyPendingEnvelope = envStr;
+    clearTimeout(ntfyCoalesceTimer);
+    const wait = immediate ? 0 : Math.max(0, 1500 - (Date.now() - lastNtfyPostAt));
+    ntfyCoalesceTimer = setTimeout(flushNtfyBackup, wait);
+  }
+
+  async function publishSigned(payloadObj, opts = {}) {
+    if (!privKey || (!isBroadcasting && !opts.force)) return;
+    const envelope = await signPayload(privKey, payloadObj);
+    const envStr = JSON.stringify(envelope);
+
+    // 1. Primary: Instant real-time delivery via MQTT WSS (zero rate limit!)
+    const sentWs = pointerBus && pointerBus.publish(envStr);
+    if (sentWs) {
+      setSyncLog(`Live WS · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
+    }
+
+    // 2. Secondary: Rate-limit-safe coalesced backup to ntfy.sh
+    // Skip ntfy completely for high-frequency slider/pointer streams when WS is up!
+    if (!opts.wsOnly || !sentWs) {
+      scheduleNtfyBackup(envStr, !!opts.immediate);
     }
   }
 
@@ -331,7 +384,7 @@
     await publishSigned(getCurrentStateObj());
   }
 
-  async function publishActionNow(action, val) {
+  async function publishActionNow(action, val, opts = {}) {
     applyInteractiveAction(action, val);
     if (!isPresenter || !isBroadcasting) return;
     const idx = Reveal.getIndices();
@@ -346,7 +399,7 @@
       qt: qaPtrEnabled ? qaToken : "",
       ts: Date.now(),
       seq: ++seq,
-    });
+    }, opts);
   }
 
   async function publishQaPtrState() {
@@ -361,7 +414,7 @@
       qt: qaPtrEnabled ? qaToken : "",
       ts: Date.now(),
       seq: ++seq,
-    });
+    }, { immediate: true });
   }
 
   // ========================================================================
@@ -560,23 +613,35 @@
     }
   }
 
-  async function handleIncomingPointerRaw(rawStr) {
+  async function handleIncomingBusRaw(rawStr) {
     try {
       const obj = JSON.parse(rawStr);
-      // 1. ECDSA-signed Presenter pointer envelope { p, s }
+      // 0. Late-joiner hello -> live Presenter replies immediately over WS!
+      if (obj && obj.type === "hello") {
+        if (isPresenter && isBroadcasting && privKey) {
+          const env = await signPayload(privKey, getCurrentStateObj());
+          if (pointerBus) pointerBus.publish(JSON.stringify(env));
+        }
+        return;
+      }
+      // 1. ECDSA-signed Presenter envelope { p, s } (slides, actions, qa-ptr, end, OR laser!)
       if (obj && typeof obj.p === "string" && typeof obj.s === "string") {
-        if (isPresenter && presenterLaserOn) return; // already rendered locally
         if (!pubKey) return;
         const verified = await verifyEnvelope(pubKey, obj);
-        if (!verified || verified.r !== "p") return;
-        if (Math.abs(Date.now() - verified.ts) > 15000) return;
-        updateLaserTarget("presenter", "p", verified.x, verified.y, !!verified.on, !!verified.pg);
+        if (!verified) return;
+        if (verified.r === "p") {
+          if (isPresenter && presenterLaserOn) return;
+          if (Math.abs(Date.now() - verified.ts) > 60000) return;
+          updateLaserTarget("presenter", "p", verified.x, verified.y, !!verified.on, !!verified.pg);
+        } else if (verified.type) {
+          handleVerifiedMessage(verified, false);
+        }
         return;
       }
       // 2. Token-gated Audience Q&A pointer { r: "a", tok, id, x, y, on }
       if (obj && obj.r === "a") {
         if (!qaPtrEnabled || !qaToken || obj.tok !== qaToken) return;
-        if (obj.id === myClientId && audiencePointing) return; // already rendered locally
+        if (obj.id === myClientId && audiencePointing) return;
         updateLaserTarget(obj.id || "qa", "a", obj.x, obj.y, !!obj.on, !!obj.pg);
       }
     } catch (_) {}
@@ -697,7 +762,7 @@
 
   function handleVerifiedMessage(msg, isInitialPoll) {
     if (!msg || typeof msg.ts !== "number") return;
-    if (msg.ts < lastAppliedTs) return;
+    if (msg.ts <= lastAppliedTs) return;
     if (Date.now() - msg.ts > 3 * 3600 * 1000) return;
 
     lastAppliedTs = msg.ts;
@@ -756,8 +821,31 @@
       return;
     }
 
-    // Start fast MQTT WSS pointer bus on dedicated subtopic
-    pointerBus = createPointerBus(`${cfg.channel}/ptr`, handleIncomingPointerRaw);
+    // Start fast MQTT WSS bus for instant slide sync + slider + laser pointers!
+    pointerBus = createPointerBus(`${cfg.channel}/ptr`, handleIncomingBusRaw);
+
+    // Ask any live Presenter for immediate current state once WS connects
+    setTimeout(() => {
+      if (!isPresenter && pointerBus && pointerBus.isReady()) {
+        pointerBus.publish(JSON.stringify({ type: "hello", id: myClientId }));
+      }
+    }, 900);
+
+    // Reconnect immediately if iOS/mobile suspends tab and user returns
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && pointerBus) {
+        pointerBus.ensureConnected();
+        if (isPresenter && isBroadcasting) {
+          setTimeout(publishStateNow, 450);
+        } else {
+          setTimeout(() => {
+            if (pointerBus && pointerBus.isReady()) {
+              pointerBus.publish(JSON.stringify({ type: "hello", id: myClientId }));
+            }
+          }, 500);
+        }
+      }
+    });
 
     // 1. Poll recent cached state
     try {
@@ -1107,10 +1195,7 @@
     elQaPtrLbl.textContent = "Audience Ptr: OFF";
 
     if (privKey) {
-      try {
-        const envelope = await signPayload(privKey, { type: "end", ts: Date.now(), seq: ++seq });
-        await fetch(`${cfg.relay}/${cfg.channel}`, { method: "POST", body: JSON.stringify(envelope) });
-      } catch (_) {}
+      await publishSigned({ type: "end", ts: Date.now(), seq: ++seq }, { force: true, immediate: true });
     }
     pauseTimer();
     isPresenter = false;
@@ -1195,7 +1280,12 @@
         valLbl.textContent = v === 0 ? "off" : `ln(1/d)=${v}`;
         applyInteractiveAction("edge-slider", v);
         clearTimeout(sliderThrottle);
-        sliderThrottle = setTimeout(() => publishActionNow("edge-slider", v), 130);
+        // Stream smoothly at ~20 Hz over WS-only (never triggers ntfy 429 rate limits!)
+        sliderThrottle = setTimeout(() => publishActionNow("edge-slider", v, { wsOnly: true }), 45);
+      });
+      sl.addEventListener("change", () => {
+        const v = parseInt(sl.value, 10);
+        publishActionNow("edge-slider", v, { wsOnly: true });
       });
     }
 
