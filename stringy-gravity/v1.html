@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Equilibria and Flat-Universe Evolution in O(D,D)-Complete Cosmology</title>
+
+  <!-- 100% Self-contained offline-ready Reveal.js & KaTeX -->
+  <link rel="stylesheet" href="vendor/reveal/reset.css" />
+  <link rel="stylesheet" href="vendor/reveal/reveal.min.css" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="styles/theme.css" />
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ================================================================
+           SLIDE 1: ASYMMETRIC SWISS EDITORIAL COVER
+           ================================================================ -->
+      <section class="title-slide" data-transition="fade">
+        <div class="title-left">
+          <div class="title-kicker">
+            <span>Double Field Theory &middot; String Cosmology</span>
+          </div>
+
+          <div>
+            <h1 class="title-main">
+              Equilibria and flat-universe evolution in <span class="accent">$O(D,D)$-complete cosmology</span> with GR-compatible matter
+            </h1>
+            <p class="title-subtitle">
+              Complete phase-space classification with dynamical magnetic $H$-flux and global late-time attractors on the critical line $\lambda = 1 - 3w$.
+            </p>
+          </div>
+
+          <div class="title-meta-block">
+            <p class="title-authors">
+              <span class="presenter">Sermet &Ccedil;a&#287;an</span>
+            </p>
+            <p class="title-affil">
+              Department of Physics &nbsp;&middot;&nbsp; Istanbul Technical University
+            </p>
+            <div class="title-footer-pills">
+              <span class="pill">$\lambda^{\text{GR}} = 1 - 3w$</span>
+              <span class="pill">Dynamical $H$-flux</span>
+              <span class="pill">8 Configurations &middot; 40 Equilibria</span>
+              <span class="pill">Global Flat Endpoints</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="title-right">
+          <div class="title-backdrop" id="title-backdrop-svg"></div>
+          <div class="title-right-caption">
+            <strong>Base-System Flow $(x, \Omega_h)$</strong>
+            Exact integral curves of Eq. (14) with invariant flat parabola $\Omega_k = 0$ and dilaton vacua $V_\pm$.
+          </div>
+        </div>
+
+        <aside class="notes">
+          [0:00–1:00] Welcome everyone. Today I will present our work on the phase-space structure and flat-universe evolution of O(D,D)-complete cosmology on the GR-compatible critical line, keeping the magnetic H-flux dynamical throughout.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 2: MOTIVATION & THREE CENTRAL QUESTIONS
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span class="active">Overview</span>
+            <span>01 Setup</span>
+            <span>02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span>04 Flat Flow</span>
+            <span>05 Context</span>
+          </div>
+          <span>$O(D,D)$-Complete Cosmology</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">Why $O(D,D)$-Complete Cosmology?</h2>
+          </div>
+          <span class="slide-tag">Stringy Gravity &amp; Matter Coupling</span>
+        </div>
+
+        <div class="slide-body-center">
+          <!-- Compact theory pipeline strip -->
+          <div class="card card-navy" style="display:flex; align-items:center; justify-content:space-between; padding:14px 28px;">
+            <div style="text-align:center;">
+              <div style="font-family:var(--font-display); font-weight:700; color:var(--pine); font-size:18px;">Double Field Theory</div>
+              <div class="small-note">NS&ndash;NS sector $(g_{\mu\nu}, B_{\mu\nu}, \phi)$</div>
+            </div>
+            <div style="font-size:20px; color:var(--copper); font-weight:700;">&rarr;</div>
+            <div style="text-align:center;">
+              <div style="font-family:var(--font-display); font-weight:700; color:var(--pine); font-size:18px;">Einstein Double Field Eqns</div>
+              <div class="small-note">Manifest $T$-duality covariance</div>
+            </div>
+            <div style="font-size:20px; color:var(--copper); font-weight:700;">&rarr;</div>
+            <div style="text-align:center;">
+              <div style="font-family:var(--font-display); font-weight:700; color:var(--pine); font-size:18px;">$O(D,D)$ Friedmann Eqns</div>
+              <div class="small-note">Matter carries <strong>$(w, \lambda)$</strong></div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="question-card fragment fade-up">
+              <div class="q-num">01</div>
+              <div class="q-heading">Complete Equilibrium Map with Flux?</div>
+              <div class="q-body">
+                Earlier autonomous analyses set the magnetic $H$-flux to zero. What changes when $h \neq 0$ is kept dynamical across all matter combinations?
+              </div>
+              <div class="q-footer" style="color:var(--pine);">&rarr; Propositions 1 &amp; 2, Remark 1</div>
+            </div>
+
+            <div class="question-card q-accent fragment fade-up">
+              <div class="q-num">02</div>
+              <div class="q-heading">Are GR Solutions Late-Time Attractors?</div>
+              <div class="q-body">
+                Angus et al. (2020) found exact GR-like solutions on the critical line $\lambda = 1 - 3w$ and asked whether they attract the late-time dynamics.
+              </div>
+              <div class="q-footer" style="color:var(--copper);">&rarr; Proposition 3 (all flat orbits)</div>
+            </div>
+
+            <div class="question-card q-teal fragment fade-up">
+              <div class="q-num">03</div>
+              <div class="q-heading">Does a GR Endpoint Guarantee GR History?</div>
+              <div class="q-body">
+                Even when a universe approaches a GR-like sink, how do the stiff dilaton-flux sector and string coupling shape the intermediate matter era?
+              </div>
+              <div class="q-footer" style="color:var(--cobalt);">&rarr; Matter bound &amp; $g_s$ scaling</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [1:00–2:30] Double Field Theory unifies the metric, Kalb-Ramond B-field, and dilaton in a T-duality covariant framework. Its homogeneous isotropic reduction gives the O(D,D)-complete Friedmann equations (Angus et al. 2020), where each matter component carries both an equation of state w and a dilaton charge lambda. Here are the three focused questions we answer in this talk.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SECTION DIVIDER I — SETUP & AUTONOMOUS SYSTEM
+           ================================================================ -->
+      <section class="section-divider" data-transition="fade">
+        <div class="divider-left">
+          <div>
+            <div class="divider-kicker">Part One</div>
+            <h2 class="divider-title">Equations &amp;<br />Autonomous System</h2>
+            <p class="divider-sub">String-frame Friedmann equations, the GR-compatible critical line, and Hubble-normalized variables.</p>
+          </div>
+          <div class="divider-progress">
+            <div class="divider-step active">01 Setup</div>
+            <div class="divider-step">02 Equilibria</div>
+            <div class="divider-step">03 Infinity</div>
+            <div class="divider-step">04 Flat Flow</div>
+            <div class="divider-step">05 Context</div>
+          </div>
+        </div>
+        <div class="divider-right">
+          <svg class="divider-bg-svg" viewBox="0 0 460 720" preserveAspectRatio="none">
+            <path d="M 0 580 Q 200 280 460 360" fill="none" stroke="#A6C2BB" stroke-width="2.2" class="anim-trace" />
+            <path d="M 0 640 Q 230 350 460 220" fill="none" stroke="#E26D47" stroke-width="2.2" stroke-dasharray="8 6" class="anim-sweep delay-1" />
+          </svg>
+          <div class="divider-num-big">01</div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 3: O(D,D) FRIEDMANN EQUATIONS & CRITICAL LINE
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span class="active">01 Setup</span>
+            <span>02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span>04 Flat Flow</span>
+            <span>05 Context</span>
+          </div>
+          <span>String Frame &middot; 4D FLRW</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">$O(D,D)$ Friedmann Equations &amp; Critical Line</h2>
+          </div>
+          <span class="slide-tag">Eqs. (1)&ndash;(7) &middot; Table 1</span>
+        </div>
+
+        <div class="grid-55-45">
+          <!-- Left: Equations -->
+          <div class="col-stack-center">
+            <div class="card card-compact">
+              <span class="card-label">String-Frame Field Equations</span>
+              <div style="font-size:16.5px; line-height:1.25;">
+                $$\begin{aligned}
+                \frac{8\pi G}{3}\sum_i \rho_i e^{2\phi} + \color{#C84B24}{\frac{h^2}{12a^6}} &= H^2 - 2\dot\phi H + \frac{2}{3}\dot\phi^2 + \frac{k}{a^2} \\
+                \frac{4\pi G}{3}\sum_i (\rho_i + 3p_i)e^{2\phi} + \color{#C84B24}{\frac{h^2}{6a^6}} &= -H^2 - \dot H + \dot\phi H - \frac{2}{3}\dot\phi^2 + \ddot\phi \\
+                \frac{8\pi G}{3}\sum_i \!\left(1 - \frac{\lambda_i}{2}\right)\rho_i e^{2\phi} &= -H^2 - \dot H + \frac{2}{3}\ddot\phi
+                \end{aligned}$$
+              </div>
+            </div>
+
+            <div class="card card-compact card-navy fragment fade-up">
+              <span class="card-label">Continuity &amp; GR-Compatible Critical Line</span>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                <div style="font-size:16.5px;">$\rho_i e^{2\phi} \propto a^{-3(1+w_i)} e^{(2-\lambda_i)\phi}$</div>
+                <div class="eq-box burgundy" style="padding:6px 14px; font-size:17.5px; font-weight:600;">
+                  $\lambda^{\text{GR}} = 1 - 3w$
+                </div>
+              </div>
+              <div class="small-note" style="margin-top:7px;">
+                Constant-$\phi$, $h=0$ reproduces GR Friedmann equations &mdash; ordinary matter does <strong>not</strong> source $\ddot\phi$.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Source table & 8 configurations -->
+          <div class="col-stack-center">
+            <table class="academic">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th class="center">$w$</th>
+                  <th class="center">$\lambda$</th>
+                  <th class="center">Var.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Dust</strong> ($m$)</td>
+                  <td class="center">$0$</td>
+                  <td class="center">$1$</td>
+                  <td class="center">$\Omega_m$</td>
+                </tr>
+                <tr>
+                  <td><strong>Radiation</strong> ($r$)</td>
+                  <td class="center">$1/3$</td>
+                  <td class="center">$0$</td>
+                  <td class="center">$\Omega_r$</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>Vacuum</strong> ($\Lambda$)*</td>
+                  <td class="center">$-1$</td>
+                  <td class="center">$4$</td>
+                  <td class="center">$\Omega_\Lambda$</td>
+                </tr>
+                <tr>
+                  <td><strong>$H$-flux</strong> (always kept)</td>
+                  <td class="center">$1$</td>
+                  <td class="center">$2$</td>
+                  <td class="center">$\Omega_h$</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="card card-compact card-amber fragment fade-up" style="font-size:14.5px;">
+              <strong style="color:var(--ochre);">*Note on $(w,\lambda)=(-1,4)$:</strong>
+              Phenomenological Einstein-frame CC &mdash; distinct from the $O(D,D)$ CC ($\lambda=2$).
+            </div>
+
+            <div class="card card-compact fragment fade-up">
+              <span class="card-label">8 Configurations &middot; Phase-Space Dim $2 + |I|$</span>
+              <div style="display:flex; align-items:center; justify-content:space-between; font-family:var(--font-mono); font-size:12px; color:var(--pine); margin-top:4px;">
+                <span><strong>2D:</strong> base</span>
+                <span><strong>3D:</strong> $m,\; r,\; \Lambda$</span>
+                <span><strong>4D:</strong> $m{+}r,\; m{+}\Lambda,\; r{+}\Lambda$</span>
+                <span><strong>5D:</strong> $m{+}r{+}\Lambda$</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [2:30–4:30] Here are the two-derivative O(D,D)-complete Friedmann equations in the string frame. Notice the space-filling magnetic H-flux h^2/12a^6 in copper — we retain it dynamically in every configuration. Requiring constant-dilaton solutions to match GR fixes the critical line lambda = 1 - 3w. Important caveat: for w=-1 this gives lambda=4, which acts as an Einstein-frame cosmological constant, distinct from the O(D,D)-symmetric CC (lambda=2). Together with dust and radiation, subsets I of {m,r,Lambda} give 8 configurations of dimension 2 to 5.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 4: HUBBLE-NORMALIZED VARIABLES & AUTONOMOUS SYSTEM
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span class="active">01 Setup</span>
+            <span>02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span>04 Flat Flow</span>
+            <span>05 Context</span>
+          </div>
+          <span>$N = \ln a$ &middot; $H \neq 0$</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">Hubble-Normalized Autonomous System</h2>
+          </div>
+          <span class="slide-tag">Eqs. (4)&ndash;(16)</span>
+        </div>
+
+        <div class="slide-body-center">
+          <!-- Top Variable Strip -->
+          <div class="eq-box highlight" style="padding:11px 18px;">
+            $$x \equiv \frac{\dot\phi}{H}, \qquad \Omega_h \equiv \frac{h^2}{12 a^6 H^2}, \qquad \Omega_i \equiv \frac{8\pi G}{3}\frac{\rho_i e^{2\phi}}{H^2}, \qquad \Omega_k = 1 - \Omega_h - \sum_i \Omega_i - 2x + \frac{2}{3}x^2$$
+          </div>
+
+          <div class="grid-2" style="align-items:center;">
+            <!-- Left: Autonomous Equations (tight fit, zero blank bottom!) -->
+            <div class="card">
+              <span class="card-label">Flow in e-fold Time ($' = d/dN$)</span>
+              <div style="font-size:17.5px; margin-top:6px;">
+                $$\begin{aligned}
+                x' &= 6\Omega_h - 3x + 2x^2 - x\mathcal{H} \\
+                \Omega_h' &= -2(3 + \mathcal{H})\,\Omega_h \\
+                \Omega_i' &= \big[-3(1+w_i) + (2-\lambda_i)x - 2\mathcal{H}\big]\,\Omega_i
+                \end{aligned}$$
+              </div>
+              <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--rule); font-size:15px; color:var(--ink-secondary); text-align:center;">
+                $\mathcal{H} \equiv \dfrac{\dot H}{H^2} = 4\Omega_h - \tfrac{1}{2}\Omega_m - \Omega_r + \Omega_\Lambda - 1 - 2x + \tfrac{4}{3}x^2$
+              </div>
+            </div>
+
+            <!-- Right: Key Structural Properties -->
+            <div class="col-stack">
+              <div class="card card-compact card-navy fragment fade-up">
+                <span class="card-label">Exact Curvature Conservation</span>
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:17px;">$\Omega_k' = -2(1 + \mathcal{H})\,\Omega_k$</span>
+                  <span class="badge badge-navy">$\Omega_k = 0$ invariant</span>
+                </div>
+                <div class="small-note" style="margin-top:5px;">
+                  Any equilibrium with $\Omega_k \neq 0$ must coast ($q = -1 - \mathcal{H} = 0$).
+                </div>
+              </div>
+
+              <div class="card card-compact card-burgundy fragment fade-up">
+                <span class="card-label burgundy">Diagonal Flux Eigenvalue</span>
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:17px;">$\mu_h = -2(3+\mathcal{H}) = 2(q - 2)$</span>
+                  <span class="badge badge-source">stable if $q < 2$</span>
+                </div>
+                <div class="small-note" style="margin-top:5px;">
+                  Whenever $\Omega_a = 0$, its growth rate is an exact Jacobian eigenvalue.
+                </div>
+              </div>
+
+              <div class="card card-compact card-teal fragment fade-up">
+                <span class="card-label teal">Physical Domain &amp; Time Orientation</span>
+                <ul class="clean-list compact teal">
+                  <li><strong>Admissible:</strong> $H \neq 0$, $\;\Omega_h \ge 0$ (real $h$), $\;\Omega_i \ge 0$.</li>
+                  <li>Contracting copies of $N$-sinks are local <em>past</em> attractors in cosmic time.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [4:30–6:00] Introducing standard string-frame Hubble-normalized variables, we eliminate curvature via the Friedmann constraint. Three structural properties immediately pay off: (1) Omega_k = 0 is exactly invariant, and curved equilibria must have q=0. (2) At any zero-density face, the growth rate is an exact Jacobian eigenvalue; for the flux this is mu_h = 2(q-2), negative whenever q < 2. (3) Stability is computed in N = ln a; on the contracting branch H < 0, increasing N is backward cosmic time.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SECTION DIVIDER II — FINITE EQUILIBRIA & ROLE OF FLUX
+           ================================================================ -->
+      <section class="section-divider" data-transition="fade">
+        <div class="divider-left">
+          <div>
+            <div class="divider-kicker">Part Two</div>
+            <h2 class="divider-title">Finite Equilibria &amp;<br />The Flux Surprise</h2>
+            <p class="divider-sub">Why a vanishing equilibrium density still alters phase-space stability, and the complete 40-entry classification.</p>
+          </div>
+          <div class="divider-progress">
+            <div class="divider-step done">01 Setup</div>
+            <div class="divider-step active">02 Equilibria</div>
+            <div class="divider-step">03 Infinity</div>
+            <div class="divider-step">04 Flat Flow</div>
+            <div class="divider-step">05 Context</div>
+          </div>
+        </div>
+        <div class="divider-right">
+          <svg class="divider-bg-svg" viewBox="0 0 460 720" preserveAspectRatio="none">
+            <circle cx="230" cy="360" r="190" fill="none" stroke="#A6C2BB" stroke-width="1.8" class="anim-trace" />
+            <circle cx="230" cy="360" r="115" fill="none" stroke="#E26D47" stroke-width="2" stroke-dasharray="6 6" class="anim-sweep delay-1" />
+            <line x1="20" y1="360" x2="440" y2="360" stroke="#FFFFFF" stroke-width="1" />
+          </svg>
+          <div class="divider-num-big">02</div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 5: BASE SYSTEM & FLUX SURPRISE (FIG 1a)
+           ================================================================ -->
+      <section data-transition="fade" id="slide-fig1a">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span>01 Setup</span>
+            <span class="active">02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span>04 Flat Flow</span>
+            <span>05 Context</span>
+          </div>
+          <span>Fig. 1(a) &middot; Remark 1</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">Base System $(x, \Omega_h)$ &amp; The Flux Surprise</h2>
+          </div>
+          <span class="slide-tag">Hover fixed points for spectra</span>
+        </div>
+
+        <div class="grid-60-40">
+          <!-- Left: Exact Live-Animated SVG Phase Portrait -->
+          <div class="plot-card">
+            <div class="plot-card-header">
+              <span class="plot-title">Phase Portrait: Base System</span>
+              <div class="plot-legend">
+                <span class="plot-legend-item"><svg width="11" height="11"><circle cx="5.5" cy="5.5" r="4.5" fill="#1F7A5A"/></svg> Sink</span>
+                <span class="plot-legend-item"><svg width="11" height="11"><circle cx="5.5" cy="5.5" r="4.2" fill="#FFF" stroke="#B97A12" stroke-width="2.2"/></svg> Saddle</span>
+                <span class="plot-legend-item"><svg width="11" height="11"><path d="M2 2 L9 9 M9 2 L2 9" stroke="#C84B24" stroke-width="2.2"/></svg> Unphys.</span>
+                <span class="plot-legend-item"><svg width="18" height="8"><line x1="0" y1="4" x2="18" y2="4" stroke="#1E5AA8" stroke-width="2.4" stroke-dasharray="4 3"/></svg> $\Omega_k=0$</span>
+              </div>
+            </div>
+            <div class="plot-canvas" id="chart-fig1a"></div>
+          </div>
+
+          <!-- Right: Key Takeaways (vertically centered, tight cards) -->
+          <div class="col-stack-center">
+            <div class="card card-compact">
+              <span class="card-label">Three Physical Equilibria ($\Omega_h = 0$)</span>
+              <ul class="clean-list compact">
+                <li><strong>B1 (Milne):</strong> $x=0$, $\Omega_k=1$, $q=0$ &nbsp;<span class="badge badge-sink">sink</span></li>
+                <li><strong>B2 ($V_-$):</strong> $x_- = \tfrac{3-\sqrt{3}}{2}$, decelerating &nbsp;<span class="badge badge-saddle">saddle</span></li>
+                <li><strong>B3 ($V_+$):</strong> $x_+ = \tfrac{3+\sqrt{3}}{2}$, superinflation &nbsp;<span class="badge badge-sink">sink</span></li>
+              </ul>
+            </div>
+
+            <div class="card card-compact card-navy fragment fade-up">
+              <span class="card-label">No Equilibrium Has $\Omega_h > 0$</span>
+              <div style="font-size:16px; line-height:1.45;">
+                $\Omega_h \neq 0 \implies \mathcal{H} = -3 \implies \Omega_h = -\dfrac{x^2}{3} \le 0$
+              </div>
+              <div class="small-note" style="margin-top:4px;">
+                Only root $(1, -1/3)$ is unphysical (imaginary $h$).
+              </div>
+            </div>
+
+            <div class="card card-compact card-burgundy fragment fade-up" id="frag-flux-surprise">
+              <span class="card-label burgundy">Remark 1 &middot; Why Flux Still Matters</span>
+              <ul class="clean-list compact burgundy">
+                <li>In $\Omega_h = 0$, $V_-$ is a <strong>source</strong>.</li>
+                <li>Dynamical flux adds $\mu_h = -6 + 2\sqrt{3} < 0$ &mdash; its <strong>only stable direction</strong>!</li>
+                <li>Turns $V_-$ into a <strong>saddle</strong>: orbits with $h \neq 0$ cannot emerge from $V_-$.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [6:00–8:00] Here is the exact phase portrait of the base system (x, Omega_h) with live flow tracers moving toward increasing N. Hover over any point if you want to check eigenvalues during Q&A. First result: Omega_h vanishes at every physical finite equilibrium, because a nonzero flux requires Hcal = -3, forcing Omega_h = -x^2/3 <= 0. Second result — and click forward to trigger the copper flux pulse into B2 — even though Omega_h=0 at B2, keeping flux dynamical introduces its single stable eigenvalue mu_h = -6 + 2 sqrt(3) < 0. Physically, a nonzero H-field bounds the dilaton from below, so an orbit with h != 0 cannot emerge from the weakly coupled decelerating vacuum V_-.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 6: SINGLE EXTENSIONS & FLUX-FREE PLANE (FIG 1b)
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span>01 Setup</span>
+            <span class="active">02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span>04 Flat Flow</span>
+            <span>05 Context</span>
+          </div>
+          <span>Fig. 1(b) &middot; Table 2</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">Single Extensions: GR Epochs &amp; $w = -1$ Plane</h2>
+          </div>
+          <span class="slide-tag">3D Systems: $m, r, \Lambda$</span>
+        </div>
+
+        <div class="grid-55-45">
+          <!-- Left: Exact Live-Animated SVG Fig 1(b) -->
+          <div class="plot-card">
+            <div class="plot-card-header">
+              <span class="plot-title">Flux-Free Plane $\Omega_h = 0$ ($w=-1, \lambda=4$)</span>
+              <div class="plot-legend">
+                <span class="plot-legend-item"><svg width="11" height="11"><circle cx="5.5" cy="5.5" r="4.5" fill="#1F7A5A"/></svg> Sink</span>
+                <span class="plot-legend-item"><svg width="11" height="11"><circle cx="5.5" cy="5.5" r="4.2" fill="#FFF" stroke="#B97A12" stroke-width="2.2"/></svg> Saddle</span>
+                <span class="plot-legend-item"><svg width="11" height="11"><path d="M5.5 1 L10 5.5 L5.5 10 L1 5.5 Z" fill="#C84B24"/></svg> Source (in plane)</span>
+              </div>
+            </div>
+            <div class="plot-canvas" id="chart-fig1b"></div>
+          </div>
+
+          <!-- Right: Single extension highlights (centered tightly!) -->
+          <div class="col-stack-center">
+            <div class="card card-compact card-amber fragment fade-up">
+              <span class="card-label amber">Transient GR Epochs: M4 &amp; R4</span>
+              <div style="font-size:16px; margin-bottom:5px;">
+                $x = \Omega_h = \Omega_k = 0,\quad \Omega_A = 1$ &nbsp;<span class="badge badge-saddle">saddles</span>
+              </div>
+              <ul class="clean-list compact">
+                <li>Unstable <strong>purely along curvature</strong> ($\lambda_{\text{inst}} = 1, 2$: GR flatness instability).</li>
+                <li>Dilaton velocity $x$ &amp; flux $\Omega_h$ <strong>decay</strong>!</li>
+              </ul>
+            </div>
+
+            <div class="card card-compact card-teal fragment fade-up">
+              <span class="card-label teal">De Sitter-Like Attractor: L5</span>
+              <div style="font-size:16px;">
+                $x = 0,\; \Omega_\Lambda = 1,\; q = -1$ &nbsp;<span class="badge badge-sink">sink</span>
+              </div>
+              <div class="small-note" style="margin-top:4px;">
+                Eigenvalues $(-6, -3, -2)$ &mdash; stable in full phase space.
+              </div>
+            </div>
+
+            <div class="card card-compact card-navy fragment fade-up">
+              <span class="card-label">Milne &amp; Closed Scaling L4</span>
+              <ul class="clean-list compact">
+                <li><strong>Milne:</strong> <span class="badge badge-sink">sink</span> in $m, r$ &nbsp;&rarr;&nbsp; <span class="badge badge-saddle">saddle</span> when $\Lambda$ is present ($+2$).</li>
+                <li><strong>L4:</strong> $(x,\Omega_\Lambda,\Omega_k) = (1, \tfrac{2}{3}, -1)$ &mdash; closed, coasting <span class="badge badge-saddle">saddle</span>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [8:00–9:45] Adding a single ordinary component introduces the corresponding constant-dilaton GR epoch: M4 for dust, R4 for radiation, and L5 for the (-1,4) vacuum component. Crucially, M4 and R4 are saddles whose only unstable direction in single extensions is spatial curvature — the familiar GR flatness instability — while dilaton and flux perturbations decay. In the w=-1 plane shown on the left, live tracers radiate out of L2 (which looks like a source only because Omega_h=0 is suppressed; in full 3D it is a saddle) and converge into L5 and L3. We also find a new closed coasting saddle L4 at x=1, Omega_Lambda=2/3.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 7: COMPLETE FINITE INVENTORY & COEXISTENCE SETS (PROP 1)
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span>01 Setup</span>
+            <span class="active">02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span>04 Flat Flow</span>
+            <span>05 Context</span>
+          </div>
+          <span>Proposition 1 &middot; Tables 3 &amp; 4</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">Complete Finite Classification &amp; Static Sets</h2>
+          </div>
+          <span class="slide-tag">40 Physical / 68 SymPy Branches</span>
+        </div>
+
+        <div class="grid-55-45">
+          <!-- Left: Compact 8-configuration matrix -->
+          <div class="col-stack-center">
+            <table class="academic" style="font-size:13.8px;">
+              <thead>
+                <tr>
+                  <th>Config.</th>
+                  <th class="center">Dim</th>
+                  <th class="center">Phys.</th>
+                  <th class="center">R4</th>
+                  <th class="center">M4</th>
+                  <th class="center">L5</th>
+                  <th class="center">Coexist.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>base</td><td class="center">2</td><td class="center">3</td><td class="center"><span class="dash">&ndash;</span></td><td class="center"><span class="dash">&ndash;</span></td><td class="center"><span class="dash">&ndash;</span></td><td class="center"><span class="dash">&ndash;</span></td></tr>
+                <tr><td>$m$</td><td class="center">3</td><td class="center">4</td><td class="center"><span class="dash">&ndash;</span></td><td class="center"><span class="chk">&#10003;</span></td><td class="center"><span class="dash">&ndash;</span></td><td class="center"><span class="dash">&ndash;</span></td></tr>
+                <tr><td>$r$</td><td class="center">3</td><td class="center">4</td><td class="center"><span class="chk">&#10003;</span></td><td class="center"><span class="dash">&ndash;</span></td><td class="center"><span class="dash">&ndash;</span></td><td class="center"><span class="dash">&ndash;</span></td></tr>
+                <tr><td>$\Lambda$</td><td class="center">3</td><td class="center">5</td><td class="center"><span class="dash">&ndash;</span></td><td class="center"><span class="dash">&ndash;</span></td><td class="center"><span class="chk">&#10003;</span></td><td class="center">L4</td></tr>
+                <tr><td>$m+r$</td><td class="center">4</td><td class="center">5</td><td class="center"><span class="chk">&#10003;</span></td><td class="center"><span class="chk">&#10003;</span></td><td class="center"><span class="dash">&ndash;</span></td><td class="center" style="color:var(--copper); font-weight:700;">empty</td></tr>
+                <tr class="row-highlight"><td>$m+\Lambda$</td><td class="center">4</td><td class="center">6</td><td class="center"><span class="dash">&ndash;</span></td><td class="center"><span class="chk">&#10003;</span></td><td class="center"><span class="chk">&#10003;</span></td><td class="center"><strong>C1</strong></td></tr>
+                <tr class="row-highlight"><td>$r+\Lambda$</td><td class="center">4</td><td class="center">6</td><td class="center"><span class="chk">&#10003;</span></td><td class="center"><span class="dash">&ndash;</span></td><td class="center"><span class="chk">&#10003;</span></td><td class="center"><strong>C2</strong></td></tr>
+                <tr class="row-highlight"><td>$m+r+\Lambda$</td><td class="center">5</td><td class="center">7</td><td class="center"><span class="chk">&#10003;</span></td><td class="center"><span class="chk">&#10003;</span></td><td class="center"><span class="chk">&#10003;</span></td><td class="center"><strong>C3</strong></td></tr>
+                <tr class="row-total"><td>Total</td><td class="center">&mdash;</td><td class="center">40</td><td colspan="4" class="center" style="font-weight:500; font-size:12.5px;">Verified against all 68 SymPy algebraic branches</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Right: Proposition 1 & C1-C3 physical meaning -->
+          <div class="col-stack-center">
+            <div class="card card-compact card-navy">
+              <span class="card-label">Proposition 1 &middot; Exact Exhaustiveness</span>
+              <div style="font-size:15.8px; line-height:1.44;">
+                Every physical finite equilibrium has $\Omega_h = 0$ and belongs to:
+                <strong>B1&ndash;B3</strong>, the present GR epochs (<strong>M4, R4, L5</strong>), or <strong>L4 / C1&ndash;C3</strong>.
+              </div>
+            </div>
+
+            <div class="card card-compact card-burgundy fragment fade-up">
+              <span class="card-label burgundy">Coexistence Sets C1&ndash;C3 ($x = 1,\; q = 0$)</span>
+              <div class="eq-box" style="margin:6px 0 8px 0; padding:7px 12px; font-size:17px;">
+                $$\Omega_\Lambda = \frac{1}{2}\Omega_m + \Omega_r + \frac{2}{3} \qquad (\Omega_k < 0)$$
+              </div>
+              <ul class="clean-list compact burgundy">
+                <li><strong>Einstein-frame static:</strong> $x=1 \implies a_E = a e^{-\phi} = \text{const}$ while $\phi$ rolls (stiff term $S = 1/3$).</li>
+                <li>Normally hyperbolic <strong>saddle sets</strong> (endpoint L4).</li>
+                <li><strong>No $m+r$ set:</strong> requires $\Omega_r = -\tfrac{1}{2}\Omega_m - \tfrac{2}{3} < 0$.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [9:45–11:15] Proposition 1 completes the entire finite classification across all 8 configurations, giving 40 physical entries out of 68 symbolic branches verified independently with SymPy. In double and triple extensions containing Lambda, L4 expands into continuous closed coexistence sets C1, C2, and C3 obeying Omega_Lambda = 1/2 Omega_m + Omega_r + 2/3 at x=1. Because x=1 means dot{phi} = H, the Einstein-frame scale factor a_E = a e^{-phi} is strictly constant: these are Einstein-frame static universes with a rolling scalar field, and they are normally hyperbolic saddle sets. Notice also that no physical dust-radiation coexistence point exists.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SECTION DIVIDER III — ASYMPTOTIC CHARTS & PAST SOURCES
+           ================================================================ -->
+      <section class="section-divider" data-transition="fade">
+        <div class="divider-left">
+          <div>
+            <div class="divider-kicker">Part Three</div>
+            <h2 class="divider-title">Asymptotic Charts &amp;<br />Past Sources</h2>
+            <p class="divider-sub">Compactifying infinity, resolving Einstein static saddles, and proving no physical source exists in $H > 0$.</p>
+          </div>
+          <div class="divider-progress">
+            <div class="divider-step done">01 Setup</div>
+            <div class="divider-step done">02 Equilibria</div>
+            <div class="divider-step active">03 Infinity</div>
+            <div class="divider-step">04 Flat Flow</div>
+            <div class="divider-step">05 Context</div>
+          </div>
+        </div>
+        <div class="divider-right">
+          <svg class="divider-bg-svg" viewBox="0 0 460 720" preserveAspectRatio="none">
+            <path d="M 40 660 C 180 540 220 340 230 60" fill="none" stroke="#A6C2BB" stroke-width="2.2" class="anim-trace" />
+            <path d="M 420 660 C 280 540 240 340 230 60" fill="none" stroke="#E26D47" stroke-width="2.2" stroke-dasharray="7 6" class="anim-sweep delay-1" />
+          </svg>
+          <div class="divider-num-big">03</div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 8: ASYMPTOTIC CHARTS, PROP 2 & REMARK 2 (LIVE BOUNCE!)
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span>01 Setup</span>
+            <span>02 Equilibria</span>
+            <span class="active">03 Infinity</span>
+            <span>04 Flat Flow</span>
+            <span>05 Context</span>
+          </div>
+          <span>Proposition 2 &middot; Remark 2</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">No Physical Past Sources &amp; Crossings of $H = 0$</h2>
+          </div>
+          <span class="slide-tag">Section 6 &middot; Table 5</span>
+        </div>
+
+        <div class="slide-body-center" style="gap:15px;">
+          <!-- Top: Two Compactification Families -->
+          <div class="grid-2">
+            <div class="card card-compact">
+              <span class="card-label">1. Weighted Large-$|x|$ Charts ($\sigma = \pm 1$)</span>
+              <div style="font-size:15.5px; margin-bottom:6px;">
+                $x = \sigma/r, \quad Z_a = r^2\Omega_a, \quad dN/d\eta = r$
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="small-note">At $r=0$: $\beta_a - 4 - 12 Z_h < 0 \implies Z_a = 0$, $dr/d\eta = 4/3 > 0$.</span>
+                <span class="badge badge-source" style="margin-left:8px;">0 equilibria</span>
+              </div>
+            </div>
+
+            <div class="card card-compact">
+              <span class="card-label">2. Weighted Density Charts (20 Charts)</span>
+              <div style="font-size:15.5px; margin-bottom:6px;">
+                $\Omega_J = \epsilon^{-2}, \quad x = X/\epsilon, \quad \Omega_a = Y_a/\epsilon^2, \quad \epsilon = H/\sqrt{K_J}$
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="small-note">Boundary $\epsilon=0$ ($H=0$): 7 reps in $m{+}\Lambda, r{+}\Lambda, m{+}r{+}\Lambda$.</span>
+                <span class="badge badge-saddle" style="margin-left:8px;">Einstein static</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle: Proposition 2 Headline Banner -->
+          <div class="card-dark fragment fade-up" style="display:flex; align-items:center; gap:22px;">
+            <div style="flex-shrink:0; font-family:var(--font-display); font-size:22px; font-weight:700; color:#F4A387; border-right:1px solid rgba(255,255,255,0.2); padding-right:20px;">
+              Proposition 2
+            </div>
+            <div style="font-size:16.8px; line-height:1.42;">
+              Every physical equilibrium &mdash; finite (40) or asymptotic (7) &mdash; has at least one stable direction.<br />
+              <strong style="color:#FFFFFF;">No equilibrium is the past limit of an open set of expanding ($H > 0$) solutions.</strong>
+            </div>
+          </div>
+
+          <!-- Bottom: Remark 2 visual (tight height + live animated dual-frame tracers!) -->
+          <div class="card card-compact card-teal fragment fade-up" style="display:flex; align-items:center; justify-content:space-between; gap:20px;">
+            <div style="flex:1.15;">
+              <span class="card-label teal">Remark 2 &middot; Where Do Expanding Orbits Come From?</span>
+              <div style="font-size:16px; margin-bottom:6px;">
+                $$\dot H\big|_{H=0} = \frac{h^2}{2a^6} + \frac{8\pi G}{3}\sum_i \frac{3}{2}(1-w_i)\rho_i e^{2\phi} - \frac{2k}{a^2} > 0 \quad (k \le 0)$$
+              </div>
+              <div class="small-note">
+                For flat/open models, $H=0$ is a <strong>unique minimum of $a(t)$</strong> (string-frame bounce), while $H_E = e^\phi(H-\dot\phi)$ never changes sign!
+              </div>
+            </div>
+            <!-- Live animated dual-frame bounce SVG -->
+            <div style="flex:0.85; display:flex; align-items:center;">
+              <svg viewBox="0 0 290 108" style="width:100%; height:106px;">
+                <path id="bounce-str-path" d="M 18 22 Q 115 92 270 18" fill="none" stroke="#C84B24" stroke-width="2.6" class="anim-trace" />
+                <path id="bounce-ein-path" d="M 18 88 C 90 78, 170 46, 270 26" fill="none" stroke="#1F7A5A" stroke-width="2.4" stroke-dasharray="6 4" class="anim-sweep delay-1" />
+                <circle cx="122" cy="57" r="4.5" fill="#C84B24" />
+                <circle cx="122" cy="57" r="10" fill="none" stroke="#C84B24" stroke-width="1.4" class="flux-pulse-ring" />
+                <!-- Synchronized live beads on string frame & Einstein frame -->
+                <circle r="4.2" fill="#C84B24" stroke="#FFFFFF" stroke-width="1.3">
+                  <animateMotion dur="4.2s" repeatCount="indefinite" path="M 18 22 Q 115 92 270 18" />
+                </circle>
+                <circle r="4.0" fill="#1F7A5A" stroke="#FFFFFF" stroke-width="1.3">
+                  <animateMotion dur="4.2s" repeatCount="indefinite" path="M 18 88 C 90 78, 170 46, 270 26" />
+                </circle>
+                <line x1="122" y1="14" x2="122" y2="96" stroke="#C84B24" stroke-width="1" stroke-dasharray="3 3" opacity="0.55" />
+                <text x="122" y="11" text-anchor="middle" font-size="10.5" font-weight="700" fill="#C84B24">H = 0, Ḣ &gt; 0</text>
+                <text x="274" y="12" text-anchor="end" font-size="10.5" font-weight="600" fill="#C84B24">a(t) string</text>
+                <text x="172" y="74" font-size="10.5" font-weight="600" fill="#1F7A5A">a<tspan dy="2.5" font-size="8">E</tspan><tspan dy="-2.5">(t) monotonic</tspan></text>
+                <text x="58" y="102" text-anchor="middle" font-size="10" fill="#697673">contracting V₊</text>
+                <text x="215" y="102" text-anchor="middle" font-size="10" fill="#162623" font-weight="700">expanding chart</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [11:15–13:15] Since every finite equilibrium has a negative eigenvalue, could a past source hide at infinity? We compactify infinity with two weighted chart families: large-|x| charts have zero admissible boundary equilibria, and the 20 weighted density charts resolve only 7 boundary representatives — all non-hyperbolic Einstein static saddles with opposite-sign eigenvalues. This proves Proposition 2: no equilibrium in our charts is the past limit of an open set of expanding data. Remark 2 explains the physics: look at the animated dual-frame curves at the bottom right — for flat or open models, H=0 always has H-dot > 0, giving a unique string-frame minimum while the Einstein-frame scale factor expands monotonically. Orbits can therefore emerge from the contracting copy of V_+!
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SECTION DIVIDER IV — FLAT-UNIVERSE EVOLUTION
+           ================================================================ -->
+      <section class="section-divider" data-transition="fade">
+        <div class="divider-left">
+          <div>
+            <div class="divider-kicker">Part Four</div>
+            <h2 class="divider-title">Flat-Universe Evolution<br />&amp; Attractors</h2>
+            <p class="divider-sub">Two disconnected sheets, every global future endpoint, stiff suppression of the matter era, and string-coupling growth.</p>
+          </div>
+          <div class="divider-progress">
+            <div class="divider-step done">01 Setup</div>
+            <div class="divider-step done">02 Equilibria</div>
+            <div class="divider-step done">03 Infinity</div>
+            <div class="divider-step active">04 Flat Flow</div>
+            <div class="divider-step">05 Context</div>
+          </div>
+        </div>
+        <div class="divider-right">
+          <svg class="divider-bg-svg" viewBox="0 0 460 720" preserveAspectRatio="none">
+            <rect x="0" y="295" width="460" height="130" fill="#FFFFFF" opacity="0.12" />
+            <line x1="0" y1="295" x2="460" y2="295" stroke="#E26D47" stroke-width="2.2" stroke-dasharray="10 6" class="anim-sweep" />
+            <line x1="0" y1="425" x2="460" y2="425" stroke="#A6C2BB" stroke-width="2.2" stroke-dasharray="10 6" class="anim-sweep delay-1" />
+          </svg>
+          <div class="divider-num-big">04</div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 9: EXACT STRUCTURE & TWO FLAT SHEETS
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span>01 Setup</span>
+            <span>02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span class="active">04 Flat Flow</span>
+            <span>05 Context</span>
+          </div>
+          <span>$\Omega_k = 0$ &middot; Eqs. (29)&ndash;(33)</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">Exact Einstein-Frame Reduction &amp; Two Flat Sheets</h2>
+          </div>
+          <span class="slide-tag">Section 7.2</span>
+        </div>
+
+        <div class="grid-55-45">
+          <!-- Left: Exact analytical structure -->
+          <div class="col-stack-center">
+            <div class="card card-compact card-navy">
+              <span class="card-label">Exact Ordinary-Fluid Fraction Law (Any $h, k$)</span>
+              <div style="font-size:17.5px; text-align:center; margin:4px 0;">
+                $$f_i(N) \equiv \frac{\Omega_i}{\sum_j \Omega_j} = f_i^{\text{GR}}\!\big(N - \phi(N) + \phi_0\big)$$
+              </div>
+              <div class="small-note">Each fluid is separately conserved in the Einstein frame ($a_E = a e^{-\phi}$).</div>
+            </div>
+
+            <div class="card card-compact fragment fade-up">
+              <span class="card-label">Stiff Sector $S$ &amp; Total Ordinary Matter $B$ ($\Omega_k = 0$)</span>
+              <div style="font-size:17px; text-align:center;">
+                $$S = \frac{x^2}{3} + \Omega_h, \qquad B = \sum_i \Omega_i = (1-x)^2 - S$$
+              </div>
+            </div>
+
+            <div class="card card-compact card-teal fragment fade-up">
+              <span class="card-label teal">Lyapunov Monotonicity &amp; Ratio Laws</span>
+              <div style="font-size:16px;">
+                $$\begin{aligned}
+                S' &= -S\,(12\Omega_h + 3\Omega_m + 2\Omega_r + 6\Omega_\Lambda) \le 0 \\
+                \left(\ln\frac{\Omega_i}{S}\right)' &= 3(1-w_i)(1-x), \qquad \left(\ln\frac{\Omega_h}{S}\right)' = -4x
+                \end{aligned}$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Architectural diagram of the two sheets -->
+          <div class="plot-card" style="justify-content:center; padding:14px 18px;">
+            <span class="card-label" style="margin-bottom:8px;">Flat Constraint Topology ($B, \Omega_h \ge 0$)</span>
+            <svg viewBox="0 0 440 390" style="width:100%; height:100%;">
+              <rect x="12" y="14" width="416" height="110" rx="5" fill="#F6EEF8" stroke="#6D3D7A" stroke-width="2" />
+              <text x="28" y="40" font-size="14.5" font-weight="700" fill="#6D3D7A">UPPER SHEET  (x &ge; x₊ &approx; 2.366)</text>
+              <text x="28" y="63" font-size="13" fill="#171D1C">H<tspan dy="3" font-size="10">E</tspan><tspan dy="-3"> = e</tspan><tspan dy="-4" font-size="10">φ</tspan><tspan dy="4">H(1 &minus; x) &lt; 0  &rarr;  Einstein frame contracts</tspan></text>
+              <text x="28" y="86" font-size="12.5" fill="#6D3D7A" font-weight="600">All &Omega;<tspan dy="3" font-size="9.5">i</tspan><tspan dy="-3">/S and &Omega;</tspan><tspan dy="3" font-size="9.5">h</tspan><tspan dy="-3">/S decay exponentially</tspan></text>
+              <text x="28" y="108" font-size="12.5" fill="#6D3D7A" font-weight="700">&rarr; Every orbit ends at V₊ (finite cosmic time)</text>
+
+              <rect x="12" y="138" width="416" height="84" rx="5" fill="#ECEFEF" stroke="#9AA8A5" stroke-width="1.5" stroke-dasharray="6 4" />
+              <text x="220" y="170" text-anchor="middle" font-size="15" font-weight="700" fill="#5B6764">INACCESSIBLE GAP</text>
+              <text x="220" y="193" text-anchor="middle" font-size="13.5" fill="#5B6764">x₋ &lt; x &lt; x₊  &nbsp; (requires B + &Omega;ₕ &lt; 0)</text>
+              <text x="220" y="212" text-anchor="middle" font-size="11.5" font-style="italic" fill="#7A8683">No tree-level branch change</text>
+
+              <rect x="12" y="236" width="416" height="138" rx="5" fill="#EDF5F2" stroke="#1F7A5A" stroke-width="2" />
+              <text x="28" y="262" font-size="14.5" font-weight="700" fill="#1F7A5A">LOWER SHEET  (x &le; x₋ &approx; 0.634)</text>
+              <text x="28" y="285" font-size="13" fill="#171D1C">H<tspan dy="3" font-size="10">E</tspan><tspan dy="-3"> = e</tspan><tspan dy="-4" font-size="10">φ</tspan><tspan dy="4">H(1 &minus; x) &gt; 0  &rarr;  Einstein frame expands</tspan></text>
+              <text x="28" y="308" font-size="12.5" fill="#1F7A5A" font-weight="600">&Omega;<tspan dy="3" font-size="9.5">i</tspan><tspan dy="-3">/S grows exponentially &#8658; S &rarr; 0, x &rarr; 0</tspan></text>
+              <text x="28" y="331" font-size="12.5" fill="#162623" font-weight="700">&rarr; GR epoch with smallest w (L5, M4, or R4)</text>
+              <text x="28" y="354" font-size="12" fill="#5B6764">(If no ordinary matter is present: V₋)</text>
+            </svg>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [13:15–15:00] On the critical line, ordinary fluids are separately conserved in the Einstein frame, giving the exact fraction law Eq. (30) for any flux and curvature. On the flat surface Omega_k=0, the dilaton kinetic energy and flux combine into a single stiff quantity S = x^2/3 + Omega_h that decreases monotonically along every flow! Because B and Omega_h are non-negative, the interval between x_- and x_+ is strictly forbidden, splitting flat expanding universes into two disconnected sheets corresponding to the two branches of the string-cosmology constraint: the lower sheet expands in the Einstein frame, while the upper sheet contracts.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 10: FUTURE ENDPOINTS OF ALL FLAT SOLUTIONS (PROP 3 & FIG 2a,b)
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span>01 Setup</span>
+            <span>02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span class="active">04 Flat Flow</span>
+            <span>05 Context</span>
+          </div>
+          <span>Proposition 3 &middot; Fig. 2(a, b)</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">Global Future Limits of Expanding Flat Models</h2>
+          </div>
+          <span class="slide-tag">128 Verified Numerical Orbits</span>
+        </div>
+
+        <div class="grid-55-45">
+          <!-- Left: Exact Animated SVG Figs 2(a) & 2(b) stacked -->
+          <div class="col-stack" style="gap:9px;">
+            <div class="plot-card" style="flex:1.12; padding:7px 12px 5px 12px;">
+              <div class="plot-card-header" style="margin-bottom:2px; padding-bottom:3px;">
+                <span class="plot-title" style="font-size:14px;">(a) Dilaton velocity $x(N)$ on both sheets</span>
+                <span class="small-note" style="font-size:11px;">GR ref. fractions at $N_0 = -20$</span>
+              </div>
+              <div class="plot-canvas" id="chart-fig2a"></div>
+            </div>
+
+            <div class="plot-card" style="flex:1; padding:7px 12px 5px 12px;">
+              <div class="plot-card-header" style="margin-bottom:2px; padding-bottom:3px;">
+                <span class="plot-title" style="font-size:14px;">(b) Exponential decay near radiation saddle R4</span>
+                <span class="small-note" style="font-size:11px;">solid $|x|$, dotted $\Omega_h$</span>
+              </div>
+              <div class="plot-canvas" id="chart-fig2b"></div>
+            </div>
+          </div>
+
+          <!-- Right: Proposition 3 Decision Tree (centered cleanly!) -->
+          <div class="col-stack-center">
+            <div class="card card-compact card-navy">
+              <span class="card-label">Proposition 3 &middot; Global Flat Fate ($N \to +\infty$)</span>
+              <div style="display:flex; flex-direction:column; gap:7px; margin-top:7px;">
+                <div class="flow-node teal fragment fade-up">
+                  <span><strong>Lower sheet</strong> + $\Lambda$ present</span>
+                  <span><strong>&rarr; L5</strong> <span class="small-note">(sink, $\phi$ freezes)</span></span>
+                </div>
+                <div class="flow-node navy fragment fade-up">
+                  <span><strong>Lower sheet</strong> + dust (no $\Lambda$)</span>
+                  <span><strong>&rarr; M4</strong> <span class="small-note">(flat only)</span></span>
+                </div>
+                <div class="flow-node navy fragment fade-up">
+                  <span><strong>Lower sheet</strong> + rad. only</span>
+                  <span><strong>&rarr; R4</strong> <span class="small-note">(flat only)</span></span>
+                </div>
+                <div class="flow-node amber fragment fade-up">
+                  <span><strong>Lower sheet</strong>, vacuum only</span>
+                  <span><strong>&rarr; $V_-$</strong> <span class="small-note">(strong $g_s$)</span></span>
+                </div>
+                <div class="flow-node burgundy fragment fade-up">
+                  <span><strong>Upper sheet</strong> ($x \ge x_+$)</span>
+                  <span><strong>&rarr; $V_+$</strong> <span class="small-note">(finite $t$, strong $g_s$)</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-dark fragment fade-up" style="padding:14px 18px;">
+              <span class="card-label">Answer to Angus et al. (2020)</span>
+              <div style="font-size:15.5px; line-height:1.42;">
+                For flat models with ordinary matter, the GR epochs attract <strong>every</strong> solution on the lower sheet &mdash; and <strong>none</strong> on the upper sheet.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [15:00–16:45] Proposition 3 gives the complete, rigorous global future limit for every expanding flat solution. On the left, animated exact evolutions illustrate both sheets: x_0=3 on the upper sheet goes straight to V_+, while all lower-sheet trajectories relax exponentially to GR (x -> 0, Omega_h -> 0 with rates e^{-N} and e^{-2N} near R4). On the right is the exact decision map. For flat models, this directly answers Angus et al.'s question: GR epochs attract all flat lower-sheet orbits with matter, and zero upper-sheet orbits.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 11: MATTER DOMINATION SUPPRESSION (FIG 2c)
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span>01 Setup</span>
+            <span>02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span class="active">04 Flat Flow</span>
+            <span>05 Context</span>
+          </div>
+          <span>Fig. 2(c) &middot; Eq. (36)</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">Same Endpoint $\neq$ Same History: Matter Suppression</h2>
+          </div>
+          <span class="slide-tag">Section 7.3</span>
+        </div>
+
+        <div class="grid-55-45">
+          <!-- Left: Exact Animated SVG Fig 2(c) -->
+          <div class="plot-card">
+            <div class="plot-card-header">
+              <span class="plot-title">Two $\Omega_{h0} = 0.3$ Orbits Ending at L5</span>
+              <div class="plot-legend">
+                <span class="plot-legend-item"><svg width="10" height="10"><circle cx="5" cy="5" r="3.8" fill="#FFF" stroke="#171D1C" stroke-width="1.6"/></svg> $f_m$ (both)</span>
+                <span class="plot-legend-item"><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#1E5AA8" stroke-width="2.6"/></svg> $x_0=0$</span>
+                <span class="plot-legend-item"><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#C84B24" stroke-width="2.6" stroke-dasharray="6 3 2 3"/></svg> near edge</span>
+              </div>
+            </div>
+            <div class="plot-canvas" id="chart-fig2c"></div>
+          </div>
+
+          <!-- Right: Analytical Bound & Metrics (centered cleanly!) -->
+          <div class="col-stack-center">
+            <div class="card card-compact card-burgundy">
+              <span class="card-label burgundy">Exact Einstein-Frame Dust Bound &middot; Eq. (36)</span>
+              <div style="font-size:19.5px; text-align:center; margin:4px 0;">
+                $$\frac{\Omega_m}{(1-x)^2} \;\le\; \frac{\sqrt{B_0}\, f_{m0}}{2\sqrt{S_0 f_{\Lambda 0}}}$$
+              </div>
+              <div class="small-note">
+                Stiff sector erases the matter era whenever $B_0 f_{m0}^2 \ll 4 S_0 f_{\Lambda 0}$.
+              </div>
+            </div>
+
+            <div class="grid-2 fragment fade-up" style="gap:12px;">
+              <div class="card card-compact card-teal" style="text-align:center;">
+                <span class="card-label teal">$x_0 = 0$ History</span>
+                <div class="metric-big teal">0.995</div>
+                <div class="metric-label">peak $\Omega_m$ &middot; $\Delta\phi_\infty = 0.73$</div>
+              </div>
+              <div class="card card-compact card-burgundy" style="text-align:center;">
+                <span class="card-label burgundy">Near Edge ($d = e^{-60}$)</span>
+                <div class="metric-big burgundy">4.2&times;10<sup>&minus;4</sup></div>
+                <div class="metric-label">peak $\Omega_m$ &middot; $\Delta\phi_\infty = 37.7$</div>
+              </div>
+            </div>
+
+            <div class="card card-compact card-navy fragment fade-up">
+              <span class="card-label">Past Continuation in $s = \ln(a_E/a_{E0})$</span>
+              <div style="font-size:15px; line-height:1.44;">
+                Both orbits share the exact same $f_m(s)$ and both reach L5 &mdash; yet the near-edge orbit has <strong>neither a radiation nor a matter era</strong>.<br />
+                Toward the past, both hit $H=0$ at $N-N_0 \approx -0.24$ and emerge from <strong>contracting $V_+$</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [16:45–18:45] Reaching the same late-time GR attractor does not fix the intermediate cosmology! Both histories plotted here start with Omega_h0=0.3, have identical ordinary dust fractions f_m(s) shown by open circles, and both converge to L5. By AM-GM on the Einstein-frame Friedmann function D(s), we derive the exact upper bound Eq. (36): whenever B_0 f_m0^2 << 4 S_0 f_Lambda0, the stiff dilaton-flux sector still dominates at dust-Lambda equality and completely suppresses the matter era. The x_0=0 orbit reaches Omega_m = 0.995, while the near-edge orbit peaks at 0.00165 in Einstein frame (0.00042 in string frame), skipping both radiation and matter eras altogether!
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 12: STRING COUPLING GROWTH NEAR EDGE (FIG 2d)
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span>01 Setup</span>
+            <span>02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span class="active">04 Flat Flow</span>
+            <span>05 Context</span>
+          </div>
+          <span>Fig. 2(d) &middot; Eq. (41)</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">String Coupling Growth Near the Lower-Sheet Edge</h2>
+          </div>
+          <span class="slide-tag">Asymptotic Displacement</span>
+        </div>
+
+        <div class="grid-60-40">
+          <!-- Left: Exact Animated SVG Fig 2(d) + Inset -->
+          <div class="plot-card">
+            <div class="plot-card-header">
+              <span class="plot-title">Dilaton Displacement $\Delta\phi_{12}$ &amp; $g_s(12)/g_{s,0}$</span>
+              <div class="plot-legend">
+                <span class="plot-legend-item"><svg width="16" height="6"><line x1="0" y1="3" x2="16" y2="3" stroke="#162623" stroke-width="2.4"/></svg> $\Omega_{h0}=0$</span>
+                <span class="plot-legend-item"><svg width="16" height="6"><line x1="0" y1="3" x2="16" y2="3" stroke="#1E5AA8" stroke-width="2.2" stroke-dasharray="5 3"/></svg> $0.3$</span>
+                <span class="plot-legend-item"><svg width="16" height="6"><line x1="0" y1="3" x2="16" y2="3" stroke="#C84B24" stroke-width="2.2" stroke-dasharray="6 2 2 2"/></svg> $0.6$</span>
+                <span class="plot-legend-item"><svg width="16" height="6"><line x1="0" y1="3" x2="16" y2="3" stroke="#1F7A5A" stroke-width="2.2" stroke-dasharray="2 2"/></svg> $0.9$</span>
+              </div>
+            </div>
+            <div class="plot-canvas" id="chart-fig2d"></div>
+          </div>
+
+          <!-- Right: Exact Asymptotic Law (centered cleanly!) -->
+          <div class="col-stack-center">
+            <div class="card card-compact card-navy">
+              <span class="card-label">Exact Edge Asymptotics ($x_0 = x_- - d$, $h=0$)</span>
+              <div style="font-size:18px; text-align:center; margin:5px 0;">
+                $$\Delta\phi_\infty = \frac{\sqrt{3}}{6}\ln(1/d) + O(1)$$
+                $$\frac{g_{s,\infty}}{g_{s,0}} \;\sim\; d^{-\sqrt{3}/6}$$
+              </div>
+            </div>
+
+            <div class="card card-compact fragment fade-up">
+              <span class="card-label">Slope Crossover in Inset</span>
+              <div style="display:flex; flex-direction:column; gap:6px; font-size:14.5px; margin-top:4px;">
+                <div style="display:flex; justify-content:space-between;">
+                  <span>Radiation ends stiff era:</span>
+                  <strong style="color:var(--cobalt);">$\sqrt{3}/2 \approx 0.866$</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span>Dust ends stiff era:</span>
+                  <strong style="color:var(--ochre);">$\sqrt{3}/3 \approx 0.577$</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span>$\Lambda$ ends stiff era ($\ln(1/d)\gtrsim 50$):</span>
+                  <strong style="color:var(--copper);">$\sqrt{3}/6 \approx 0.289$</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card card-compact card-burgundy fragment fade-up">
+              <span class="card-label burgundy">Weak-Coupling Cost</span>
+              <div style="font-size:15px; line-height:1.42;">
+                Near-edge history grows $g_s$ by <strong>$2.3 \times 10^{16}$</strong>.<br />
+                Staying perturbative at L5 requires an exponentially small initial coupling $g_{s,0}$.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [18:45–20:00] Because approaching the edge of the lower sheet delays the end of the stiff regime, the dilaton rolls much further before freezing. Panel (d) shows both Delta phi and the string-coupling amplification factor g_s/g_{s,0}. Analytically, Eq. (41) proves that for distance d inside the zero-flux edge x_-, the asymptotic displacement diverges logarithmically as (sqrt(3)/6) ln(1/d), meaning g_{s,inf}/g_{s,0} grows as d^{-sqrt(3)/6}. The animated inset resolves the clean crossover as radiation, dust, and finally Lambda take over from the stiff sector.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SECTION DIVIDER V — CONTEXT, VALIDITY & CONCLUSIONS
+           ================================================================ -->
+      <section class="section-divider" data-transition="fade">
+        <div class="divider-left">
+          <div>
+            <div class="divider-kicker">Part Five</div>
+            <h2 class="divider-title">Literature, Validity<br />&amp; Outlook</h2>
+            <p class="divider-sub">Correcting earlier flux-free claims, placing L5 in the $\alpha'$-cosmology landscape, and defining where the classical flow holds.</p>
+          </div>
+          <div class="divider-progress">
+            <div class="divider-step done">01 Setup</div>
+            <div class="divider-step done">02 Equilibria</div>
+            <div class="divider-step done">03 Infinity</div>
+            <div class="divider-step done">04 Flat Flow</div>
+            <div class="divider-step active">05 Context</div>
+          </div>
+        </div>
+        <div class="divider-right">
+          <svg class="divider-bg-svg" viewBox="0 0 460 720" preserveAspectRatio="none">
+            <path d="M 40 580 L 180 420 L 300 465 L 420 200" fill="none" stroke="#A6C2BB" stroke-width="2.2" class="anim-trace" />
+            <circle cx="180" cy="420" r="7" fill="#E26D47" class="eq-node" />
+            <circle cx="300" cy="465" r="7" fill="#E26D47" class="eq-node" />
+            <circle cx="420" cy="200" r="9" fill="#FFFFFF" class="eq-node" />
+          </svg>
+          <div class="divider-num-big">05</div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 13: RELATION TO EARLIER ANALYSES (TIGHT PROPORTIONAL CARDS!)
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span>01 Setup</span>
+            <span>02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span>04 Flat Flow</span>
+            <span class="active">05 Context</span>
+          </div>
+          <span>Section 8</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">Revising &amp; Connecting Earlier Analyses</h2>
+          </div>
+          <span class="slide-tag">Literature Synthesis</span>
+        </div>
+
+        <div class="slide-body-center">
+          <div class="grid-3">
+            <!-- Card 1: Flux-free analysis -->
+            <div class="card card-burgundy fragment fade-up" style="display:flex; flex-direction:column; gap:10px; padding:20px 22px;">
+              <span class="card-label burgundy">vs. Arapo&#287;lu et al. (2024)</span>
+              <div class="card-title">3 Flux-Free Conclusions Corrected</div>
+              <ul class="clean-list compact burgundy">
+                <li><strong>$x = 0$ base point:</strong> Milne ($\Omega_k=1$), <em>not</em> flux-dominated ($\Omega_h=1$ has $\Omega_h'=-12$).</li>
+                <li><strong>$V_-$ stability:</strong> Saddle in full space ($\mu_h < 0$), source only in $\Omega_h=0$.</li>
+                <li><strong>Milne stability:</strong> Sink for $m, r$ (spurious $+2$ was off-constraint); saddle only with $\Lambda$.</li>
+              </ul>
+            </div>
+
+            <!-- Card 2: Lee et al. 2025 -->
+            <div class="card card-navy fragment fade-up" style="display:flex; flex-direction:column; gap:10px; padding:20px 22px;">
+              <span class="card-label">vs. Lee et al. (2025)</span>
+              <div class="card-title">Open Cosmology Without Dark Sector</div>
+              <ul class="clean-list compact">
+                <li>Exact solutions are <strong>open orbits</strong> of our base system ending at Milne (B1).</li>
+                <li>Near B1: $q \simeq 2x - 4\Omega_h \implies$ acceleration needs $\dot\phi < 0$ or $h \neq 0$.</li>
+                <li>At $w=1/3$, $\lambda=0$ matches $\lambda^{\text{GR}}$: <strong>R1 is a sink</strong> (requires no $\Lambda$).</li>
+              </ul>
+            </div>
+
+            <!-- Card 3: Liu et al. 2024 -->
+            <div class="card card-teal fragment fade-up" style="display:flex; flex-direction:column; gap:10px; padding:20px 22px;">
+              <span class="card-label teal">vs. Liu et al. (2024)</span>
+              <div class="card-title">$\alpha'$-Complete $O(d,d)$ de Sitter</div>
+              <ul class="clean-list compact teal">
+                <li>Full agreement at two-derivative order: base system has <strong>no dS vacuum</strong>.</li>
+                <li>$O(D,D)$ CC ($\lambda=2$) admits <strong>no physical finite equilibrium</strong>.</li>
+                <li>Our sink <strong>L5</strong> relies on phenomenological $\lambda=4$ keeping $\phi$ constant.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [20:00–21:30] How do our results connect to the literature? First, keeping flux dynamical and reconstructing curvature from the constraint corrects three conclusions of our own 2024 flux-free analysis: x=0 is Milne not flux-dominated, V_- is a saddle not a source, and Milne is a true sink in the dust and radiation extensions. Second, the dark-sector-free open models of Lee et al. (2025) map directly onto open orbits of our base and radiation systems; our phase-space view shows why their sigma=-1 branch accelerates and proves homogeneous stability at R1. Third, we fully agree with Liu et al. (2024): the O(D,D)-symmetric CC (lambda=2) has no physical finite equilibrium at two-derivative order.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 14: REGIME OF VALIDITY & CAVEATS (ZERO BLANK CARD BOTTOMS!)
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span>01 Setup</span>
+            <span>02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span>04 Flat Flow</span>
+            <span class="active">05 Context</span>
+          </div>
+          <span>Section 9 &middot; Eq. (43)</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">Regime of Validity &amp; Theoretical Caveats</h2>
+          </div>
+          <span class="slide-tag">Low-Energy Control</span>
+        </div>
+
+        <div class="slide-body-center">
+          <!-- Monitored scales strip -->
+          <div class="card card-compact" style="text-align:center; padding:16px 20px;">
+            <span class="card-label" style="margin-bottom:10px;">Monitored Two-Derivative Scales (Weak Coupling $e^\phi \ll 1$ &amp; Small String-Unit Curvature)</span>
+            <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px;">
+              <span class="pill">$\alpha' H^2 \ll 1$</span>
+              <span class="pill">$\alpha' |\dot H| \ll 1$</span>
+              <span class="pill">$\alpha' |k|/a^2 \ll 1$</span>
+              <span class="pill">$\alpha' \dot\phi^2 \ll 1$</span>
+              <span class="pill">$\alpha' |\ddot\phi| \ll 1$</span>
+              <span class="pill">$\alpha' h^2/a^6 \ll 1$</span>
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-items:stretch;">
+            <div class="card card-teal fragment fade-up" style="padding:20px 22px;">
+              <span class="card-label teal">Controlled Classical Regimes</span>
+              <ul class="clean-list teal" style="margin-top:8px;">
+                <li><strong>L5, M4, R4 approaches:</strong> dilaton freezes ($\dot\phi \to 0$); small coupling and curvature maintained for suitable normalization.</li>
+                <li><strong>$x_0=0, \Omega_{h0}=0.3$ forward flow:</strong> all six scales bounded by $3.6\,\alpha' H(N_0)^2$ for $N \ge N_0$ ($\Delta\phi_\infty = 0.73$).</li>
+                <li><strong>Window of validity:</strong> controlled forward from $N_0$, whereas backward evolution crosses $H=0$ toward contracting $V_+$.</li>
+              </ul>
+            </div>
+
+            <div class="card card-burgundy fragment fade-up" style="padding:20px 22px;">
+              <span class="card-label burgundy">Breakdown &amp; Open Caveats</span>
+              <ul class="clean-list burgundy" style="margin-top:8px;">
+                <li><strong>Dilaton vacua ($V_-, V_+$):</strong> $\phi = xN + \text{const}$ ($x>0$) drives $g_s \to \infty$; $V_+$ hits finite-time singularity &rarr; needs $\alpha'$ &amp; loop corrections.</li>
+                <li><strong>$(-1, 4)$ source:</strong> phenomenological Einstein-frame CC without a known $O(D,D)$-covariant action.</li>
+                <li><strong>Phenomenology:</strong> BBN constrains stiff fraction at $T \sim 0.1\,\text{MeV}$; inhomogeneous perturbations remain separate.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [21:30–22:45] Because Hubble-normalized coordinates do not fix absolute scales, we explicitly check all six string-unit curvature, derivative, and flux scales plus weak coupling e^phi << 1. Approaches to L5, M4, and R4 freeze the dilaton and can remain completely controlled forward in time. By contrast, both dilaton vacua V_- and V_+ inevitably reach strong coupling, and the histories in Fig. 2(c) emerge from contracting V_+ at strong coupling in the past. Finally, we emphasize transparently that the (-1,4) vacuum component is phenomenological with no known covariant DFT action yet.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 15: CONCLUSIONS & OPEN DIRECTIONS (BALANCED TIGHT GRID!)
+           ================================================================ -->
+      <section data-transition="fade">
+        <div class="top-nav">
+          <div class="top-nav-steps">
+            <span>Overview</span>
+            <span>01 Setup</span>
+            <span>02 Equilibria</span>
+            <span>03 Infinity</span>
+            <span>04 Flat Flow</span>
+            <span class="active">05 Context</span>
+          </div>
+          <span>Conclusions</span>
+        </div>
+
+        <div class="slide-header">
+          <div class="slide-header-left">
+            <h2 class="slide-title">Key Takeaways &amp; Open Directions</h2>
+          </div>
+          <span class="slide-tag">Thank You</span>
+        </div>
+
+        <div class="slide-body-center" style="gap:16px;">
+          <!-- 2x2 Summary Grid (tight fit, zero wasted bottom inside cards!) -->
+          <div class="grid-2" style="gap:16px; align-items:stretch;">
+            <div class="card card-burgundy" style="padding:18px 22px;">
+              <span class="card-label burgundy">1 &middot; Dynamical Flux Matters</span>
+              <div style="font-size:16px; line-height:1.46; margin-top:4px;">
+                $\Omega_h = 0$ at every physical finite equilibrium, yet $\mu_h < 0$ turns $V_-$ from a source into a <strong>saddle</strong> &mdash; correcting earlier flux-free results.
+              </div>
+            </div>
+
+            <div class="card card-navy" style="padding:18px 22px;">
+              <span class="card-label">2 &middot; Complete Taxonomy &amp; No Past Source</span>
+              <div style="font-size:16px; line-height:1.46; margin-top:4px;">
+                <strong>40</strong> physical finite equilibria (incl. Einstein-frame static sets C1&ndash;C3) + <strong>7</strong> asymptotic Einstein static saddles &rarr; <strong>no physical past source</strong> in $H > 0$.
+              </div>
+            </div>
+
+            <div class="card card-teal" style="padding:18px 22px;">
+              <span class="card-label teal">3 &middot; Global Flat Fate (Proposition 3)</span>
+              <div style="font-size:16px; line-height:1.46; margin-top:4px;">
+                <strong>Lower sheet:</strong> approaches smallest-$w$ GR epoch (L5, M4, R4) or $V_-$.<br />
+                <strong>Upper sheet:</strong> always approaches $V_+$ at finite cosmic time.
+              </div>
+            </div>
+
+            <div class="card card-amber" style="padding:18px 22px;">
+              <span class="card-label amber">4 &middot; Endpoint $\neq$ History</span>
+              <div style="font-size:16px; line-height:1.46; margin-top:4px;">
+                Stiff sector suppresses matter era if $B_0 f_{m0}^2 \ll 4 S_0 f_{\Lambda 0}$ and drives coupling growth $g_{s,\infty}/g_{s,0} \sim d^{-\sqrt{3}/6}$ near the edge.
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Outlook + Contact Bar -->
+          <div class="card-dark" style="display:flex; align-items:center; justify-content:space-between; gap:24px; padding:16px 24px;">
+            <div>
+              <span class="card-label">Open Directions</span>
+              <div style="font-size:15.2px; color:rgba(245,246,247,0.92); line-height:1.45;">
+                &bull; Open-universe global basins (Milne vs. de Sitter via ratio laws) &nbsp;&nbsp;
+                &bull; Closed-model $H=0$ passages &amp; $\alpha'$-corrected phase space
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0; border-left:1px solid rgba(255,255,255,0.2); padding-left:22px;">
+              <div style="font-family:var(--font-display); font-size:21px; font-weight:700; color:#FFFFFF;">Questions?</div>
+              <div style="font-family:var(--font-mono); font-size:12px; color:#F4A387; margin-top:2px;">cagans@itu.edu.tr</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [22:45–24:00] To summarize our four main findings: (1) H-flux vanishes at equilibria yet fundamentally changes V_- stability; (2) we have a complete 40-entry finite + asymptotic classification with no physical expanding past source; (3) Proposition 3 determines every flat future limit on both sheets; and (4) the stiff sector can erase the matter era and strongly amplify the string coupling even when converging to L5. Looking ahead, the ratio laws extend directly to curved models, putting global open-universe basins within reach. Thank you very much — I am happy to take your questions!
+        </aside>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Local scripts: Reveal.js, Notes, KaTeX, exact data & SVG charts -->
+  <script src="vendor/reveal/reveal.min.js"></script>
+  <script src="vendor/reveal/notes.js"></script>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="data/plot_data.js"></script>
+  <script src="scripts/charts.js"></script>
+
+  <script>
+    // 1. Render all LaTeX equations via KaTeX before Reveal lays out slides
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      throwOnError: false
+    });
+
+    // 2. Render exact publication-grade animated SVG phase portraits & plots
+    if (window.initCosmologyCharts) {
+      window.initCosmologyCharts();
+    }
+
+    // 3. Initialize Reveal.js with crisp fade transitions & 16:9 canvas
+    Reveal.initialize({
+      width: 1280,
+      height: 720,
+      margin: 0,
+      minScale: 0.2,
+      maxScale: 2.0,
+      center: false,
+      hash: true,
+      progress: true,
+      slideNumber: "c/t",
+      transition: "fade",
+      transitionSpeed: "default",
+      backgroundTransition: "fade",
+      controls: true,
+      controlsLayout: "bottom-right",
+      controlsBackArrows: "faded",
+      pdfSeparateFragments: false,
+      plugins: [RevealNotes]
+    });
+
+    // 4. Sync Slide 5 fragment with glowing flux-perturbation highlight + live trace replays
+    function syncFluxHighlight() {
+      const slide = document.getElementById("slide-fig1a");
+      const frag = document.getElementById("frag-flux-surprise");
+      if (!slide || !frag) return;
+      if (frag.classList.contains("visible")) {
+        slide.classList.add("flux-highlight-active");
+      } else {
+        slide.classList.remove("flux-highlight-active");
+      }
+    }
+
+    Reveal.on("ready", (e) => {
+      syncFluxHighlight();
+      if (window.triggerSlideAnimations) window.triggerSlideAnimations(e.currentSlide);
+    });
+    Reveal.on("slidechanged", (e) => {
+      syncFluxHighlight();
+      if (window.triggerSlideAnimations) window.triggerSlideAnimations(e.currentSlide);
+    });
+    Reveal.on("fragmentshown", syncFluxHighlight);
+    Reveal.on("fragmenthidden", syncFluxHighlight);
+  </script>
+</body>
+</html>

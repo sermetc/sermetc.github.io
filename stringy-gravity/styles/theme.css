@@ -1,0 +1,1085 @@
+/* ==========================================================================
+   Elevated Swiss Editorial Monograph — O(D,D)-Complete Cosmology
+   Refined studio pearl ground with faint drafting micro-grid,
+   Deep Pine Charcoal (#162623), Terracotta Copper (#C84B24),
+   Alpine Cobalt (#1E5AA8) & Sage Moss (#1F7A5A).
+   Tight content-hugging cards (zero empty box bottoms) & smooth animations.
+   ========================================================================== */
+
+:root {
+  --bg-ground: #F6F7F8;
+  --bg-surface: #FFFFFF;
+  --bg-wash: #ECEFEF;
+  --bg-tint-pine: #EDF5F2;
+  --bg-tint-copper: #FDF2ED;
+  --bg-tint-cobalt: #EEF4FC;
+  --bg-tint-ochre: #FCF6E8;
+
+  --pine: #162623;
+  --pine-mid: #28423D;
+  --pine-light: #4A6B64;
+  --copper: #C84B24;
+  --copper-soft: #E26D47;
+  --cobalt: #1E5AA8;
+  --sage: #1F7A5A;
+  --ochre: #B97A12;
+  --plum: #6D3D7A;
+
+  --ink: #171D1C;
+  --ink-secondary: #3C4946;
+  --ink-muted: #697673;
+  --rule: #DAE0DF;
+  --rule-strong: #B6C2C0;
+
+  --font-display: 'Avenir Next', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-serif-accent: 'Iowan Old Style', 'Charter', Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+  --shadow-soft: 0 3px 14px rgba(22, 38, 35, 0.055), 0 1px 2px rgba(22, 38, 35, 0.035);
+  --shadow-dark: 0 8px 24px rgba(22, 38, 35, 0.16);
+  --radius: 6px;
+  --radius-sm: 4px;
+}
+
+html, body {
+  background: var(--bg-ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.reveal-viewport {
+  background-color: var(--bg-ground);
+  /* Delicate drafting micro-dot grid for tactile editorial feel */
+  background-image: radial-gradient(rgba(22, 38, 35, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.reveal {
+  font-family: var(--font-sans);
+  font-size: 21px;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* Restore proper superscripts/subscripts after Reveal reset.css */
+.reveal sup {
+  vertical-align: super;
+  font-size: 0.68em;
+  line-height: 0;
+}
+
+.reveal sub {
+  vertical-align: sub;
+  font-size: 0.68em;
+  line-height: 0;
+}
+
+/* Slide positioning & layout */
+.reveal .slides {
+  text-align: left;
+}
+
+.reveal .slides > section {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 24px 52px 32px 52px;
+}
+
+.reveal .slides > section:not([hidden]) {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.reveal .slides > section[hidden] {
+  display: none !important;
+}
+
+/* Progress bar & controls */
+.reveal .progress {
+  height: 3.5px;
+  background: rgba(22, 38, 35, 0.08);
+  color: var(--copper);
+}
+
+.reveal .controls {
+  color: var(--copper);
+  bottom: 6px;
+  right: 10px;
+  transform: scale(0.74);
+  transform-origin: bottom right;
+  opacity: 0.78;
+}
+
+.reveal .slide-number {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: transparent;
+  left: 52px;
+  right: auto;
+  bottom: 11px;
+}
+
+/* ==========================================================================
+   Top Section Tracker + Editorial Slide Header
+   ========================================================================== */
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.top-nav-steps {
+  display: flex;
+  gap: 18px;
+}
+
+.top-nav-steps span {
+  opacity: 0.45;
+  position: relative;
+}
+
+.top-nav-steps span.active {
+  opacity: 1;
+  color: var(--copper);
+  font-weight: 700;
+}
+
+.top-nav-steps span.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 2.5px;
+  background: var(--copper);
+}
+
+.slide-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  flex-shrink: 0;
+}
+
+.slide-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slide-title {
+  font-family: var(--font-display);
+  font-size: 31px;
+  font-weight: 700;
+  color: var(--pine);
+  line-height: 1.12;
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+
+.slide-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pine-mid);
+  background: var(--bg-surface);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--copper);
+  padding: 4px 11px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 3px rgba(22, 38, 35, 0.04);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Title Slide — Asymmetric Swiss Editorial Split Cover
+   ========================================================================== */
+.reveal .slides > section.title-slide {
+  padding: 0;
+  flex-direction: row !important;
+  align-items: stretch;
+  background: transparent;
+  overflow: hidden;
+}
+
+.title-left {
+  flex: 1.52;
+  padding: 56px 56px 48px 66px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+
+.title-right {
+  flex: 1;
+  background: linear-gradient(160deg, #192C28 0%, #111E1C 100%);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 32px 34px;
+  border-left: 4px solid var(--copper);
+}
+
+.title-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.title-right-caption {
+  position: relative;
+  z-index: 2;
+  background: rgba(17, 30, 28, 0.72);
+  backdrop-filter: blur(4px);
+  border-top: 1.5px solid rgba(244, 163, 135, 0.45);
+  padding: 13px 14px 4px 14px;
+  margin: 0 -14px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(245, 246, 247, 0.78);
+  line-height: 1.5;
+}
+
+.title-right-caption strong {
+  color: #F4A387;
+  display: block;
+  margin-bottom: 3px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title-kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--copper);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title-kicker::before {
+  content: "";
+  width: 32px;
+  height: 2.5px;
+  background: var(--copper);
+}
+
+.title-main {
+  font-family: var(--font-display);
+  font-size: 43px;
+  font-weight: 700;
+  line-height: 1.13;
+  color: var(--pine);
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+
+.title-main .accent {
+  color: var(--copper);
+}
+
+.title-subtitle {
+  font-family: var(--font-serif-accent);
+  font-style: italic;
+  font-size: 18.5px;
+  color: var(--ink-secondary);
+  margin: 18px 0 0 0;
+  line-height: 1.44;
+}
+
+.title-meta-block {
+  border-top: 1.5px solid var(--pine);
+  padding-top: 18px;
+}
+
+.title-authors {
+  font-size: 21px;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 6px 0;
+  line-height: 1.35;
+}
+
+.title-authors .presenter {
+  color: var(--pine);
+  font-weight: 700;
+  background: var(--bg-tint-copper);
+  padding: 2px 8px;
+  border-bottom: 2.5px solid var(--copper);
+  border-radius: 2px;
+}
+
+.title-affil {
+  font-size: 14.5px;
+  color: var(--ink-muted);
+  margin: 0 0 18px 0;
+  line-height: 1.45;
+}
+
+.title-footer-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+}
+
+.pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pine);
+  background: var(--bg-surface);
+  border: 1px solid var(--rule-strong);
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 2px rgba(22, 38, 35, 0.03);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Section Divider Slides — Asymmetric Split Swiss Interstitials
+   ========================================================================== */
+.reveal .slides > section.section-divider {
+  padding: 0;
+  flex-direction: row !important;
+  align-items: stretch;
+  background: transparent;
+  color: var(--pine);
+  overflow: hidden;
+}
+
+.divider-left {
+  flex: 1.45;
+  padding: 66px 60px 44px 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.divider-right {
+  flex: 0.85;
+  background: linear-gradient(160deg, #192C28 0%, #111E1C 100%);
+  position: relative;
+  overflow: hidden;
+  border-left: 4px solid var(--copper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.divider-bg-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.divider-num-big {
+  font-family: var(--font-display);
+  font-size: 172px;
+  font-weight: 800;
+  line-height: 0.9;
+  color: rgba(255, 255, 255, 0.13);
+  letter-spacing: -0.06em;
+  position: relative;
+  z-index: 1;
+}
+
+.divider-kicker {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--copper);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.divider-kicker::before {
+  content: "";
+  width: 24px;
+  height: 2.5px;
+  background: var(--copper);
+}
+
+.divider-title {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--pine);
+  margin: 0 0 18px 0;
+  letter-spacing: -0.03em;
+}
+
+.divider-sub {
+  font-family: var(--font-serif-accent);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--ink-secondary);
+  margin: 0;
+  line-height: 1.45;
+  max-width: 600px;
+}
+
+.divider-progress {
+  display: flex;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.divider-step {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  opacity: 0.55;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.divider-step.active {
+  opacity: 1;
+  color: var(--copper);
+  font-weight: 700;
+}
+
+.divider-step.done {
+  opacity: 0.8;
+  color: var(--pine);
+}
+
+/* ==========================================================================
+   Layout Grids & Tight Content-Hugging Panels (ZERO empty card bottoms!)
+   ========================================================================== */
+.slide-body-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  min-height: 0;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.grid-2-stretch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.grid-60-40 {
+  display: grid;
+  grid-template-columns: 1.42fr 1fr;
+  gap: 22px;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.grid-55-45 {
+  display: grid;
+  grid-template-columns: 1.24fr 1fr;
+  gap: 22px;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-height: 0;
+}
+
+.col-stack-center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-height: 0;
+}
+
+/* Refined Swiss card — crisp top bar, subtle tactile shadow, hugs content tightly */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--pine);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+.card-compact {
+  padding: 13px 17px;
+}
+
+.card-navy {
+  background: linear-gradient(180deg, #F3F7FD 0%, #FFFFFF 100%);
+  border-color: rgba(30, 90, 168, 0.22);
+  border-top: 3px solid var(--cobalt);
+}
+
+.card-burgundy {
+  background: linear-gradient(180deg, #FEF5F1 0%, #FFFFFF 100%);
+  border-color: rgba(200, 75, 36, 0.24);
+  border-top: 3px solid var(--copper);
+}
+
+.card-teal {
+  background: linear-gradient(180deg, #F1F8F5 0%, #FFFFFF 100%);
+  border-color: rgba(31, 122, 90, 0.24);
+  border-top: 3px solid var(--sage);
+}
+
+.card-amber {
+  background: linear-gradient(180deg, #FDF8EC 0%, #FFFFFF 100%);
+  border-color: rgba(185, 122, 18, 0.28);
+  border-top: 3px solid var(--ochre);
+}
+
+.card-dark {
+  background: linear-gradient(135deg, #1A2D29 0%, #121F1D 100%);
+  color: #F5F6F7;
+  border: none;
+  border-left: 4px solid var(--copper);
+  border-radius: var(--radius);
+  padding: 16px 22px;
+  box-shadow: var(--shadow-dark);
+}
+
+.card-dark .card-label {
+  color: #F4A387;
+}
+
+.card-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pine-mid);
+  margin-bottom: 7px;
+  display: block;
+}
+
+.card-label.burgundy { color: var(--copper); }
+.card-label.teal { color: var(--sage); }
+.card-label.amber { color: var(--ochre); }
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--pine);
+  margin: 0 0 10px 0;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+/* ==========================================================================
+   Equations & Typography Helpers
+   ========================================================================== */
+.eq-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(22, 38, 35, 0.04);
+}
+
+.eq-box.highlight {
+  background: linear-gradient(180deg, #F3F7FD 0%, #FFFFFF 100%);
+  border-color: rgba(30, 90, 168, 0.25);
+  border-top: 3px solid var(--cobalt);
+}
+
+.eq-box.burgundy {
+  background: var(--bg-tint-copper);
+  border-color: rgba(200, 75, 36, 0.3);
+}
+
+.eq-box .katex-display {
+  margin: 0.15em 0 !important;
+}
+
+.katex {
+  font-size: 1.02em;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.katex-display {
+  margin: 0.3em 0 !important;
+}
+
+.clean-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.clean-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 16.5px;
+  line-height: 1.42;
+  color: var(--ink);
+}
+
+.clean-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.52em;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--pine);
+}
+
+.clean-list.burgundy li::before { background: var(--copper); }
+.clean-list.teal li::before { background: var(--sage); }
+
+.clean-list.compact { gap: 7px; }
+.clean-list.compact li { font-size: 15.5px; line-height: 1.38; }
+
+.small-note {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+/* Status badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}
+
+.badge-sink {
+  background: rgba(31, 122, 90, 0.12);
+  color: var(--sage);
+  border: 1px solid rgba(31, 122, 90, 0.35);
+}
+
+.badge-saddle {
+  background: rgba(185, 122, 18, 0.12);
+  color: var(--ochre);
+  border: 1px solid rgba(185, 122, 18, 0.35);
+}
+
+.badge-source {
+  background: rgba(200, 75, 36, 0.12);
+  color: var(--copper);
+  border: 1px solid rgba(200, 75, 36, 0.35);
+}
+
+.badge-navy {
+  background: rgba(30, 90, 168, 0.1);
+  color: var(--cobalt);
+  border: 1px solid rgba(30, 90, 168, 0.3);
+}
+
+/* ==========================================================================
+   Tables (Clean Swiss Architectural Booktabs)
+   ========================================================================== */
+table.academic {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-soft);
+}
+
+table.academic thead th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  background: var(--pine);
+  padding: 9px 10px;
+  text-align: left;
+}
+
+table.academic td {
+  padding: 7.5px 10px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+}
+
+table.academic tbody tr:last-child td {
+  border-bottom: 2px solid var(--pine);
+}
+
+table.academic tbody tr.row-highlight {
+  background: var(--bg-tint-copper);
+}
+
+table.academic tbody tr.row-total td {
+  background: var(--bg-wash);
+  font-weight: 700;
+  color: var(--pine);
+}
+
+table.academic td.center, table.academic th.center {
+  text-align: center;
+}
+
+/* ==========================================================================
+   Plot Containers & Live SVG Animations
+   ========================================================================== */
+.plot-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--pine);
+  border-radius: var(--radius);
+  padding: 11px 14px 8px 14px;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 0;
+}
+
+.plot-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  flex-shrink: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bg-wash);
+}
+
+.plot-title {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--pine);
+  letter-spacing: -0.01em;
+}
+
+.plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  align-items: center;
+}
+
+.plot-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.plot-canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  position: relative;
+}
+
+.plot-canvas svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Interactive tooltip */
+.svg-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(22, 38, 35, 0.96);
+  color: #F5F6F7;
+  padding: 8px 12px;
+  border-left: 3px solid var(--copper);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 20;
+  max-width: 245px;
+}
+
+.svg-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Exact JS-measured path tracing animations (re-triggered on slide entry!) */
+.anim-trace {
+  transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dashed / dash-dot curves reveal cleanly via clip-path sweep left-to-right! */
+.anim-sweep {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+section.present .anim-sweep {
+  clip-path: inset(0 0 0 0);
+}
+
+.anim-sweep.delay-1, .anim-trace.delay-1 { transition-delay: 0.18s; }
+.anim-sweep.delay-2, .anim-trace.delay-2 { transition-delay: 0.36s; }
+.anim-sweep.delay-3, .anim-trace.delay-3 { transition-delay: 0.54s; }
+
+/* Cascading dot reveal for Fig. 2(c) open circles */
+.pop-dot {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.3);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+section.present .pop-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Equilibrium marker subtle pop-in */
+.eq-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.65);
+  transition: opacity 0.45s ease 0.25s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
+}
+
+section.present .eq-node {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Flux highlight pulse on Slide 5 fragment */
+.flux-highlight-group {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.flux-highlight-active .flux-highlight-group {
+  opacity: 1;
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.82); opacity: 0.85; }
+  70% { transform: scale(1.45); opacity: 0; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+.flux-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulseRing 2.1s ease-out infinite;
+}
+
+/* ==========================================================================
+   Custom Fragment Animations
+   ========================================================================== */
+.reveal .slides section .fragment.fade-up {
+  transform: translateY(12px);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal .slides section .fragment.fade-up.visible {
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Special Editorial Components
+   ========================================================================== */
+.question-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--pine);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.question-card.q-accent { border-top-color: var(--copper); }
+.question-card.q-teal { border-top-color: var(--cobalt); }
+
+.q-num {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--copper);
+  line-height: 1;
+}
+
+.q-heading {
+  font-family: var(--font-display);
+  font-size: 19.5px;
+  font-weight: 700;
+  color: var(--pine);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+}
+
+.q-body {
+  font-size: 15.2px;
+  color: var(--ink-secondary);
+  line-height: 1.46;
+}
+
+.q-footer {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.flow-node {
+  background: var(--bg-surface);
+  border: 1px solid var(--rule-strong);
+  border-left: 3.5px solid var(--pine);
+  border-radius: var(--radius-sm);
+  padding: 8.5px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14.8px;
+}
+
+.flow-node.teal { border-left-color: var(--sage); background: var(--bg-tint-pine); }
+.flow-node.navy { border-left-color: var(--cobalt); background: var(--bg-tint-cobalt); }
+.flow-node.amber { border-left-color: var(--ochre); background: var(--bg-tint-ochre); }
+.flow-node.burgundy { border-left-color: var(--copper); background: var(--bg-tint-copper); }
+
+.metric-big {
+  font-family: var(--font-display);
+  font-size: 31px;
+  font-weight: 700;
+  color: var(--pine);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.metric-big.burgundy { color: var(--copper); }
+.metric-big.teal { color: var(--sage); }
+
+.metric-label {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.chk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 3px;
+  background: rgba(31, 122, 90, 0.14);
+  color: var(--sage);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.dash {
+  color: #BDC6C4;
+}
+
+/* ==========================================================================
+   PDF Print Support (?print-pdf)
+   ========================================================================== */
+@media print {
+  .anim-trace {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+  .anim-sweep {
+    clip-path: none !important;
+    transition: none !important;
+  }
+  .pop-dot, .eq-node {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .flux-highlight-group {
+    opacity: 1 !important;
+  }
+}

@@ -1,11 +1,144 @@
 <html>
 <head>
-<style>body {font-family: monospace}</style>
+<style>
+body {
+  font-family: monospace;
+}
+
+.black-square {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  background: #0B0D11;
+  transform: translate(-50%, -50%);
+  text-decoration: none;
+  cursor: pointer;
+  z-index: 50;
+  box-shadow: 0 10px 28px rgba(11, 13, 17, 0.16);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  outline: none;
+}
+
+.black-square::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 1px solid rgba(11, 13, 17, 0.24);
+  opacity: 0;
+  transform: scale(0.84);
+  transition: opacity 0.34s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.black-square:hover,
+.black-square:focus-visible {
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 16px 40px rgba(11, 13, 17, 0.24);
+}
+
+.black-square:hover::before,
+.black-square:focus-visible::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.black-square:active {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+.portal-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.portal-expander {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  background: #0B0D11;
+  transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  opacity: 0;
+  will-change: transform, background-color, opacity;
+}
+
+.portal-expander.is-launching {
+  opacity: 1;
+  animation: portalExpand 0.68s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+@keyframes portalExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.88) rotate(0deg);
+    background-color: #0B0D11;
+  }
+  26% {
+    transform: translate(-50%, -50%) scale(1.45) rotate(90deg);
+    background-color: #111622;
+  }
+  72% {
+    transform: translate(-50%, -50%) scale(42) rotate(90deg);
+    background-color: #1A47C8;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(48) rotate(90deg);
+    background-color: #EDF1F8;
+  }
+}
+</style>
 <link rel="icon" type="image/png" href="imgs/favicon.png">
 <title>sermet cagan</title>
 </head>
 
 <body>
 	nothing to see here
+<a id="talk-square" class="black-square" href="stringy-gravity/" aria-label="Open presentation"></a>
+
+<div class="portal-overlay" aria-hidden="true">
+  <div id="portal-expander" class="portal-expander"></div>
+</div>
+
+<script>
+(function () {
+  var sq = document.getElementById("talk-square");
+  var exp = document.getElementById("portal-expander");
+  var busy = false;
+
+  function resetPortal() {
+    busy = false;
+    if (exp) exp.classList.remove("is-launching");
+    if (sq) sq.style.opacity = "";
+  }
+
+  window.addEventListener("pageshow", resetPortal);
+
+  if (sq && exp) {
+    sq.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      if (busy) return;
+      busy = true;
+
+      sq.style.opacity = "0";
+      exp.classList.remove("is-launching");
+      void exp.offsetWidth;
+      exp.classList.add("is-launching");
+
+      try { sessionStorage.setItem("portalEnter", "1"); } catch (err) {}
+
+      setTimeout(function () {
+        window.location.href = sq.getAttribute("href");
+      }, 640);
+    });
+  }
+})();
+</script>
 </body>
 </html>

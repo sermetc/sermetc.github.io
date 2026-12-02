@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>When Does Stringy Gravity Become General Relativity?</title>
+  <link rel="icon" type="image/png" href="../imgs/favicon.png" />
+
+  <link rel="stylesheet" href="vendor/reveal/reset.css" />
+  <link rel="stylesheet" href="vendor/reveal/reveal.min.css" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="styles/v5.css" />
+  <style>
+    #portal-veil {
+      position: fixed;
+      inset: 0;
+      background: #EDF1F8;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #portal-veil.is-active {
+      opacity: 1;
+      transition: none;
+    }
+    .home-back-pill {
+      position: fixed;
+      left: 112px;
+      bottom: 11px;
+      z-index: 40;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      text-decoration: none;
+      opacity: 0.55;
+      transition: opacity 0.22s ease, color 0.22s ease;
+    }
+    .home-back-pill:hover {
+      opacity: 1;
+      color: var(--klein);
+    }
+    @media print {
+      #portal-veil, .home-back-pill { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="portal-veil"></div>
+  <script>
+    (function () {
+      try {
+        if (sessionStorage.getItem("portalEnter") === "1") {
+          var v = document.getElementById("portal-veil");
+          if (v) v.classList.add("is-active");
+          sessionStorage.removeItem("portalEnter");
+          window.addEventListener("load", function () {
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                if (v) v.classList.remove("is-active");
+              });
+            });
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <a class="home-back-pill" href="../" title="Back to sermet.me">&larr; sermet.me</a>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ================================================================
+           SLIDE 1: COVER (#EDF1F8) — BIG-PICTURE FRAMING
+           ================================================================ -->
+      <section class="cover-light" data-background-color="#EDF1F8" data-transition="fade">
+        <div class="cover-canvas-bg" id="v2-cover-bg"></div>
+        <div class="cover-fade-mask"></div>
+
+        <div class="cover-top">
+          <div class="cover-eyebrow">
+            <span class="dot"></span>
+            <span>String Cosmology &middot; Double Field Theory &middot; Global Dynamics</span>
+          </div>
+        </div>
+
+        <div class="cover-mid">
+          <h1 class="cover-h1">
+            When Does <span class="hl">Stringy Gravity</span><br />Become <strong>General Relativity?</strong>
+          </h1>
+          <p class="cover-lead">
+            Global phase space, dynamical $H$-flux, and hidden cosmic histories in $O(D,D)$-complete cosmology.
+          </p>
+        </div>
+
+        <div class="cover-bot">
+          <div>
+            <p class="cover-author">Sermet &Ccedil;a&#287;an</p>
+            <p class="cover-affil">Department of Physics &nbsp;&middot;&nbsp; Istanbul Technical University</p>
+          </div>
+          <div class="cover-tags">
+            <span>Dynamical $H$-Flux</span>
+            <span>Global Attractors</span>
+            <span>Cosmic History vs. Fate</span>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [0:00–1:00] Welcome everyone. Rather than walking through long derivations today, I want to focus on the physical story and significance of our work: in T-duality-covariant string cosmology, when does the universe genuinely evolve toward General Relativity, why does keeping the magnetic H-flux dynamical completely change our intuition about the early universe, and why does reaching a GR attractor still not guarantee a viable cosmic history?
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 2: THE BIG PICTURE — WHY THIS WORK MATTERS
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">00</span>
+            <h2 class="g-title">Why Map the Global Phase Space of Stringy Gravity?</h2>
+          </div>
+          <span class="g-meta">Motivation &amp; Significance</span>
+        </div>
+
+        <div class="stage-center">
+          <div style="font-family:var(--font-serif); font-style:italic; font-size:21px; color:var(--ink-2); margin-bottom:36px; max-width:980px; line-height:1.46;">
+            Finding a GR-like exact solution inside a string-inspired gravity theory is only half the story &mdash; physics asks whether the universe actually <strong>flows into it</strong>, and what happens along the way.
+          </div>
+
+          <div class="broadsheet-3">
+            <div class="broadsheet-col fragment fade-up">
+              <div class="big-idx">01</div>
+              <h3 class="col-h3">Beyond GR: The Closed-String Sector</h3>
+              <p class="col-p">Double Field Theory promotes T-duality to a manifest symmetry, coupling spacetime geometry to a dynamical <strong>dilaton $\phi$</strong> and <strong>magnetic $H$-flux</strong>.</p>
+              <div class="col-foot">Metric + $B$-field + Dilaton</div>
+            </div>
+
+            <div class="broadsheet-col fragment fade-up">
+              <div class="big-idx red">02</div>
+              <h3 class="col-h3">The Open Question Since 2020</h3>
+              <p class="col-p">Angus et al. (2020) found exact GR-like solutions on $\lambda = 1 - 3w$ and asked: <em>are these solutions true late-time attractors, or fine-tuned special cases?</em></p>
+              <div class="col-foot" style="color:var(--vermilion);">Global fate vs. special solutions</div>
+            </div>
+
+            <div class="broadsheet-col fragment fade-up">
+              <div class="big-idx green">03</div>
+              <h3 class="col-h3">Why Keeping Flux Alive Matters</h3>
+              <p class="col-p">Earlier stability studies dropped the $H$-flux. Retaining it overturns earlier conclusions about cosmic origins and reveals hidden traps for the matter era.</p>
+              <div class="col-foot" style="color:var(--emerald);">Origin, fate &amp; hidden catches</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [1:00–2:30] Here is why this problem matters. String theory's low-energy gravitational sector inevitably comes with a dilaton and a Kalb-Ramond B-field. In O(D,D)-complete cosmology, Angus et al. showed that GR-like solutions exist on a special critical line, and posed the core dynamical question: do generic universes actually flow to GR at late times? Answering that globally — while keeping the magnetic H-flux dynamical — turned out to hold three big physical surprises.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 3: SECTION DIVIDER I — THE PHYSICAL STAGE
+           ================================================================ -->
+      <section class="interstitial" data-background-color="#EDF1F8" data-transition="fade">
+        <div class="interstitial-accent-strip"></div>
+        <svg class="interstitial-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
+          <path d="M 0 600 Q 480 240 1280 340" fill="none" stroke="#1A47C8" stroke-width="1.6" class="anim-trace" />
+          <path d="M 0 660 Q 520 340 1280 180" fill="none" stroke="#DF3B2B" stroke-width="1.5" stroke-dasharray="8 8" class="anim-sweep delay-1" />
+          <circle r="4.2" fill="#1A47C8" opacity="0.75">
+            <animateMotion dur="6.2s" repeatCount="indefinite" path="M 0 600 Q 480 240 1280 340" />
+          </circle>
+          <circle r="3.8" fill="#DF3B2B" opacity="0.7">
+            <animateMotion dur="7.4s" begin="1.2s" repeatCount="indefinite" path="M 0 660 Q 520 340 1280 180" />
+          </circle>
+        </svg>
+        <div class="interstitial-watermark">I</div>
+        <div class="interstitial-content">
+          <div class="interstitial-kicker">Act 01</div>
+          <div class="interstitial-rule"></div>
+          <h2 class="interstitial-h2">The <strong>Physical Stage</strong></h2>
+          <p class="interstitial-sub">What stringy gravity adds to Friedmann cosmology, what GR-compatible matter means, and how we read cosmic fate visually.</p>
+        </div>
+        <div class="interstitial-steps">
+          <span class="active">01 Stage</span>
+          <span>02 Flux Surprise</span>
+          <span>03 Global Fate</span>
+          <span>04 Hidden Catch</span>
+          <span>05 Impact</span>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 4: TWO NEW INGREDIENTS BEYOND GENERAL RELATIVITY
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">01</span>
+            <h2 class="g-title">Two New Ingredients Beyond General Relativity</h2>
+          </div>
+          <span class="g-meta">Conceptual Setup &middot; 4D FLRW</span>
+        </div>
+
+        <div class="stage-center" style="gap:28px;">
+          <div class="split-floor" style="border-top:1.5px solid var(--ink);">
+            <div class="floor-left fragment fade-up">
+              <span class="m-label blue">1 &middot; The Dilaton $\phi(t)$ &amp; Dilaton Charge $\lambda$</span>
+              <h3 class="col-h3" style="margin:6px 0 10px 0;">Gravity's coupling $g_s = e^\phi$ is dynamical</h3>
+              <ul class="g-list">
+                <li>In GR, a cosmological fluid is fixed by its equation of state $w = p/\rho$ alone.</li>
+                <li>In $O(D,D)$ cosmology, every fluid also carries a <strong>dilaton charge $\lambda$</strong> controlling how strongly it pushes $\phi(t)$.</li>
+                <li><strong>Key variable:</strong> $x = \dot\phi / H$ measures how fast the dilaton rolls per e-fold ($x=0 \iff$ GR constant coupling).</li>
+              </ul>
+            </div>
+
+            <div class="floor-right fragment fade-up">
+              <span class="m-label red">2 &middot; Space-Filling Magnetic $H$-Flux ($h$)</span>
+              <h3 class="col-h3" style="margin:6px 0 10px 0;">A closed-string relic that acts like stiff matter</h3>
+              <ul class="g-list red">
+                <li>The 3-form flux $H = dB$ admits a homogeneous, isotropic magnetic background scaling as $h^2 / a^6$ ($w = 1$).</li>
+                <li>Unlike ordinary matter on the critical line, flux <strong>always sources the dilaton</strong> and bounds $\phi$ from below.</li>
+                <li>We retain $\Omega_h \ge 0$ dynamically across <strong>all 8 combinations</strong> of dust, radiation, and vacuum $\Lambda$.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="ribbon-mist fragment fade-up" style="flex-direction:column; align-items:flex-start; gap:10px;">
+            <div style="display:flex; align-items:center; gap:20px; width:100%;">
+              <div class="ribbon-mist-title">Phase Variables</div>
+              <div style="font-size:15.5px; color:var(--ink); display:flex; flex-wrap:wrap; gap:18px;">
+                <span><strong>$x = \dot\phi/H$</strong> <span style="color:var(--ink-muted);">(dilaton)</span></span>
+                <span><strong>$\Omega_h \propto \frac{h^2}{a^6 H^2}$</strong> <span style="color:var(--ink-muted);">($H$-flux)</span></span>
+                <span><strong>$\Omega_i \propto \frac{\rho_i e^{2\phi}}{H^2}$</strong> <span style="color:var(--ink-muted);">(matter)</span></span>
+                <span><strong>$\Omega_k$</strong> <span style="color:var(--ink-muted);">(curvature from constraint)</span></span>
+              </div>
+            </div>
+            <div style="font-size:14.2px; color:var(--ink-2); border-top:1px solid var(--hairline-strong); padding-top:8px; width:100%;">
+              Normalized in the <strong>string frame</strong> (where dilaton vacua $V_\pm$ are fixed points); every physical result is also translated into the <strong>Einstein frame</strong> ($a_E = a e^{-\phi}$).
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [2:30–4:00] Instead of drowning in differential equations, here are the only two physical ingredients that separate O(D,D)-complete cosmology from standard GR: first, the dilaton phi, whose velocity x = dot{phi}/H tracks whether string coupling is running or frozen; second, the magnetic H-flux, a stiff closed-string relic that previous dynamical-systems studies switched off. We keep it alive in all 8 combinations of dust, radiation, and vacuum, and we carefully distinguish string-frame vs. Einstein-frame physics throughout.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 5: WHAT "GR-COMPATIBLE MATTER" MEANS (INTERACTIVE (w, lambda) LAB)
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade" id="v3-slide-crit">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">01</span>
+            <h2 class="g-title">What "GR-Compatible Matter" Means</h2>
+          </div>
+          <span class="g-meta">The Critical Line $\lambda^{\text{GR}} = 1 - 3w$</span>
+        </div>
+
+        <div class="tufte-split">
+          <div class="tufte-plot">
+            <div class="tufte-plot-cap">
+              <strong>Matter Coupling Plane $(w, \lambda)$</strong>
+              <span>
+                <span style="color:var(--klein);">&mdash;</span> $\lambda^{\text{GR}}=1-3w$ &nbsp;
+                <span style="color:var(--emerald);">&bull;</span> GR-compatible &nbsp;
+                <span style="color:var(--vermilion);">&cir;</span> Off-line
+              </span>
+            </div>
+            <div class="lab-bar">
+              <span class="lab-hint">Drag plane to test $\phi(t)$</span>
+              <div class="lab-btn-group">
+                <button class="lab-pill green" onclick="event.stopPropagation(); v5CritPreset('rad')">Radiation</button>
+                <button class="lab-pill" onclick="event.stopPropagation(); v5CritPreset('dust')">Dust</button>
+                <button class="lab-pill" onclick="event.stopPropagation(); v5CritPreset('lam')">Vacuum $\Lambda$</button>
+                <button class="lab-pill red" onclick="event.stopPropagation(); v5CritPreset('oddcc')">O(D,D) CC</button>
+                <button class="lab-pill red" onclick="event.stopPropagation(); v5CritPreset('flux')">$H$-Flux</button>
+              </div>
+            </div>
+            <div class="tufte-canvas" id="v3-crit-line"></div>
+          </div>
+
+          <div class="margin-notes">
+            <div class="m-row accent-blue">
+              <span class="m-label blue">The Condition for GR to Exist</span>
+              <div style="font-size:24px; font-weight:600; color:var(--klein); margin:6px 0;">
+                $\lambda^{\text{GR}} = 1 - 3w$
+              </div>
+              <p class="m-text">The unique coupling where ordinary matter stops kicking the dilaton &mdash; allowing constant-$\phi$ universes to obey Einstein's Friedmann equations.</p>
+            </div>
+
+            <div class="m-row accent-red fragment fade-up" id="v3-crit-frag1">
+              <span class="m-label red">Crucial Distinctions</span>
+              <ul class="g-list" style="margin-top:6px;">
+                <li><strong>Radiation $(1/3,0)$:</strong> naturally GR-compatible.</li>
+                <li><strong>Dust $(0,1)$:</strong> differs from point-particle dust $(0,0)$.</li>
+                <li><strong>Vacuum $(-1,4)$:</strong> phenomenological Einstein-frame $\Lambda$ &mdash; <em>not</em> the $O(D,D)$ CC $(-1,2)$!</li>
+              </ul>
+            </div>
+
+            <div class="m-row accent-green fragment fade-up" id="v3-crit-frag2">
+              <span class="m-label green">Why This Line Is Special</span>
+              <p class="m-text">In the Einstein frame, every fluid is <strong>separately conserved</strong> while the dilaton and $H$-flux merge into a single conserved stiff sector.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [4:00–5:30] Why do we choose lambda = 1 - 3w? Physically, it is the unique diagonal line in the (w, lambda) plane where ordinary matter does not source phi-double-dot. You can even click or drag anywhere on the plane (or tap the fluid presets) to see the live dilaton response phi(t) snap flat on the critical line and roll whenever you step off it!
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 6: READING COSMIC FATE VISUALLY (INTERACTIVE PARTICLE DROPS)
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">01</span>
+            <h2 class="g-title">Reading Cosmic Fate Visually</h2>
+          </div>
+          <span class="g-meta">Click any panel to drop a test orbit</span>
+        </div>
+
+        <div class="stage-center">
+          <div class="ds-gallery-3">
+            <div class="ds-panel sink-panel">
+              <div class="ds-panel-head">
+                <span class="ds-panel-title">Sink = Ultimate Destiny</span>
+                <span class="ds-panel-eig" style="color:var(--emerald);">attractor</span>
+              </div>
+              <div class="ds-svg-box" id="v3-ds-sink"></div>
+              <p class="ds-panel-note">Where generic universes end up at late times (<strong>de Sitter L5, $V_+$, Milne</strong> without $\Lambda$).</p>
+            </div>
+
+            <div class="ds-panel saddle-panel">
+              <div class="ds-panel-head">
+                <span class="ds-panel-title">Saddle = Cosmic Era</span>
+                <span class="ds-panel-eig" style="color:var(--amber);">transient</span>
+              </div>
+              <div class="ds-svg-box" id="v3-ds-saddle"></div>
+              <p class="ds-panel-note">Radiation and matter eras <em>must</em> be saddles: stringy modes decay while the universe transitions to the next era.</p>
+            </div>
+
+            <div class="ds-panel source-panel">
+              <div class="ds-panel-head">
+                <span class="ds-panel-title">Source = Past Origin</span>
+                <span class="ds-panel-eig" style="color:var(--vermilion);">repeller</span>
+              </div>
+              <div class="ds-svg-box" id="v3-ds-source"></div>
+              <p class="ds-panel-note">Where expanding trajectories originate &mdash; our first big surprise is that <strong>none exists physically in $H > 0$!</strong></p>
+            </div>
+          </div>
+
+          <div class="ribbon-mist fragment fade-up" style="margin-top:20px;">
+            <div class="ribbon-mist-title">The Flat Wall</div>
+            <div style="font-size:15.8px; line-height:1.45;">
+              Spatial curvature obeys $\Omega_k' = 2q\,\Omega_k$: the flat surface $\Omega_k = 0$ is an <strong>impenetrable wall</strong> separating open ($\Omega_k > 0$) and closed ($\Omega_k < 0$) universes. Deceleration ($q > 0$) pushes orbits away (flatness problem); acceleration ($q < 0$) pulls them flat.
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [5:30–6:45] To read our upcoming phase portraits without any heavy math, you only need three visual archetypes: sinks represent late-time cosmic destinies; saddles represent transient eras like radiation and matter that the universe visits and leaves; and sources represent past origins. Click inside any panel during Q&A to drop a live test perturbation!
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 7: SECTION DIVIDER II — THE FLUX SURPRISE & COSMIC ORIGINS
+           ================================================================ -->
+      <section class="interstitial" data-background-color="#EDF1F8" data-transition="fade">
+        <div class="interstitial-accent-strip"></div>
+        <svg class="interstitial-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
+          <circle cx="980" cy="360" r="240" fill="none" stroke="#1A47C8" stroke-width="1.6" class="anim-trace" />
+          <circle cx="980" cy="360" r="140" fill="none" stroke="#DF3B2B" stroke-width="1.5" stroke-dasharray="6 6" class="anim-sweep delay-1" />
+          <circle r="4.5" fill="#1A47C8" opacity="0.72">
+            <animateMotion dur="9s" repeatCount="indefinite" path="M 980 120 A 240 240 0 1 1 979.9 120 Z" />
+          </circle>
+          <circle r="3.8" fill="#DF3B2B" opacity="0.75">
+            <animateMotion dur="6.5s" repeatCount="indefinite" path="M 980 220 A 140 140 0 1 0 980.1 220 Z" />
+          </circle>
+        </svg>
+        <div class="interstitial-watermark">II</div>
+        <div class="interstitial-content">
+          <div class="interstitial-kicker">Act 02</div>
+          <div class="interstitial-rule"></div>
+          <h2 class="interstitial-h2">Why a <strong>Vanishing Field</strong> Matters</h2>
+          <p class="interstitial-sub">How dynamical $H$-flux overturns flux-free intuition and eliminates every simple expanding past origin.</p>
+        </div>
+        <div class="interstitial-steps">
+          <span class="done">01 Stage</span>
+          <span class="active">02 Flux Surprise</span>
+          <span>03 Global Fate</span>
+          <span>04 Hidden Catch</span>
+          <span>05 Impact</span>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 8: THE AUTONOMOUS SYSTEM WE SOLVE (RIGHT BEFORE LESSON 1)
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">02</span>
+            <h2 class="g-title">The Autonomous System We Solve</h2>
+          </div>
+          <span class="g-meta">On $\lambda^{\text{GR}} = 1 - 3w$ &middot; $' = d/dN$ ($N = \ln a$)</span>
+        </div>
+
+        <div class="stage-center" style="gap:24px;">
+          <div class="ribbon-mist" style="justify-content:space-between;">
+            <div class="ribbon-mist-title">Friedmann Constraint</div>
+            <div style="font-size:18.5px; color:var(--ink);">
+              $\Omega_k = 1 - \Omega_h - \sum_i \Omega_i - 2x + \dfrac{2}{3}x^2$
+            </div>
+            <div style="font-size:13.5px; color:var(--ink-muted);">eliminates $\Omega_k$ &rarr; parabola $\Omega_k = 0$</div>
+          </div>
+
+          <div class="tufte-split-even" style="flex:0 0 auto;">
+            <div class="eq-focus-card" style="padding:10px 12px; margin:-10px -12px;">
+              <span class="m-label blue">Closed Polynomial Flow (Dim $2 + |I|$)</span>
+              <div style="font-size:18px; margin:8px 0 16px 0;">
+                $$\begin{aligned}
+                x' &= \color{#DF3B2B}{6\Omega_h} - 3x + 2x^2 - x\mathcal{H} \\
+                \Omega_h' &= \color{#DF3B2B}{-2(3 + \mathcal{H})}\,\Omega_h \\
+                \Omega_i' &= \big[-3(1+w_i) + (2-\lambda_i)x - 2\mathcal{H}\big]\,\Omega_i
+                \end{aligned}$$
+              </div>
+              <div style="font-size:15px; color:var(--ink-2); padding-top:10px; border-top:1px solid var(--hairline);">
+                $\mathcal{H} \equiv \dfrac{\dot H}{H^2} = 4\Omega_h - \tfrac{1}{2}\Omega_m - \Omega_r + \Omega_\Lambda - 1 - 2x + \tfrac{4}{3}x^2$
+              </div>
+            </div>
+
+            <div class="margin-notes">
+              <div class="m-row accent-blue fragment fade-up">
+                <span class="m-label blue">8 Configurations ($I \subseteq \{m, r, \Lambda\}$)</span>
+                <p class="m-text">Always keep $(x, \Omega_h)$ alive and add any subset of dust ($m$), radiation ($r$), and vacuum ($\Lambda$) &rarr; <strong>2D to 5D</strong> systems.</p>
+              </div>
+              <div class="m-row accent-red fragment fade-up">
+                <span class="m-label red">Why Flux Drops Out of Equilibria &mdash; Yet Still Acts</span>
+                <p class="m-text">Each density obeys $\Omega_a' = \mu_a \Omega_a$: setting $\Omega_h = 0$ is invariant, with exact transverse eigenvalue <strong style="color:var(--vermilion);">$\mu_h = 2(q - 2)$</strong>.</p>
+              </div>
+              <div class="m-row fragment fade-up">
+                <span class="m-label">Physical Domain</span>
+                <p class="m-text">We accept equilibria only when $H \neq 0$, $\;\Omega_h \ge 0$ (real $h$), and $\Omega_i \ge 0$.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [6:45–7:45] Before looking at our first phase portrait, here is the exact autonomous system we solve — surprisingly compact! Using the Friedmann constraint at the top, spatial curvature Omega_k is reconstructed algebraically, which immediately gives the flat parabola Omega_k = 0 you will see on the next two slides. Notice two clean features of the three evolution equations: first, ordinary matter does not appear directly in x' (only through Hcal) because we are on the critical line; second, every density equation is proportional to itself, so Omega_h = 0 is invariant with exact flux eigenvalue mu_h = 2(q - 2). Let's start with the 2D base system (x, Omega_h)!
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 9: LESSON 1 — FLUX SURPRISE (INTERACTIVE RK4 PHASE PORTRAIT!)
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade" id="v2-slide-1a">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">02</span>
+            <h2 class="g-title">Lesson 1: Even When Flux Vanishes, It Rewrites Stability</h2>
+          </div>
+          <span class="g-meta">Base System $(x, \Omega_h)$ &middot; Interactive RK4 Sandbox</span>
+        </div>
+
+        <div class="plot-spec-bar">
+          <span class="spec-chip">2D Full System</span>
+          <span class="spec-sep">|</span>
+          <span><strong>Plotted:</strong> $x = \dot\phi/H$, $\;\Omega_h$ ($H$-flux)</span>
+          <span class="spec-sep">|</span>
+          <span><strong>Set to 0:</strong> all ordinary matter ($\Omega_m = \Omega_r = \Omega_\Lambda = 0$)</span>
+          <span class="spec-sep">|</span>
+          <span><strong>Free:</strong> curvature $\Omega_k$</span>
+        </div>
+
+        <div class="tufte-split">
+          <div class="tufte-plot">
+            <div class="tufte-plot-cap">
+              <strong>Vacuum + Magnetic $H$-Flux Flow</strong>
+              <span>
+                <span style="color:var(--emerald);">&bull;</span> Sink &nbsp;
+                <span style="color:var(--amber);">&cir;</span> Saddle &nbsp;
+                <span style="color:var(--vermilion);">&times;</span> Unphys. &nbsp;
+                <span style="color:var(--klein);">--</span> Flat
+              </span>
+            </div>
+            <div class="lab-bar">
+              <span class="lab-hint">Click plane to launch universe</span>
+              <div class="lab-btn-group">
+                <button class="lab-pill red" onclick="event.stopPropagation(); v5Fig1aAction('near-vminus')">Near $V_-$ ($h>0$)</button>
+                <button class="lab-pill" onclick="event.stopPropagation(); v5Fig1aAction('flat-lower')">Flat Lower</button>
+                <button class="lab-pill" onclick="event.stopPropagation(); v5Fig1aAction('closed-drop')">Closed</button>
+                <button class="lab-pill ghost" onclick="event.stopPropagation(); v5Fig1aAction('clear')">Clear</button>
+              </div>
+            </div>
+            <div class="tufte-canvas" id="v2-fig1a"></div>
+          </div>
+
+          <div class="margin-notes">
+            <div class="m-row" id="v2-1a-row0">
+              <span class="m-label">Three Vacuum Universes ($\Omega_h = 0$)</span>
+              <ul class="g-list no-dash" style="margin-top:6px;">
+                <li><span class="pt-ref" data-spot="spot-B1"><span class="pt-dot sink"></span><strong>B1 (Milne):</strong> open coasting universe <span class="tag tag-sink">sink</span></span></li>
+                <li><span class="pt-ref" data-spot="spot-B2"><span class="pt-dot saddle"></span><strong>B2 ($V_-$):</strong> post-big-bang vacuum <span class="tag tag-saddle">saddle</span></span></li>
+                <li><span class="pt-ref" data-spot="spot-B3"><span class="pt-dot sink"></span><strong>B3 ($V_+$):</strong> pre-big-bang superinflation <span class="tag tag-sink">sink</span></span></li>
+              </ul>
+            </div>
+
+            <span class="fragment" id="v2-frag-flow" style="position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;"></span>
+
+            <div class="m-row accent-blue fragment fade-up" id="v2-frag-unphys">
+              <span class="m-label blue">No Equilibrium Supports Real Flux</span>
+              <p class="m-text">Every physical fixed point has $\Omega_h = 0$ &mdash; the only nonzero root <span class="pt-ref" data-spot="spot-unphys"><span class="pt-dot unphys">&times;</span><strong>$(1, -1/3)$</strong></span> requires imaginary flux.</p>
+            </div>
+
+            <div class="m-row accent-red fragment fade-up" id="v2-frag-flux">
+              <span class="m-label red">The Physical Surprise (Remark 1)</span>
+              <p class="m-text">Setting $h=0$ made <span class="pt-ref" data-spot="spot-B2"><span class="pt-dot saddle"></span><strong>$V_-$</strong></span> look like a past source. A tiny flux bounds $\phi$ from below and turns $V_-$ into a <strong>saddle</strong> &mdash; universes with $h \neq 0$ cannot start there!</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [7:45–9:30] Live demo ready! Click anywhere in the (x, Omega_h) plane to integrate an exact RK4 orbit forward and backward in real time, or click "Near V_- (h>0)" to visually prove Remark 1 right in front of the audience.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 10: LESSON 2 — MATTER ERAS & HIDDEN STATIC WORLDS (INTERACTIVE RK4 + 3D LIFT!)
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade" id="v2-slide-1b">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">02</span>
+            <h2 class="g-title">Lesson 2: Cosmic Eras &amp; Hidden Static Worlds</h2>
+          </div>
+          <span class="g-meta">3D Vacuum Model $(x, \Omega_\Lambda, \Omega_h)$ &middot; Interactive RK4 Sandbox</span>
+        </div>
+
+        <div class="plot-spec-bar slice-warn">
+          <span class="spec-chip">2D Slice of 3D System</span>
+          <span class="spec-sep">|</span>
+          <span><strong>Plotted:</strong> $x = \dot\phi/H$, $\;\Omega_\Lambda$</span>
+          <span class="spec-sep">|</span>
+          <span><strong>Fixed at 0:</strong> <strong style="color:var(--vermilion);">$\Omega_h = 0$ (flux-free slice)</strong> &amp; $\Omega_m = \Omega_r = 0$</span>
+          <span class="spec-sep">|</span>
+          <span><strong>Free:</strong> $\Omega_k$</span>
+        </div>
+
+        <div class="tufte-split">
+          <div class="tufte-plot">
+            <div class="tufte-plot-cap">
+              <strong>Invariant Flux-Free Plane $\Omega_h = 0$ ($w=-1, \lambda=4$)</strong>
+              <span>
+                <span style="color:var(--emerald);">&bull;</span> Sink &nbsp;
+                <span style="color:var(--amber);">&cir;</span> Saddle &nbsp;
+                <span style="color:var(--vermilion);">&diams;</span> Source (in $\Omega_h=0$)
+              </span>
+            </div>
+            <div class="lab-bar">
+              <span class="lab-hint">Click plane to launch universe</span>
+              <div class="lab-btn-group">
+                <button class="lab-pill green" onclick="event.stopPropagation(); v5Fig1bAction('open-l5')">Open &rarr; L5</button>
+                <button class="lab-pill" onclick="event.stopPropagation(); v5Fig1bAction('skim-l4')">Skim L4</button>
+                <button class="lab-pill red" onclick="event.stopPropagation(); v5Fig1bAction('flux-3d')">3D Flux Lift ($\Omega_h>0$)</button>
+                <button class="lab-pill ghost" onclick="event.stopPropagation(); v5Fig1bAction('clear')">Clear</button>
+              </div>
+            </div>
+            <div class="tufte-canvas" id="v2-fig1b"></div>
+          </div>
+
+          <div class="margin-notes">
+            <div class="m-row" id="v2-1b-row0">
+              <span class="m-label">Base Line ($\Omega_\Lambda = 0$) Inside This $\Omega_h = 0$ Slice</span>
+              <ul class="g-list no-dash" style="margin-top:6px;">
+                <li><span class="pt-ref" data-spot="spot-L1"><span class="pt-dot saddle"></span><strong>L1 (Milne):</strong> open attractor without $\Lambda$, becomes a <span class="tag tag-saddle">saddle</span> once $\Lambda$ is present.</span></li>
+                <li><span class="pt-ref" data-spot="spot-L2"><span class="pt-dot source"></span><strong>L2 ($V_-$):</strong> source <em>inside</em> $\Omega_h = 0$, but a <strong>saddle in full 3D</strong> ($\Omega_h > 0$ enters perpendicular to this plane!).</span></li>
+                <li><span class="pt-ref" data-spot="spot-L3"><span class="pt-dot sink"></span><strong>L3 ($V_+$):</strong> runaway superinflation remains a <span class="tag tag-sink">sink</span> in every model.</span></li>
+              </ul>
+            </div>
+
+            <span class="fragment" id="v2-1b-frag-flow" style="position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;"></span>
+
+            <div class="m-row accent-green fragment fade-up" id="v2-1b-frag-l5">
+              <span class="m-label green">De Sitter Destiny &amp; Safe Cosmic Eras</span>
+              <p class="m-text"><span class="pt-ref" data-spot="spot-L5"><span class="pt-dot sink"></span><strong>L5 (de Sitter):</strong></span> robust late-time <span class="tag tag-sink">sink</span> freezing the dilaton.</p>
+              <p class="m-sub">In dust/radiation models ($\Omega_m$ or $\Omega_r$ active), <strong>M4 &amp; R4</strong> are healthy transient saddles: stringy modes ($\dot\phi, h$) decay!</p>
+            </div>
+
+            <div class="m-row accent-blue fragment fade-up" id="v2-1b-frag-l4">
+              <span class="m-label amber">Hidden Einstein-Frame Static Worlds</span>
+              <p class="m-text"><span class="pt-ref" data-spot="spot-L4"><span class="pt-dot saddle"></span><strong>L4</strong></span> (and continuous families <strong>C1&ndash;C3</strong> with dust/radiation) sit at $x=1$: string-frame expansion cancels the rolling dilaton, leaving $a_E = a e^{-\phi} = \text{const}$!</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [9:30–11:15] Click anywhere to launch an exact 2D orbit inside the invariant Omega_h = 0 slice, or click "3D Flux Lift (Omega_h > 0)" to integrate the full 3D system and watch a trajectory with nonzero flux drop onto the slice near L2 and then climb into de Sitter L5!
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 11: LESSON 3 — NO SIMPLE EXPANDING ORIGIN
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">02</span>
+            <h2 class="g-title">Lesson 3: Expanding Universes Don't Start at an Expanding Fixed Point</h2>
+          </div>
+          <span class="g-meta">Global Origins &middot; Proposition 2 &amp; Remark 2</span>
+        </div>
+
+        <div class="stage-center" style="gap:24px;">
+          <div class="ribbon-mist">
+            <div class="ribbon-mist-title">No Past Source</div>
+            <div style="font-size:17.5px; line-height:1.45;">
+              Across all 8 configurations &mdash; finite phase space (40 equilibria) and infinite boundaries alike (7 Einstein static saddles) &mdash; <strong>no physical equilibrium is the past origin of generic expanding universes.</strong>
+            </div>
+          </div>
+
+          <div class="fragment fade-up" style="display:grid; grid-template-columns:1fr 1.18fr; gap:36px; align-items:center; padding-top:8px;">
+            <div>
+              <span class="m-label green">So Where Do Expanding Histories Come From?</span>
+              <h3 class="col-h3" style="margin:6px 0 12px 0;">A bounce in the string frame &mdash; monotonic expansion in the Einstein frame</h3>
+              <ul class="g-list green">
+                <li>For flat or open universes, every crossing of $H = 0$ satisfies $\dot H > 0$: a <strong>unique minimum of $a(t)$</strong>.</li>
+                <li>Meanwhile the Einstein-frame scale factor $a_E(t)$ <strong>never bounces</strong> &mdash; it expands monotonically!</li>
+                <li>Generic expanding orbits with flux emerge from a <strong>contracting superinflationary past ($V_+$)</strong>.</li>
+              </ul>
+            </div>
+
+            <div>
+              <svg viewBox="0 0 460 185" style="width:100%; height:195px;">
+                <line x1="20" y1="152" x2="440" y2="152" stroke="#E3E6EE" stroke-width="1.2" />
+                <path d="M 24 36 Q 180 158 436 26" fill="none" stroke="#DF3B2B" stroke-width="3.2" class="anim-trace" />
+                <path d="M 24 140 C 145 124, 265 72, 436 40" fill="none" stroke="#0C8567" stroke-width="2.8" stroke-dasharray="7 5" class="anim-sweep delay-1" />
+                <circle cx="192" cy="95" r="5.5" fill="#DF3B2B" />
+                <circle cx="192" cy="95" r="14" fill="none" stroke="#DF3B2B" stroke-width="1.6" class="flux-pulse-ring" />
+                <circle r="5.4" fill="#DF3B2B" stroke="#FFFFFF" stroke-width="1.6">
+                  <animateMotion dur="4.2s" repeatCount="indefinite" path="M 24 36 Q 180 158 436 26" />
+                </circle>
+                <circle r="5.2" fill="#0C8567" stroke="#FFFFFF" stroke-width="1.6">
+                  <animateMotion dur="4.2s" repeatCount="indefinite" path="M 24 140 C 145 124, 265 72, 436 40" />
+                </circle>
+                <line x1="192" y1="22" x2="192" y2="152" stroke="#DF3B2B" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.55" />
+                <text x="192" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#DF3B2B">String-frame minimum (H = 0, Ḣ &gt; 0)</text>
+                <text x="436" y="16" text-anchor="end" font-size="13" font-weight="700" fill="#DF3B2B">a(t) string</text>
+                <text x="275" y="118" font-size="13" font-weight="700" fill="#0C8567">a<tspan dy="3" font-size="10">E</tspan><tspan dy="-3">(t) monotonic</tspan></text>
+                <text x="95" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="#3E4452">contracting V₊ past</text>
+                <text x="335" y="172" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1A47C8">expanding universe (H &gt; 0)</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [11:15–12:45] We checked both the finite phase space and all asymptotic directions at infinity (resolving 7 Einstein static saddles there) and proved Proposition 2: there is NO physical past source for generic expanding initial data. Physically, this makes total sense! Look at the animated diagram: tracing an expanding flat or open universe with flux backward in time hits H=0 at a unique minimum of the string-frame scale factor — a string-frame bounce — while the Einstein-frame scale factor never bounces at all. Expanding universes with flux naturally emerge from the contracting copy of V_+!
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 12: SECTION DIVIDER III — DO UNIVERSES FLOW TO GR?
+           ================================================================ -->
+      <section class="interstitial" data-background-color="#EDF1F8" data-transition="fade">
+        <div class="interstitial-accent-strip"></div>
+        <svg class="interstitial-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
+          <rect x="0" y="295" width="1280" height="130" fill="#1A47C8" opacity="0.05" />
+          <line x1="0" y1="295" x2="1280" y2="295" stroke="#DF3B2B" stroke-width="1.6" stroke-dasharray="10 6" class="anim-sweep" />
+          <line x1="0" y1="425" x2="1280" y2="425" stroke="#1A47C8" stroke-width="1.6" stroke-dasharray="10 6" class="anim-sweep delay-1" />
+          <circle r="4.2" fill="#DF3B2B" opacity="0.72">
+            <animateMotion dur="5.8s" repeatCount="indefinite" path="M 1280 295 L 0 295" />
+          </circle>
+          <circle r="4.2" fill="#1A47C8" opacity="0.72">
+            <animateMotion dur="5.8s" begin="1.4s" repeatCount="indefinite" path="M 0 425 L 1280 425" />
+          </circle>
+        </svg>
+        <div class="interstitial-watermark">III</div>
+        <div class="interstitial-content">
+          <div class="interstitial-kicker">Act 03</div>
+          <div class="interstitial-rule"></div>
+          <h2 class="interstitial-h2">Do Flat Universes <strong>Flow to GR?</strong></h2>
+          <p class="interstitial-sub">A sharp geometric divide between two cosmic branches &mdash; and a complete answer for every flat model.</p>
+        </div>
+        <div class="interstitial-steps">
+          <span class="done">01 Stage</span>
+          <span class="done">02 Flux Surprise</span>
+          <span class="active">03 Global Fate</span>
+          <span>04 Hidden Catch</span>
+          <span>05 Impact</span>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 13: TWO DISCONNECTED FLAT UNIVERSES (WIDE ANIMATED BAND)
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">03</span>
+            <h2 class="g-title">A Sharp Divide: Two Disconnected Flat Branches</h2>
+          </div>
+          <span class="g-meta">Why the Stiff Sector Either Dies Out or Takes Over</span>
+        </div>
+
+        <div class="stage-center" style="gap:24px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0; border-bottom:1px solid var(--hairline); padding-bottom:18px;">
+            <div style="padding-right:32px; border-right:1px solid var(--hairline);">
+              <span class="m-label blue">The Stiff Sector ($S = x^2/3 + \Omega_h$)</span>
+              <p class="m-text">Dilaton kinetic energy and magnetic flux combine into a single stiff energy ($w_{\text{eff}}=1$) that always dilutes faster than radiation, dust, or $\Lambda$ when the Einstein frame expands.</p>
+            </div>
+            <div style="padding-left:32px;">
+              <span class="m-label red">No Tree-Level Branch Crossing</span>
+              <p class="m-text">Positivity of energy forbids $x_- < x < x_+$: flat expanding universes split permanently into two disconnected sheets with opposite Einstein-frame fates.</p>
+            </div>
+          </div>
+
+          <div style="width:100%;">
+            <svg viewBox="0 0 1160 300" style="width:100%; height:305px;">
+              <g class="sheet-zone">
+                <rect x="0" y="14" width="455" height="248" fill="#EDF8F4" />
+                <line x1="455" y1="14" x2="455" y2="262" stroke="#0C8567" stroke-width="2.6" />
+                <text x="28" y="54" font-size="17" font-weight="700" fill="#0C8567">LOWER SHEET   (x &le; x₋ &approx; 0.634)</text>
+                <text x="28" y="88" font-size="16" fill="#111318">Einstein frame expands  (H<tspan dy="3" font-size="11.5">E</tspan><tspan dy="-3"> &gt; 0)</tspan></text>
+                <text x="28" y="122" font-size="15.5" fill="#0C8567" font-weight="600">Stiff dilaton + flux dilute away &rarr; dilaton freezes!</text>
+                <line x1="398" y1="184" x2="122" y2="184" stroke="#0C8567" stroke-width="2.6" stroke-dasharray="7 5" />
+                <circle r="5.5" fill="#0C8567">
+                  <animateMotion dur="3.4s" repeatCount="indefinite" path="M 398 184 L 122 184" />
+                </circle>
+                <circle r="4.2" fill="#0C8567" opacity="0.6">
+                  <animateMotion dur="3.4s" begin="1.7s" repeatCount="indefinite" path="M 398 184 L 122 184" />
+                </circle>
+                <circle cx="122" cy="184" r="6.8" fill="#1A47C8" />
+                <circle cx="122" cy="184" r="14" fill="none" stroke="#1A47C8" stroke-width="1.5" class="flux-pulse-ring" />
+                <text x="148" y="218" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A47C8">GR wins! (L5, M4, or R4)</text>
+                <text x="386" y="218" text-anchor="middle" font-size="13" fill="#6C7280">no matter &rarr; V₋</text>
+              </g>
+
+              <g class="sheet-zone">
+                <rect x="455" y="14" width="250" height="248" fill="#F3F5FA" />
+                <text x="580" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#6C7280">FORBIDDEN GAP</text>
+                <text x="580" y="156" text-anchor="middle" font-size="15" fill="#6C7280">x₋ &lt; x &lt; x₊</text>
+                <text x="580" y="182" text-anchor="middle" font-size="13" font-style="italic" fill="#8D93A3">unbridgeable at tree level</text>
+              </g>
+
+              <g class="sheet-zone">
+                <rect x="705" y="14" width="455" height="248" fill="#F6F1FA" />
+                <line x1="705" y1="14" x2="705" y2="262" stroke="#6838A8" stroke-width="2.6" />
+                <text x="732" y="54" font-size="17" font-weight="700" fill="#6838A8">UPPER SHEET   (x &ge; x₊ &approx; 2.366)</text>
+                <text x="732" y="88" font-size="16" fill="#111318">Einstein frame contracts  (H<tspan dy="3" font-size="11.5">E</tspan><tspan dy="-3"> &lt; 0)</tspan></text>
+                <text x="732" y="122" font-size="15.5" fill="#6838A8" font-weight="600">Stiff energy dominates over every matter species</text>
+                <line x1="1100" y1="184" x2="748" y2="184" stroke="#6838A8" stroke-width="2.6" stroke-dasharray="7 5" />
+                <circle r="5.5" fill="#6838A8">
+                  <animateMotion dur="3.4s" repeatCount="indefinite" path="M 1100 184 L 748 184" />
+                </circle>
+                <circle r="4.2" fill="#6838A8" opacity="0.6">
+                  <animateMotion dur="3.4s" begin="1.7s" repeatCount="indefinite" path="M 1100 184 L 748 184" />
+                </circle>
+                <circle cx="748" cy="184" r="6.8" fill="#6838A8" />
+                <circle cx="748" cy="184" r="14" fill="none" stroke="#6838A8" stroke-width="1.5" class="flux-pulse-ring" />
+                <text x="920" y="218" text-anchor="middle" font-size="14.5" font-weight="700" fill="#6838A8">Runaway superinflation V₊ (strong coupling)</text>
+              </g>
+
+              <text x="455" y="288" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0C8567">x₋ = 0.634</text>
+              <text x="705" y="288" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6838A8">x₊ = 2.366</text>
+            </svg>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [12:45–14:15] Why can we determine the global future of EVERY flat expanding universe? Because on the critical line, dilaton velocity and flux merge into a single stiff energy sector S, and energy positivity splits flat expanding models into two completely disconnected sheets! On the lower sheet, the Einstein frame expands, stiff energy always dilutes faster than ordinary matter, and the dilaton freezes into GR. On the upper sheet, the Einstein frame contracts, stiff energy wins, and every universe runs away to V_+.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 14: SETTLING THE ATTRACTOR QUESTION (SYNCED DUAL SCRUBBER!)
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">03</span>
+            <h2 class="g-title">Settling the Attractor Question for All Flat Models</h2>
+          </div>
+          <span class="g-meta">Proposition 3 &middot; Hover either plot to scrub $N$</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; flex:1; min-height:0;">
+          <div class="tufte-plot">
+            <div class="tufte-plot-cap">
+              <strong>(a) Lower sheet freezes to GR; upper sheet hits $V_+$</strong>
+              <span>exact evolutions</span>
+            </div>
+            <div class="tufte-canvas" id="v2-fig2a"></div>
+          </div>
+          <div class="tufte-plot">
+            <div class="tufte-plot-cap">
+              <strong>(b) Stringy modes ($|x|, \Omega_h$) vanish exponentially</strong>
+              <span>solid $|x|$, dotted $\Omega_h$</span>
+            </div>
+            <div class="tufte-canvas" id="v2-fig2b"></div>
+          </div>
+        </div>
+
+        <div class="prop3-bar fragment fade-up">
+          <div class="prop3-cell">
+            <span class="prop3-cond">Lower + $\Lambda$</span>
+            <span class="prop3-res" style="color:var(--emerald);">&rarr; L5 (de Sitter)</span>
+          </div>
+          <div class="prop3-cell">
+            <span class="prop3-cond">Lower + dust (no $\Lambda$)</span>
+            <span class="prop3-res" style="color:var(--klein);">&rarr; M4 (matter)</span>
+          </div>
+          <div class="prop3-cell">
+            <span class="prop3-cond">Lower + rad. only</span>
+            <span class="prop3-res" style="color:var(--klein);">&rarr; R4 (radiation)</span>
+          </div>
+          <div class="prop3-cell">
+            <span class="prop3-cond">Lower, no matter</span>
+            <span class="prop3-res" style="color:var(--amber);">&rarr; V₋ (strong $g_s$)</span>
+          </div>
+          <div class="prop3-cell">
+            <span class="prop3-cond">Upper sheet ($x \ge x_+$)</span>
+            <span class="prop3-res" style="color:var(--vermilion);">&rarr; V₊ (finite $t$)</span>
+          </div>
+        </div>
+        <div class="fragment fade-up" style="margin-top:8px; font-size:14.8px; color:var(--ink-2); flex-shrink:0;">
+          <strong style="color:var(--klein);">Takeaway:</strong> For flat models with ordinary matter, GR is a <strong>global attractor on the entire lower sheet</strong> &mdash; and unreachable from the upper sheet.
+        </div>
+
+        <aside class="notes">
+          [14:15–15:45] Proposition 3 completely answers Angus et al.'s question for flat cosmologies. Hovering across either panel moves a synchronized vertical cursor across both plots simultaneously so you can read exact x(N) and Omega_h(N) values live!
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 15: SECTION DIVIDER IV — THE HIDDEN CATCH
+           ================================================================ -->
+      <section class="interstitial" data-background-color="#EDF1F8" data-transition="fade">
+        <div class="interstitial-accent-strip"></div>
+        <svg class="interstitial-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
+          <path d="M 120 620 Q 520 560 760 220 T 1180 120" fill="none" stroke="#DF3B2B" stroke-width="1.8" class="anim-trace" />
+          <path d="M 120 640 L 1180 640" fill="none" stroke="#1A47C8" stroke-width="1.4" stroke-dasharray="8 6" class="anim-sweep delay-1" />
+          <circle r="4.5" fill="#DF3B2B" opacity="0.82">
+            <animateMotion dur="5.6s" repeatCount="indefinite" path="M 120 620 Q 520 560 760 220 T 1180 120" />
+          </circle>
+        </svg>
+        <div class="interstitial-watermark">IV</div>
+        <div class="interstitial-content">
+          <div class="interstitial-kicker">Act 04</div>
+          <div class="interstitial-rule"></div>
+          <h2 class="interstitial-h2">The Catch: <strong>Endpoint $\neq$ History</strong></h2>
+          <p class="interstitial-sub">Why arriving at a GR attractor does not guarantee a matter era &mdash; or weak string coupling.</p>
+        </div>
+        <div class="interstitial-steps">
+          <span class="done">01 Stage</span>
+          <span class="done">02 Flux Surprise</span>
+          <span class="done">03 Global Fate</span>
+          <span class="active">04 Hidden Catch</span>
+          <span>05 Impact</span>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 16: CATCH 1 — ERASING THE MATTER ERA (LIVE ln(1/d) SLIDER!)
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">04</span>
+            <h2 class="g-title">Catch 1: The Stiff Sector Can Erase the Matter Era</h2>
+          </div>
+          <span class="g-meta">Same Matter Ratios &middot; Same L5 Fate &middot; Opposite Histories</span>
+        </div>
+
+        <div class="tufte-split">
+          <div class="tufte-plot">
+            <div class="tufte-plot-cap">
+              <strong>Two $\Omega_{h0} = 0.3$ Universes Reaching the Same de Sitter Sink</strong>
+              <span>
+                &cir; $f_m$ &nbsp;
+                <span style="color:var(--klein);">&mdash;</span> $x_0=0$ &nbsp;
+                <span style="color:var(--vermilion);">&ndash;&middot;</span> near edge
+              </span>
+            </div>
+            <div class="lab-slider-bar" onclick="event.stopPropagation();">
+              <span class="lab-hint" style="color:var(--emerald);">Live Edge Sweep</span>
+              <input id="v5-edge-slider" type="range" min="0" max="65" step="1" value="0" />
+              <span class="lab-slider-val" id="v5-edge-val">ln(1/d) = off</span>
+              <span class="lab-slider-peak" id="v5-edge-peak" style="color:var(--ink-muted);">drag to sweep edge</span>
+            </div>
+            <div class="tufte-canvas" id="v2-fig2c"></div>
+          </div>
+
+          <div class="margin-notes">
+            <div class="m-row accent-red">
+              <span class="m-label red">Exact Matter-Era Ceiling</span>
+              <div style="font-size:20px; margin:8px 0 4px 0;">
+                $$\frac{\Omega_m}{(1-x)^2} \;\le\; \frac{\sqrt{B_0}\, f_{m0}}{2\sqrt{S_0 f_{\Lambda 0}}}$$
+              </div>
+              <p class="m-sub">If stiff energy still dominates at dust&ndash;$\Lambda$ equality ($B_0 f_{m0}^2 \ll 4 S_0 f_{\Lambda 0}$), structure formation never gets a matter era!</p>
+            </div>
+
+            <div class="stat-pair fragment fade-up">
+              <div>
+                <div class="stat-num blue" data-count-to="0.995" data-decimals="3">0.995</div>
+                <div class="stat-cap">$x_0=0$: full matter era</div>
+              </div>
+              <div>
+                <div class="stat-num red"><span data-count-to="4.2" data-decimals="1">4.2</span><span style="font-size:22px;">&times;10<sup>&minus;4</sup></span></div>
+                <div class="stat-cap">near edge: matter era erased!</div>
+              </div>
+            </div>
+
+            <div class="m-row fragment fade-up">
+              <span class="m-label">Why This Matters</span>
+              <p class="m-text">Proving late-time stability of GR is <strong>not enough</strong> for viable cosmology &mdash; initial stiff energy must stay small enough to let radiation and matter dominate first.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [15:45–17:30] Drag the live "Edge Sweep" slider from ln(1/d) = 0 to 65 to compute the exact string-frame matter-era curve and Eq. (36) analytical ceiling in real time — letting the audience literally watch the matter era collapse as initial data approaches the lower-sheet edge!
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 17: CATCH 2 — EXPONENTIAL GROWTH OF STRING COUPLING (LIVE SCRUBBER)
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">04</span>
+            <h2 class="g-title">Catch 2: The Weak-Coupling Price Near the Edge</h2>
+          </div>
+          <span class="g-meta">Dilaton Displacement &middot; Hover plot to read $g_s/g_{s,0}$</span>
+        </div>
+
+        <div class="tufte-split">
+          <div class="tufte-plot">
+            <div class="tufte-plot-cap">
+              <strong>String Coupling Amplification $g_s(12)/g_{s,0} = e^{\Delta\phi_{12}}$</strong>
+              <span>
+                &mdash; $0$ &nbsp;
+                <span style="color:var(--klein);">--</span> $0.3$ &nbsp;
+                <span style="color:var(--vermilion);">&ndash;&middot;</span> $0.6$ &nbsp;
+                <span style="color:var(--emerald);">&hellip;</span> $0.9$
+              </span>
+            </div>
+            <div class="tufte-canvas" id="v2-fig2d"></div>
+          </div>
+
+          <div class="margin-notes">
+            <div class="m-row accent-blue">
+              <span class="m-label blue">Exact Power-Law Coupling Growth</span>
+              <div style="font-size:22px; margin:8px 0 4px 0; color:var(--klein);">
+                $$\frac{g_{s,\infty}}{g_{s,0}} \;\sim\; d^{-\sqrt{3}/6} \qquad (x_0 = x_- - d)$$
+              </div>
+              <p class="m-sub">Closer to the lower-sheet edge $\implies$ longer stiff era $\implies$ larger dilaton excursion before freezing.</p>
+            </div>
+
+            <div class="m-row fragment fade-up">
+              <span class="m-label">Three-Regime Crossover (Inset)</span>
+              <p class="m-text">The growth exponent steps cleanly from $\sqrt{3}/2$ (radiation ends stiff era) &rarr; $\sqrt{3}/3$ (dust) &rarr; $\sqrt{3}/6$ ($\Lambda$).</p>
+            </div>
+
+            <div class="m-row accent-red fragment fade-up">
+              <span class="m-label red">Phenomenological Meaning</span>
+              <p class="m-text">Our near-edge universe amplifies $g_s$ by <strong>$2.3 \times 10^{16}$</strong> &mdash; remaining perturbative at late times requires exponentially tiny initial coupling $g_{s,0}$.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [17:30–19:00] Hover across x_0 to read exact string-coupling amplification factors across all four initial flux values in real time. Even though the classical trajectory mathematically reaches L5, a huge amplification factor like 10^16 means you either need an exponentially tiny initial coupling or loop corrections will kick in well before GR is reached!
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 18: SECTION DIVIDER V — IMPACT & OUTLOOK
+           ================================================================ -->
+      <section class="interstitial" data-background-color="#EDF1F8" data-transition="fade">
+        <div class="interstitial-accent-strip"></div>
+        <svg class="interstitial-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
+          <path d="M 80 600 L 420 420 L 760 470 L 1180 180" fill="none" stroke="#1A47C8" stroke-width="1.8" class="anim-trace" />
+          <circle r="4.5" fill="#0C8567" opacity="0.82">
+            <animateMotion dur="5.8s" repeatCount="indefinite" path="M 80 600 L 420 420 L 760 470 L 1180 180" />
+          </circle>
+          <circle cx="420" cy="420" r="7" fill="#DF3B2B" class="eq-node" />
+          <circle cx="760" cy="470" r="7" fill="#DF3B2B" class="eq-node" />
+          <circle cx="1180" cy="180" r="9" fill="#1A47C8" class="eq-node" />
+        </svg>
+        <div class="interstitial-watermark">V</div>
+        <div class="interstitial-content">
+          <div class="interstitial-kicker">Act 05</div>
+          <div class="interstitial-rule"></div>
+          <h2 class="interstitial-h2">Why It <strong>Matters &amp; What's Next</strong></h2>
+          <p class="interstitial-sub">Resolving tensions in the literature, drawing honest boundaries of validity, and charting the road ahead.</p>
+        </div>
+        <div class="interstitial-steps">
+          <span class="done">01 Stage</span>
+          <span class="done">02 Flux Surprise</span>
+          <span class="done">03 Global Fate</span>
+          <span class="done">04 Hidden Catch</span>
+          <span class="active">05 Impact</span>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 19: IMPACT ON THE LITERATURE
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">05</span>
+            <h2 class="g-title">How This Reshapes Recent String-Cosmology Claims</h2>
+          </div>
+          <span class="g-meta">Connecting Three Active Lines of Research</span>
+        </div>
+
+        <div class="stage-center">
+          <div class="broadsheet-3">
+            <div class="broadsheet-col fragment fade-up">
+              <span class="m-label red">01 &middot; Flux-Free Stability (2024)</span>
+              <h3 class="col-h3">Three Corrections to Earlier Work</h3>
+              <p class="col-p">Omitting $h$ hid the true phase-space topology. Keeping flux dynamical proves:</p>
+              <ul class="g-list red" style="margin-top:4px;">
+                <li>$x=0$ is <strong>Milne</strong>, not flux-dominated.</li>
+                <li>$V_-$ is a <strong>saddle</strong>, not a past source.</li>
+                <li>Milne is a genuine <strong>sink</strong> without $\Lambda$.</li>
+              </ul>
+            </div>
+
+            <div class="broadsheet-col fragment fade-up">
+              <span class="m-label blue">02 &middot; No Dark Sector? (Lee et al. 2025)</span>
+              <h3 class="col-h3">Grounding Open-Universe Models</h3>
+              <p class="col-p">Their dark-sector-free open solutions map directly onto open orbits of our base &amp; radiation systems:</p>
+              <ul class="g-list" style="margin-top:4px;">
+                <li>String-frame acceleration requires a <strong>decreasing dilaton</strong> ($\dot\phi < 0$) or nonzero flux.</li>
+                <li>Proves homogeneous stability for their $w \simeq 1/3$ radiation admixture (R1 sink).</li>
+              </ul>
+            </div>
+
+            <div class="broadsheet-col fragment fade-up">
+              <span class="m-label green">03 &middot; $\alpha'$-Complete de Sitter (Liu et al. 2024)</span>
+              <h3 class="col-h3">Clarifying Two-Derivative de Sitter</h3>
+              <p class="col-p">Full consistency with all-order $\alpha'$ no-go results:</p>
+              <ul class="g-list green" style="margin-top:4px;">
+                <li>The $O(D,D)$-symmetric CC ($\lambda=2$) admits <strong>no</strong> physical finite equilibrium.</li>
+                <li>Our de Sitter sink <strong>L5</strong> relies specifically on the phenomenological $\lambda=4$ source.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [19:00–20:45] Putting our results in context clarifies three active discussions in string cosmology. First, we directly correct three conclusions of our own 2024 flux-free study — showing why you cannot safely drop H-flux when assessing stability. Second, we give a complete phase-space home to Lee et al.'s dark-energy-free open-universe proposal and prove homogeneous stability at w=1/3. Third, we reconcile our de Sitter sink L5 cleanly with Liu et al.'s all-order alpha-prime no-go theorems: the true O(D,D)-symmetric CC has no two-derivative equilibrium.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 20: HONEST BOUNDARIES OF VALIDITY
+           ================================================================ -->
+      <section data-background-color="#FFFFFF" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">05</span>
+            <h2 class="g-title">Honest Boundaries: Where Classical Gravity Holds</h2>
+          </div>
+          <span class="g-meta">Regime of Validity &amp; Open Theoretical Caveats</span>
+        </div>
+
+        <div class="stage-center" style="gap:28px;">
+          <div style="font-family:var(--font-serif); font-style:italic; font-size:19.5px; color:var(--ink-2); max-width:960px; line-height:1.45;">
+            Dimensionless phase-space coordinates map the classical flow, but a trustworthy low-energy string interpretation demands both <strong>weak coupling ($e^\phi \ll 1$)</strong> and <strong>small string-unit curvature &amp; flux</strong>.
+          </div>
+
+          <div class="split-floor">
+            <div class="floor-left fragment fade-up">
+              <span class="m-label green">Where Two-Derivative Physics Is Safe</span>
+              <ul class="g-list green" style="margin-top:12px;">
+                <li><strong>Approaching GR epochs (L5, M4, R4):</strong> the dilaton freezes, so small coupling and sub-stringy curvature can be maintained indefinitely forward in time.</li>
+                <li><strong>Moderate initial stiff energy:</strong> e.g. $x_0=0, \Omega_{h0}=0.3$ shifts $\phi$ by only $0.73$ and keeps all curvature/flux scales cleanly bounded forward from $N_0$.</li>
+              </ul>
+            </div>
+
+            <div class="floor-right fragment fade-up">
+              <span class="m-label red">Where New Physics Must Take Over</span>
+              <ul class="g-list red" style="margin-top:12px;">
+                <li><strong>Dilaton vacua ($V_-, V_+$):</strong> inevitably drive $g_s \to \infty$ (and $V_+$ hits a finite-time singularity) &rarr; $\alpha'$ and loop corrections become essential.</li>
+                <li><strong>Microscopic completion:</strong> the $(-1, 4)$ vacuum source has no known $O(D,D)$-covariant DFT action yet.</li>
+                <li><strong>Observational tests:</strong> BBN tightly limits any stiff fraction at $T \sim 0.1\,\text{MeV}$, and inhomogeneous perturbations remain to be analyzed.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [20:45–22:00] Being transparent about what a classical two-derivative analysis can and cannot say is crucial. Forward approaches to GR epochs freeze the dilaton and can stay completely under perturbative control. By contrast, both dilaton vacua inevitably run to strong coupling — as do past continuations across the string-frame bounce — signaling exactly where alpha-prime and string-loop corrections must enter. And finding a covariant DFT realization of the (-1,4) vacuum source remains an important theoretical open question.
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 21: TAKE-HOME MESSAGES & ROAD AHEAD (#EDF1F8 CLOSING)
+           ================================================================ -->
+      <section class="closing-light" data-background-color="#EDF1F8" data-transition="fade">
+        <div class="g-head">
+          <div class="g-head-left">
+            <span class="g-sec-num">Summary</span>
+            <h2 class="g-title">Four Take-Home Messages</h2>
+          </div>
+          <span class="g-meta">Conclusions &amp; Outlook</span>
+        </div>
+
+        <div class="stage-center">
+          <div class="closing-grid">
+            <div class="closing-item">
+              <div class="closing-item-num red">01 &middot; Flux Is Subtle but Decisive</div>
+              <p>Magnetic $H$-flux vanishes at every equilibrium, yet its dynamics turns $V_-$ from a source into a <strong>saddle</strong> &mdash; overturning earlier flux-free analyses.</p>
+            </div>
+
+            <div class="closing-item">
+              <div class="closing-item-num">02 &middot; Expanding Cosmos, Contracting Past</div>
+              <p>No physical equilibrium is a past source for generic expanding universes; with flux, flat and open histories bounce in the string frame from a <strong>contracting $V_+$ past</strong>.</p>
+            </div>
+
+            <div class="closing-item">
+              <div class="closing-item-num green">03 &middot; GR Attracts &mdash; On One Branch Only</div>
+              <p>Every flat lower-sheet universe with ordinary matter freezes into the smallest-$w$ <strong>GR epoch</strong>; the upper sheet always runs away to strong coupling at $V_+$.</p>
+            </div>
+
+            <div class="closing-item">
+              <div class="closing-item-num amber">04 &middot; Late-Time GR $\neq$ Viable History</div>
+              <p>A stiff dilaton-flux sector can completely <strong>erase the matter era</strong> and exponentially amplify the string coupling even along orbits converging to de Sitter.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="closing-footer">
+          <div>
+            <span class="m-label blue">What Comes Next</span>
+            <p style="margin:4px 0 0 0; font-size:15px; color:var(--ink-2);">
+              Open-universe global fate (Milne vs. de Sitter) &nbsp;&middot;&nbsp; Closed-model $H=0$ passages &nbsp;&middot;&nbsp; Unified phase space with $\alpha'$ corrections
+            </p>
+          </div>
+          <div style="text-align:right; padding-right:26px;">
+            <div style="font-size:26px; font-weight:300; letter-spacing:-0.02em; color:var(--ink);">Thank You &middot; Questions?</div>
+            <div style="font-family:var(--font-mono); font-size:12px; font-weight:600; color:var(--klein); margin-top:3px;">cagans@itu.edu.tr</div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          [22:00–23:15] If you remember four ideas from this talk: (1) H-flux vanishes at equilibria yet fundamentally alters stability; (2) generic expanding universes with flux do not originate from an expanding fixed point — they cross a string-frame minimum from a contracting past; (3) GR is a global attractor across the entire flat lower sheet, and nowhere on the upper sheet; and (4) reaching GR at late times still does not guarantee a viable matter era or weak coupling. Looking ahead, extending our exact ratio laws to open models will settle Milne vs. de Sitter globally, and bringing alpha-prime corrections into the same phase space is a natural next step. Thank you!
+        </aside>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="vendor/reveal/reveal.min.js"></script>
+  <script src="vendor/reveal/notes.js"></script>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="data/plot_data.js"></script>
+  <script src="scripts/v5_charts.js"></script>
+
+  <script>
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      throwOnError: false
+    });
+
+    if (window.initV5Charts) window.initV5Charts();
+    if (window.bindPointHoverSpotlights) window.bindPointHoverSpotlights();
+
+    Reveal.initialize({
+      width: 1280,
+      height: 720,
+      margin: 0,
+      minScale: 0.2,
+      maxScale: 2.0,
+      center: false,
+      hash: true,
+      progress: true,
+      slideNumber: "c/t",
+      transition: "fade",
+      transitionSpeed: "default",
+      backgroundTransition: "fade",
+      controls: true,
+      controlsLayout: "bottom-right",
+      controlsBackArrows: "faded",
+      pdfSeparateFragments: false,
+      plugins: [RevealNotes]
+    });
+
+    function syncProgressivePlots() {
+      // Slide 5 (Critical line)
+      const c1 = document.getElementById("v3-crit-frag1");
+      const c2 = document.getElementById("v3-crit-frag2");
+      let sc = 0;
+      if (c1 && c1.classList.contains("visible")) sc = 1;
+      if (c2 && c2.classList.contains("visible")) sc = 2;
+      if (window.syncCritLineBuild) window.syncCritLineBuild(sc);
+
+      // Slide 9 (Fig. 1a)
+      const fFlow = document.getElementById("v2-frag-flow");
+      const fUnphys = document.getElementById("v2-frag-unphys");
+      const fFlux = document.getElementById("v2-frag-flux");
+      let s1a = 0;
+      if (fFlow && fFlow.classList.contains("visible")) s1a = 1;
+      if (fUnphys && fUnphys.classList.contains("visible")) s1a = 2;
+      if (fFlux && fFlux.classList.contains("visible")) s1a = 3;
+      if (window.syncFig1aBuild) window.syncFig1aBuild(s1a);
+
+      // Slide 10 (Fig. 1b)
+      const bFlow = document.getElementById("v2-1b-frag-flow");
+      const bL5 = document.getElementById("v2-1b-frag-l5");
+      const bL4 = document.getElementById("v2-1b-frag-l4");
+      let s1b = 0;
+      if (bFlow && bFlow.classList.contains("visible")) s1b = 1;
+      if (bL5 && bL5.classList.contains("visible")) s1b = 2;
+      if (bL4 && bL4.classList.contains("visible")) s1b = 3;
+      if (window.syncFig1bBuild) window.syncFig1bBuild(s1b);
+
+      const cur = Reveal.getCurrentSlide();
+      if (window.animateStatCounters) window.animateStatCounters(cur);
+    }
+
+    Reveal.on("ready", (e) => {
+      syncProgressivePlots();
+      if (window.triggerSlideAnimations) window.triggerSlideAnimations(e.currentSlide);
+    });
+    Reveal.on("slidechanged", (e) => {
+      syncProgressivePlots();
+      if (window.triggerSlideAnimations) window.triggerSlideAnimations(e.currentSlide);
+    });
+    Reveal.on("fragmentshown", syncProgressivePlots);
+    Reveal.on("fragmenthidden", syncProgressivePlots);
+  </script>
+</body>
+</html>
