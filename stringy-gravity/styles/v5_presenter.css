@@ -33,13 +33,20 @@ body.is-mobile-portrait .presenter-trigger {
   opacity: 0.65;
 }
 
-/* Guest Live-Sync Pill (ONLY visible when a Presenter is actively broadcasting) */
-.live-guest-pill {
+/* Guest Live-Sync Pill & Q&A Pointer Pill Stack (top-right) */
+.live-guest-stack {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
-  right: 16px;
-  z-index: 60;
-  display: inline-flex;
+  right: 14px;
+  z-index: 165;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.live-guest-pill {
+  display: none;
   align-items: center;
   gap: 7px;
   background: rgba(255, 255, 255, 0.96);
@@ -53,17 +60,13 @@ body.is-mobile-portrait .presenter-trigger {
   color: var(--ink);
   box-shadow: 0 6px 20px rgba(17, 19, 24, 0.1);
   cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-8px);
-  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  pointer-events: auto;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .live-guest-pill.is-shown {
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;
+  display: inline-flex;
 }
 
 .live-guest-pill.is-following {
@@ -74,6 +77,28 @@ body.is-mobile-portrait .presenter-trigger {
 .live-guest-pill.is-detached {
   border-color: rgba(201, 122, 16, 0.45);
   color: var(--amber);
+}
+
+.live-guest-pill.qa-btn {
+  border-color: rgba(26, 71, 200, 0.45);
+  color: var(--klein);
+  background: #EEF3FE;
+}
+
+.live-guest-pill.qa-btn.is-pointing {
+  background: var(--klein);
+  border-color: var(--klein);
+  color: #FFFFFF;
+}
+
+.live-guest-pill.qa-btn .live-dot {
+  background: var(--klein);
+  box-shadow: 0 0 0 3px rgba(26, 71, 200, 0.22);
+}
+
+.live-guest-pill.qa-btn.is-pointing .live-dot {
+  background: #FFFFFF;
+  box-shadow: none;
 }
 
 .live-dot {
@@ -89,8 +114,8 @@ body.is-mobile-portrait .presenter-trigger {
   box-shadow: none;
 }
 
-/* Projector mode hides guest pill completely for a pure lecture-hall screen */
-body.is-projector .live-guest-pill,
+/* Projector mode hides guest pills completely for a pure lecture-hall screen */
+body.is-projector .live-guest-stack,
 body.is-projector .presenter-trigger,
 body.is-projector .home-back-pill {
   display: none !important;
@@ -640,9 +665,251 @@ body.is-presenter-open .p-console {
 
 @media print {
   .presenter-trigger,
-  .live-guest-pill,
+  .live-guest-stack,
   .p-modal-backdrop,
-  .p-console {
+  .p-console,
+  .laser-stage-overlay,
+  .laser-capture-pad {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   V5 LIVE LASER POINTER OVERLAY & AIM MODE (Presenter + Audience Q&A!)
+   ========================================================================== */
+
+/* Presenter Secondary Pointer Bar (Laser + Q&A Pointer permission) */
+.p-ptr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #FAFBFD;
+  border-bottom: 1px solid var(--hairline);
+  flex-shrink: 0;
+}
+
+.p-ptr-btn {
+  appearance: none;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--hairline-strong);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p-ptr-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.p-ptr-dot.red { background: var(--vermilion); }
+.p-ptr-dot.blue { background: var(--klein); }
+
+.p-ptr-btn.laser-on {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(223, 59, 43, 0.28);
+}
+
+.p-ptr-btn.laser-on .p-ptr-dot { background: #FFFFFF; }
+
+.p-ptr-btn.qa-on {
+  background: var(--klein);
+  border-color: var(--klein);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(26, 71, 200, 0.24);
+}
+
+.p-ptr-btn.qa-on .p-ptr-dot { background: #FFFFFF; }
+
+/* Laser Overlay Layer (renders exact 16:9 normalized presenter & Q&A lasers) */
+.laser-stage-overlay {
+  position: fixed;
+  pointer-events: none;
+  z-index: 160;
+  overflow: visible;
+}
+
+.laser-stage-overlay svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.laser-dot-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.laser-dot-wrap.is-on {
+  opacity: 1;
+}
+
+.laser-core {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #DF3B2B;
+  border: 2.2px solid #FFFFFF;
+  box-shadow: 0 0 0 5px rgba(223, 59, 43, 0.28), 0 0 18px rgba(223, 59, 43, 0.65);
+}
+
+.laser-dot-wrap.is-audience .laser-core {
+  background: #1A47C8;
+  box-shadow: 0 0 0 5px rgba(26, 71, 200, 0.28), 0 0 18px rgba(26, 71, 200, 0.65);
+}
+
+.laser-badge {
+  position: absolute;
+  left: 16px;
+  top: -8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  background: #1A47C8;
+  color: #FFFFFF;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(17, 19, 24, 0.2);
+}
+
+@keyframes laserRipple {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+}
+
+.laser-ping {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2.5px solid #DF3B2B;
+  pointer-events: none;
+  animation: laserRipple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.laser-ping.is-audience {
+  border-color: #1A47C8;
+}
+
+/* Interactive Transparent Laser Capture Pad over exact 16:9 Slide */
+.laser-capture-pad {
+  position: fixed;
+  z-index: 158;
+  display: none;
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  border: 2px solid rgba(223, 59, 43, 0.55);
+  box-sizing: border-box;
+  background: rgba(223, 59, 43, 0.025);
+}
+
+.laser-capture-pad.is-audience-pad {
+  border-color: rgba(26, 71, 200, 0.6);
+  background: rgba(26, 71, 200, 0.025);
+}
+
+.laser-capture-pad.is-active {
+  display: block;
+}
+
+.laser-pad-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(17, 19, 24, 0.84);
+  color: #FFFFFF;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Laser Aim Mode inside Presenter Console: reveals live 16:9 slide underneath! */
+.p-console.is-laser-aim {
+  background: transparent;
+  pointer-events: none;
+}
+
+.p-console.is-laser-aim .p-topbar,
+.p-console.is-laser-aim .p-ptr-bar,
+.p-console.is-laser-aim .p-dock {
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.p-console.is-laser-aim .p-slide-strip,
+.p-console.is-laser-aim .p-remote-lab,
+.p-console.is-laser-aim .p-drawer {
+  display: none !important;
+}
+
+/* On desktop/landscape laser aim: hide notes so whole slide is unobstructed */
+.p-console.is-laser-aim .p-body {
+  display: none;
+}
+
+/* On iPhone Portrait Laser Aim (both Presenter & Audience!):
+   temporarily show exact 16:9 slide stage so finger maps 1:1 to projector! */
+body.is-laser-16x9-mobile .reveal .slides {
+  width: 1280px !important;
+  height: 720px !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  transform-origin: center center !important;
+}
+
+body.is-laser-16x9-mobile.is-presenter-open .p-console.is-laser-aim .p-body {
+  display: flex;
+  pointer-events: auto;
+  margin-top: calc(100vw * 9 / 16 + 4px);
+  background: #F6F8FC;
+  border-top: 1px solid var(--hairline);
+}
+
+@media (min-width: 769px) {
+  .p-ptr-bar {
+    max-width: 780px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+  }
+}
+

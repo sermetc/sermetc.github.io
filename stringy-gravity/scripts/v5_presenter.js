@@ -1,10 +1,10 @@
 /* ==========================================================================
-   V5 Presenter Console & Cryptographically Signed Live Audience Sync
-   - Zero-backend HTTPS/SSE relay via ntfy.sh (works over port 443 / eduroam)
-   - ECDSA P-256 signatures (Web Crypto API): impossible to hijack even on
-     a public GitHub Pages repository!
-   - Mobile-first Presenter Console: Speaker Notes, Timer, Slide Jumper,
-     Remote Interactive Lab triggers (Near V_-, 3D Flux Lift, ln(1/d) slider)
+   V5 Presenter Console, Live Audience Sync & Real-Time Laser Pointer
+   - Slide Sync & Q&A Permission: ECDSA P-256 signed over ntfy.sh HTTPS/SSE
+   - Real-Time Laser Pointer (25 Hz + 60fps smooth trail): Zero-dep MQTT
+     over WSS (HiveMQ -> Mosquitto failover -> ntfy.sh ping fallback)
+   - Presenter Laser (Crimson, ECDSA-signed) + Toggleable Audience Q&A
+     Pointer (Klein Blue, token-gated by Presenter's signed permission!)
    ========================================================================== */
 
 (function () {
@@ -13,6 +13,7 @@
 
   const enc = new TextEncoder();
   const dec = new TextDecoder();
+  const myClientId = "u" + Math.random().toString(16).slice(2, 8);
 
   function b64ToBytes(b64) {
     const bin = atob(b64);
@@ -83,7 +84,7 @@
 
   async function verifyEnvelope(pubKey, rawStr) {
     try {
-      const env = JSON.parse(rawStr);
+      const env = typeof rawStr === "string" ? JSON.parse(rawStr) : rawStr;
       if (!env || typeof env.p !== "string" || typeof env.s !== "string") return null;
       const ok = await crypto.subtle.verify(
         { name: "ECDSA", hash: "SHA-256" },
@@ -99,7 +100,134 @@
   }
 
   // ========================================================================
-  // State
+  // Zero-Dependency MQTT v3.1.1 over WSS Client (for 25 Hz Laser Pointers)
+  // ========================================================================
+  function createPointerBus(topic, onMessage) {
+    const brokers = [
+      "wss://broker.hivemq.com:8884/mqtt",
+      "wss://test.mosquitto.org:8081/mqtt",
+    ];
+    let brokerIdx = 0;
+    let ws = null;
+    let ready = false;
+    let pingTimer = null;
+    let reconnTimer = null;
+
+    function mqttStr(s) {
+      const b = enc.encode(s);
+      return [b.length >> 8, b.length & 255, ...b];
+    }
+    function remLen(n) {
+      const o = [];
+      do {
+        let b = n % 128;
+        n = Math.floor(n / 128);
+        if (n > 0) b |= 128;
+        o.push(b);
+      } while (n > 0);
+      return o;
+    }
+    function pkt(type, body) {
+      return new Uint8Array([type, ...remLen(body.length), ...body]);
+    }
+    function parsePub(buf) {
+      const b = new Uint8Array(buf);
+      if (!b.length || (b[0] & 0xf0) !== 0x30) return null;
+      let mul = 1, i = 1;
+      while (i < b.length) {
+        const cur = b[i++];
+        if (!(cur & 128)) break;
+        mul *= 128;
+      }
+      if (i + 2 > b.length) return null;
+      const tlen = (b[i] << 8) | b[i + 1];
+      i += 2 + tlen;
+      if ((b[0] & 0x06) > 0) i += 2;
+      return dec.decode(b.slice(i));
+    }
+
+    function connect() {
+      if (ws) { try { ws.close(); } catch (_) {} }
+      ready = false;
+      clearInterval(pingTimer);
+      const url = brokers[brokerIdx % brokers.length];
+      try {
+        ws = new WebSocket(url, ["mqtt"]);
+        ws.binaryType = "arraybuffer";
+      } catch (_) {
+        scheduleReconnect();
+        return;
+      }
+
+      const handshakeTo = setTimeout(() => {
+        if (!ready) {
+          brokerIdx++;
+          try { ws.close(); } catch (_) {}
+        }
+      }, 4500);
+
+      ws.onopen = () => {
+        const cid = "sg-" + myClientId + "-" + Math.random().toString(16).slice(2, 6);
+        ws.send(pkt(0x10, [0, 4, 77, 81, 84, 84, 4, 2, 0, 60, ...mqttStr(cid)]));
+      };
+
+      ws.onmessage = (ev) => {
+        const b = new Uint8Array(ev.data);
+        if (!b.length) return;
+        const type = b[0] & 0xf0;
+        if (type === 0x20) {
+          ws.send(pkt(0x82, [0, 1, ...mqttStr(topic), 0]));
+        } else if (type === 0x90) {
+          clearTimeout(handshakeTo);
+          ready = true;
+          clearInterval(pingTimer);
+          pingTimer = setInterval(() => {
+            if (ws && ws.readyState === 1) ws.send(new Uint8Array([0xc0, 0x00]));
+          }, 25000);
+        } else if (type === 0x30) {
+          const text = parsePub(ev.data);
+          if (text) onMessage(text);
+        }
+      };
+
+      ws.onerror = () => {
+        clearTimeout(handshakeTo);
+      };
+
+      ws.onclose = () => {
+        clearTimeout(handshakeTo);
+        clearInterval(pingTimer);
+        ready = false;
+        scheduleReconnect();
+      };
+    }
+
+    function scheduleReconnect() {
+      clearTimeout(reconnTimer);
+      reconnTimer = setTimeout(() => {
+        brokerIdx++;
+        connect();
+      }, 3000);
+    }
+
+    connect();
+
+    return {
+      isReady: () => ready && ws && ws.readyState === 1,
+      publish: (str) => {
+        if (!ready || !ws || ws.readyState !== 1) return false;
+        try {
+          ws.send(pkt(0x30, [...mqttStr(topic), ...enc.encode(str)]));
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
+    };
+  }
+
+  // ========================================================================
+  // Global State
   // ========================================================================
   const params = new URLSearchParams(window.location.search);
   const isProjector = params.has("projector") || params.has("screen");
@@ -116,6 +244,13 @@
   let applyingRemote = false;
   let eventSource = null;
   let seq = 0;
+
+  // Laser & Q&A Pointer Permission state
+  let presenterLaserOn = false;
+  let qaPtrEnabled = false;
+  let qaToken = "";
+  let audiencePointing = false;
+  let pointerBus = null;
 
   // Timer state
   let timerRunning = false;
@@ -151,14 +286,13 @@
       h: idx.h || 0,
       v: idx.v || 0,
       f: typeof idx.f === "number" ? idx.f : -1,
+      qa: qaPtrEnabled,
+      qt: qaPtrEnabled ? qaToken : "",
       ts: Date.now(),
       seq: ++seq,
     };
   }
 
-  // ========================================================================
-  // Execute Interactive Action Locally (used by BOTH Presenter & Guests!)
-  // ========================================================================
   function applyInteractiveAction(action, val) {
     if (action === "crit" && window.v5CritPreset) {
       window.v5CritPreset(val);
@@ -187,7 +321,7 @@
         body: JSON.stringify(envelope),
       });
       setSyncLog(`Synced · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
-    } catch (err) {
+    } catch (_) {
       setSyncLog("Offline / sync retry needed");
     }
   }
@@ -208,18 +342,362 @@
       f: typeof idx.f === "number" ? idx.f : -1,
       action,
       val,
+      qa: qaPtrEnabled,
+      qt: qaPtrEnabled ? qaToken : "",
+      ts: Date.now(),
+      seq: ++seq,
+    });
+  }
+
+  async function publishQaPtrState() {
+    if (!isPresenter || !privKey) return;
+    const idx = Reveal.getIndices();
+    await publishSigned({
+      type: "qa-ptr",
+      h: idx.h || 0,
+      v: idx.v || 0,
+      f: typeof idx.f === "number" ? idx.f : -1,
+      qa: qaPtrEnabled,
+      qt: qaPtrEnabled ? qaToken : "",
       ts: Date.now(),
       seq: ++seq,
     });
   }
 
   // ========================================================================
-  // Subscribe (Guest <- ntfy.sh SSE + initial poll)
+  // 60 FPS Smooth Multi-User Laser Renderer (Exact 16:9 Normalized Coords)
   // ========================================================================
+  const laserStage = document.createElement("div");
+  laserStage.className = "laser-stage-overlay";
+  const laserSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  laserSvg.setAttribute("viewBox", "0 0 1280 720");
+  laserSvg.setAttribute("preserveAspectRatio", "none");
+  laserStage.appendChild(laserSvg);
+  document.body.appendChild(laserStage);
+
+  const capturePad = document.createElement("div");
+  capturePad.className = "laser-capture-pad";
+  capturePad.innerHTML = `<span class="laser-pad-hint" id="laser-pad-hint">Drag or tap anywhere to point</span>`;
+  document.body.appendChild(capturePad);
+  const padHintEl = capturePad.querySelector("#laser-pad-hint");
+
+  function getSlideRect() {
+    const slidesEl = document.querySelector(".reveal .slides");
+    if (!slidesEl) return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    return slidesEl.getBoundingClientRect();
+  }
+
+  function syncLaserOverlayBox() {
+    const r = getSlideRect();
+    if (r.width < 10 || r.height < 10) return;
+    const s = laserStage.style;
+    s.left = r.left + "px";
+    s.top = r.top + "px";
+    s.width = r.width + "px";
+    s.height = r.height + "px";
+
+    const c = capturePad.style;
+    c.left = r.left + "px";
+    c.top = r.top + "px";
+    c.width = r.width + "px";
+    c.height = r.height + "px";
+  }
+
+  // Map of active lasers: id -> { role, tx, ty, x, y, on, lastSeen, trail[], dotEl, pathEl }
+  const lasers = new Map();
+
+  function getOrCreateLaser(id, role) {
+    if (lasers.has(id)) return lasers.get(id);
+    const isAud = role === "a";
+
+    const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    pathEl.setAttribute("fill", "none");
+    pathEl.setAttribute("stroke", isAud ? "#1A47C8" : "#DF3B2B");
+    pathEl.setAttribute("stroke-width", "6");
+    pathEl.setAttribute("stroke-linecap", "round");
+    pathEl.setAttribute("stroke-linejoin", "round");
+    pathEl.setAttribute("opacity", "0.35");
+    laserSvg.appendChild(pathEl);
+
+    const dotEl = document.createElement("div");
+    dotEl.className = "laser-dot-wrap" + (isAud ? " is-audience" : "");
+    dotEl.innerHTML = `<div class="laser-core"></div>` + (isAud ? `<span class="laser-badge">Q&amp;A</span>` : "");
+    laserStage.appendChild(dotEl);
+
+    const entry = { role, tx: 0.5, ty: 0.5, x: 0.5, y: 0.5, on: false, lastSeen: 0, trail: [], dotEl, pathEl };
+    lasers.set(id, entry);
+    return entry;
+  }
+
+  function spawnLaserPing(nx, ny, isAud) {
+    const ping = document.createElement("div");
+    ping.className = "laser-ping" + (isAud ? " is-audience" : "");
+    ping.style.left = (nx * 100).toFixed(2) + "%";
+    ping.style.top = (ny * 100).toFixed(2) + "%";
+    laserStage.appendChild(ping);
+    setTimeout(() => ping.remove(), 680);
+  }
+
+  function updateLaserTarget(id, role, nx, ny, on, ping = false) {
+    const entry = getOrCreateLaser(id, role);
+    const wasOff = !entry.on;
+    entry.tx = Math.max(0, Math.min(1, nx));
+    entry.ty = Math.max(0, Math.min(1, ny));
+    if (wasOff && on) {
+      entry.x = entry.tx;
+      entry.y = entry.ty;
+      entry.trail = [[entry.x, entry.y]];
+    }
+    entry.on = !!on;
+    entry.lastSeen = performance.now();
+    if (ping && on) spawnLaserPing(entry.tx, entry.ty, role === "a");
+  }
+
+  function clearAudienceLasers() {
+    for (const [id, entry] of lasers.entries()) {
+      if (entry.role === "a") {
+        entry.on = false;
+        entry.trail = [];
+        entry.dotEl.classList.remove("is-on");
+        entry.pathEl.setAttribute("d", "");
+      }
+    }
+  }
+
+  function laserRenderLoop() {
+    const now = performance.now();
+    syncLaserOverlayBox();
+
+    for (const entry of lasers.values()) {
+      // Auto-fade inactive pointers after 1.9s so stale dots never linger
+      if (entry.on && now - entry.lastSeen > 1900) {
+        entry.on = false;
+      }
+
+      if (entry.on) {
+        entry.x += (entry.tx - entry.x) * 0.36;
+        entry.y += (entry.ty - entry.y) * 0.36;
+        entry.dotEl.style.left = (entry.x * 100).toFixed(2) + "%";
+        entry.dotEl.style.top = (entry.y * 100).toFixed(2) + "%";
+        entry.dotEl.classList.add("is-on");
+
+        entry.trail.push([entry.x, entry.y]);
+        if (entry.trail.length > 9) entry.trail.shift();
+
+        if (entry.trail.length >= 2) {
+          let d = `M ${(entry.trail[0][0] * 1280).toFixed(1)} ${(entry.trail[0][1] * 720).toFixed(1)}`;
+          for (let i = 1; i < entry.trail.length; i++) {
+            d += ` L ${(entry.trail[i][0] * 1280).toFixed(1)} ${(entry.trail[i][1] * 720).toFixed(1)}`;
+          }
+          entry.pathEl.setAttribute("d", d);
+        }
+      } else {
+        entry.dotEl.classList.remove("is-on");
+        if (entry.trail.length) {
+          entry.trail.shift();
+          if (entry.trail.length >= 2) {
+            let d = `M ${(entry.trail[0][0] * 1280).toFixed(1)} ${(entry.trail[0][1] * 720).toFixed(1)}`;
+            for (let i = 1; i < entry.trail.length; i++) {
+              d += ` L ${(entry.trail[i][0] * 1280).toFixed(1)} ${(entry.trail[i][1] * 720).toFixed(1)}`;
+            }
+            entry.pathEl.setAttribute("d", d);
+          } else {
+            entry.trail = [];
+            entry.pathEl.setAttribute("d", "");
+          }
+        }
+      }
+    }
+    requestAnimationFrame(laserRenderLoop);
+  }
+  requestAnimationFrame(laserRenderLoop);
+
+  // ========================================================================
+  // Pointer Transport: Send & Receive (Presenter Signed + Audience Token)
+  // ========================================================================
+  let lastPtrSentAt = 0;
+  let lastFallbackSentAt = 0;
+
+  async function sendPointerEvent(role, nx, ny, on, ping = false) {
+    const now = performance.now();
+    if (on && !ping && now - lastPtrSentAt < 40) return; // ~25 Hz smooth cap
+    lastPtrSentAt = now;
+
+    // Local immediate feedback (zero latency!)
+    const localId = role === "p" ? "presenter" : myClientId;
+    updateLaserTarget(localId, role, nx, ny, on, ping);
+
+    if (role === "p") {
+      if (!privKey || !isBroadcasting) return;
+      const payload = {
+        r: "p",
+        x: Math.round(nx * 1000) / 1000,
+        y: Math.round(ny * 1000) / 1000,
+        on: on ? 1 : 0,
+        pg: ping ? 1 : 0,
+        ts: Date.now(),
+      };
+      const env = await signPayload(privKey, payload);
+      const envStr = JSON.stringify(env);
+      const sentWs = pointerBus && pointerBus.publish(envStr);
+      if (!sentWs && (ping || !on || now - lastFallbackSentAt > 480)) {
+        lastFallbackSentAt = now;
+        publishSigned({ type: "ptr", ...payload });
+      }
+    } else if (role === "a") {
+      if (!qaPtrEnabled || !qaToken) return;
+      const msg = {
+        r: "a",
+        id: myClientId,
+        tok: qaToken,
+        x: Math.round(nx * 1000) / 1000,
+        y: Math.round(ny * 1000) / 1000,
+        on: on ? 1 : 0,
+        pg: ping ? 1 : 0,
+        ts: Date.now(),
+      };
+      if (pointerBus) pointerBus.publish(JSON.stringify(msg));
+    }
+  }
+
+  async function handleIncomingPointerRaw(rawStr) {
+    try {
+      const obj = JSON.parse(rawStr);
+      // 1. ECDSA-signed Presenter pointer envelope { p, s }
+      if (obj && typeof obj.p === "string" && typeof obj.s === "string") {
+        if (isPresenter && presenterLaserOn) return; // already rendered locally
+        if (!pubKey) return;
+        const verified = await verifyEnvelope(pubKey, obj);
+        if (!verified || verified.r !== "p") return;
+        if (Math.abs(Date.now() - verified.ts) > 15000) return;
+        updateLaserTarget("presenter", "p", verified.x, verified.y, !!verified.on, !!verified.pg);
+        return;
+      }
+      // 2. Token-gated Audience Q&A pointer { r: "a", tok, id, x, y, on }
+      if (obj && obj.r === "a") {
+        if (!qaPtrEnabled || !qaToken || obj.tok !== qaToken) return;
+        if (obj.id === myClientId && audiencePointing) return; // already rendered locally
+        updateLaserTarget(obj.id || "qa", "a", obj.x, obj.y, !!obj.on, !!obj.pg);
+      }
+    } catch (_) {}
+  }
+
+  // Mobile 16:9 Aim Stage Helper (so iPhone portrait finger maps 1:1 to 1280x720 projector!)
+  function setMobile16x9AimMode(active, isPres) {
+    const isNarrowPortrait = window.matchMedia("(max-width: 768px) and (orientation: portrait)").matches;
+    const slidesEl = document.querySelector(".reveal .slides");
+    if (active && isNarrowPortrait) {
+      document.body.classList.remove("is-mobile-portrait");
+      document.body.classList.add("is-laser-16x9-mobile");
+      const scale = window.innerWidth / 1280;
+      const ptrBarEl = document.querySelector(".p-ptr-bar");
+      const topOffset = isPres && ptrBarEl ? Math.ceil(ptrBarEl.getBoundingClientRect().bottom) + 2 : 66;
+      const slideH = 720 * scale;
+      if (slidesEl) {
+        slidesEl.style.setProperty("width", "1280px", "important");
+        slidesEl.style.setProperty("height", "720px", "important");
+        slidesEl.style.setProperty("left", "50%", "important");
+        slidesEl.style.setProperty("top", (topOffset + slideH / 2) + "px", "important");
+        slidesEl.style.setProperty("transform", `translate(-50%, -50%) scale(${scale.toFixed(5)})`, "important");
+      }
+    } else {
+      document.body.classList.remove("is-laser-16x9-mobile");
+      if (slidesEl) {
+        slidesEl.style.removeProperty("top");
+        slidesEl.style.removeProperty("left");
+        slidesEl.style.removeProperty("width");
+        slidesEl.style.removeProperty("height");
+        slidesEl.style.removeProperty("transform");
+      }
+      document.body.classList.toggle("is-mobile-portrait", isNarrowPortrait);
+      if (typeof Reveal !== "undefined" && Reveal.isReady && Reveal.isReady()) {
+        Reveal.layout();
+      }
+    }
+    setTimeout(syncLaserOverlayBox, 40);
+  }
+
+  window.addEventListener("resize", () => {
+    if (presenterLaserOn) setMobile16x9AimMode(true, true);
+    else if (audiencePointing) setMobile16x9AimMode(true, false);
+  });
+
+  // Capture Pad Pointer Interaction (works identically for Mouse & iOS Touch!)
+  let padDown = false;
+  let padTapTimer = null;
+
+  function normCoordsFromPad(evt) {
+    const src = (evt.touches && evt.touches[0]) || (evt.changedTouches && evt.changedTouches[0]) || evt;
+    const r = capturePad.getBoundingClientRect();
+    const nx = (src.clientX - r.left) / Math.max(1, r.width);
+    const ny = (src.clientY - r.top) / Math.max(1, r.height);
+    return [Math.max(0, Math.min(1, nx)), Math.max(0, Math.min(1, ny))];
+  }
+
+  function activePadRole() {
+    if (isPresenter && presenterLaserOn) return "p";
+    if (!isPresenter && audiencePointing && qaPtrEnabled) return "a";
+    return null;
+  }
+
+  function onPadStart(e) {
+    const role = activePadRole();
+    if (!role) return;
+    e.stopPropagation();
+    if (e.cancelable) e.preventDefault();
+    padDown = true;
+    clearTimeout(padTapTimer);
+    const [nx, ny] = normCoordsFromPad(e);
+    sendPointerEvent(role, nx, ny, true, true);
+  }
+
+  function onPadMove(e) {
+    const role = activePadRole();
+    if (!role || !padDown) return;
+    e.stopPropagation();
+    if (e.cancelable) e.preventDefault();
+    const [nx, ny] = normCoordsFromPad(e);
+    sendPointerEvent(role, nx, ny, true, false);
+  }
+
+  function onPadEnd(e) {
+    if (!padDown) return;
+    padDown = false;
+    const role = activePadRole();
+    if (!role) return;
+    const [nx, ny] = normCoordsFromPad(e);
+    // Keep tap dot glowing briefly (1.1s) so quick taps on an equation are clearly visible!
+    clearTimeout(padTapTimer);
+    padTapTimer = setTimeout(() => {
+      if (!padDown) sendPointerEvent(role, nx, ny, false, false);
+    }, 1100);
+  }
+
+  capturePad.addEventListener("mousedown", onPadStart);
+  window.addEventListener("mousemove", onPadMove);
+  window.addEventListener("mouseup", onPadEnd);
+  capturePad.addEventListener("touchstart", onPadStart, { passive: false });
+  capturePad.addEventListener("touchmove", onPadMove, { passive: false });
+  capturePad.addEventListener("touchend", onPadEnd, { passive: true });
+  capturePad.addEventListener("touchcancel", onPadEnd, { passive: true });
+
+  // ========================================================================
+  // Subscribe (Guest <- ntfy.sh SSE + initial poll + MQTT Pointer Bus)
+  // ========================================================================
+  function applyQaPermissionFromMsg(msg) {
+    if (typeof msg.qa !== "boolean") return;
+    qaPtrEnabled = msg.qa;
+    qaToken = msg.qa ? (msg.qt || "") : "";
+    if (!qaPtrEnabled) {
+      if (audiencePointing) setAudiencePointing(false);
+      clearAudienceLasers();
+    }
+    updateGuestPill();
+  }
+
   function handleVerifiedMessage(msg, isInitialPoll) {
     if (!msg || typeof msg.ts !== "number") return;
     if (msg.ts < lastAppliedTs) return;
-    // Ignore stale messages older than 3 hours
     if (Date.now() - msg.ts > 3 * 3600 * 1000) return;
 
     lastAppliedTs = msg.ts;
@@ -227,16 +705,34 @@
     if (msg.type === "end") {
       guestLive = false;
       latestPresenterState = null;
+      qaPtrEnabled = false;
+      qaToken = "";
+      if (audiencePointing) setAudiencePointing(false);
+      clearAudienceLasers();
       updateGuestPill();
+      return;
+    }
+
+    if (msg.type === "ptr") {
+      if (!isInitialPoll && !(isPresenter && presenterLaserOn)) {
+        updateLaserTarget("presenter", "p", msg.x, msg.y, !!msg.on, !!msg.pg);
+      }
+      return;
+    }
+
+    if (msg.type === "qa-ptr") {
+      guestLive = true;
+      applyQaPermissionFromMsg(msg);
       return;
     }
 
     if (msg.type === "state" || msg.type === "action") {
       guestLive = true;
       latestPresenterState = msg;
+      applyQaPermissionFromMsg(msg);
       updateGuestPill();
 
-      if (isPresenter) return; // Presenter drives locally
+      if (isPresenter) return;
       if (!guestFollowing && !isProjector) return;
 
       applyingRemote = true;
@@ -245,10 +741,8 @@
       if (cur.h !== msg.h || cur.v !== msg.v || (cur.f ?? -1) !== targetF) {
         Reveal.slide(msg.h, msg.v, targetF);
       }
-      if (msg.type === "action" && !isInitialPoll) {
-        setTimeout(() => applyInteractiveAction(msg.action, msg.val), 60);
-      } else if (msg.type === "action" && isInitialPoll) {
-        setTimeout(() => applyInteractiveAction(msg.action, msg.val), 220);
+      if (msg.type === "action") {
+        setTimeout(() => applyInteractiveAction(msg.action, msg.val), isInitialPoll ? 220 : 60);
       }
       setTimeout(() => { applyingRemote = false; }, 160);
     }
@@ -262,7 +756,10 @@
       return;
     }
 
-    // 1. Poll recent cached state (if talk is already live!)
+    // Start fast MQTT WSS pointer bus on dedicated subtopic
+    pointerBus = createPointerBus(`${cfg.channel}/ptr`, handleIncomingPointerRaw);
+
+    // 1. Poll recent cached state
     try {
       const resp = await fetch(`${cfg.relay}/${cfg.channel}/json?poll=1&since=3h`);
       if (resp.ok) {
@@ -274,7 +771,7 @@
             const ev = JSON.parse(line);
             if (ev.event !== "message" || !ev.message) continue;
             const verified = await verifyEnvelope(pubKey, ev.message);
-            if (verified && (!newest || verified.ts >= newest.ts)) {
+            if (verified && verified.type !== "ptr" && (!newest || verified.ts >= newest.ts)) {
               newest = verified;
             }
           } catch (_) {}
@@ -283,7 +780,7 @@
       }
     } catch (_) {}
 
-    // 2. Open persistent SSE stream for instant sub-second sync
+    // 2. Open persistent SSE stream
     try {
       eventSource = new EventSource(`${cfg.relay}/${cfg.channel}/sse`);
       eventSource.onmessage = async (ev) => {
@@ -300,7 +797,6 @@
   // ========================================================================
   // Build UI Elements
   // ========================================================================
-  // 1. Discreet Presenter button at bottom-left
   const triggerBtn = document.createElement("button");
   triggerBtn.className = "presenter-trigger";
   triggerBtn.type = "button";
@@ -308,19 +804,47 @@
   triggerBtn.title = "Open Presenter Remote";
   document.body.appendChild(triggerBtn);
 
-  // 2. Guest Live Pill
-  const guestPill = document.createElement("button");
-  guestPill.className = "live-guest-pill";
-  guestPill.type = "button";
-  guestPill.innerHTML = `<span class="live-dot"></span><span class="live-pill-txt">LIVE · Following</span>`;
-  document.body.appendChild(guestPill);
+  // Guest Top-Right Stack: LIVE pill + Audience Q&A Pointer pill!
+  const guestStack = document.createElement("div");
+  guestStack.className = "live-guest-stack";
+  guestStack.innerHTML = `
+    <button type="button" class="live-guest-pill qa-btn" id="qa-point-btn">
+      <span class="live-dot"></span><span id="qa-point-lbl">Point on Screen</span>
+    </button>
+    <button type="button" class="live-guest-pill" id="live-follow-btn">
+      <span class="live-dot"></span><span class="live-pill-txt">LIVE · Following</span>
+    </button>
+  `;
+  document.body.appendChild(guestStack);
+
+  const guestPill = guestStack.querySelector("#live-follow-btn");
+  const qaPointBtn = guestStack.querySelector("#qa-point-btn");
+  const qaPointLbl = guestStack.querySelector("#qa-point-lbl");
+
+  function setAudiencePointing(on) {
+    audiencePointing = !!on && qaPtrEnabled && !isPresenter && !isProjector;
+    qaPointBtn.classList.toggle("is-pointing", audiencePointing);
+    qaPointLbl.textContent = audiencePointing ? "Done Pointing" : "Point on Screen";
+    capturePad.classList.toggle("is-audience-pad", audiencePointing);
+    capturePad.classList.toggle("is-active", audiencePointing);
+    if (padHintEl) padHintEl.textContent = "Drag or tap slide to point (Q&A)";
+    setMobile16x9AimMode(audiencePointing, false);
+  }
+
+  qaPointBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setAudiencePointing(!audiencePointing);
+  });
 
   function updateGuestPill() {
     if (isPresenter || isProjector || !guestLive) {
       guestPill.classList.remove("is-shown", "is-following", "is-detached");
+      qaPointBtn.classList.remove("is-shown");
       return;
     }
     guestPill.classList.add("is-shown");
+    qaPointBtn.classList.toggle("is-shown", qaPtrEnabled);
+
     const txt = guestPill.querySelector(".live-pill-txt");
     if (guestFollowing) {
       guestPill.classList.add("is-following");
@@ -350,7 +874,7 @@
     }
   });
 
-  // 3. Login Modal
+  // Login Modal
   const modalBg = document.createElement("div");
   modalBg.className = "p-modal-backdrop";
   modalBg.innerHTML = `
@@ -394,13 +918,10 @@
     e.stopPropagation();
     openLoginModal();
   });
-
   modalBg.querySelector("#p-login-cancel").addEventListener("click", closeLoginModal);
-  modalBg.addEventListener("click", (e) => {
-    if (e.target === modalBg) closeLoginModal();
-  });
+  modalBg.addEventListener("click", (e) => { if (e.target === modalBg) closeLoginModal(); });
 
-  // 4. Full-Screen Presenter Console
+  // Full-Screen Presenter Console (with Laser + Q&A Pointer bar!)
   const consoleEl = document.createElement("div");
   consoleEl.className = "p-console";
   consoleEl.innerHTML = `
@@ -414,6 +935,15 @@
         <button type="button" class="p-mini-btn" id="p-drawer-btn">Slides</button>
         <button type="button" class="p-mini-btn red" id="p-end-btn">End</button>
       </div>
+    </div>
+
+    <div class="p-ptr-bar">
+      <button type="button" class="p-ptr-btn" id="p-laser-btn">
+        <span class="p-ptr-dot red"></span><span id="p-laser-lbl">Laser: OFF</span>
+      </button>
+      <button type="button" class="p-ptr-btn" id="p-qa-ptr-btn">
+        <span class="p-ptr-dot blue"></span><span id="p-qa-ptr-lbl">Audience Ptr: OFF</span>
+      </button>
     </div>
 
     <div class="p-slide-strip">
@@ -448,6 +978,10 @@
   const elPeekBtn = consoleEl.querySelector("#p-peek-btn");
   const elDrawerBtn = consoleEl.querySelector("#p-drawer-btn");
   const elEndBtn = consoleEl.querySelector("#p-end-btn");
+  const elLaserBtn = consoleEl.querySelector("#p-laser-btn");
+  const elLaserLbl = consoleEl.querySelector("#p-laser-lbl");
+  const elQaPtrBtn = consoleEl.querySelector("#p-qa-ptr-btn");
+  const elQaPtrLbl = consoleEl.querySelector("#p-qa-ptr-lbl");
   const elSlideIdx = consoleEl.querySelector("#p-slide-idx");
   const elFragDots = consoleEl.querySelector("#p-frag-dots");
   const elSlideTitle = consoleEl.querySelector("#p-slide-title");
@@ -461,43 +995,69 @@
     if (elSyncLog) elSyncLog.textContent = msg;
   }
 
+  // Presenter Laser Mode toggle
+  function setPresenterLaser(on) {
+    presenterLaserOn = !!on;
+    elLaserBtn.classList.toggle("laser-on", presenterLaserOn);
+    elLaserLbl.textContent = presenterLaserOn ? "Laser: ON" : "Laser: OFF";
+    consoleEl.classList.toggle("is-laser-aim", presenterLaserOn);
+    if (presenterLaserOn) {
+      consoleEl.classList.remove("is-peeking");
+      elPeekBtn.classList.remove("active");
+      elPeekBtn.textContent = "Slide";
+      elDrawer.classList.remove("is-open");
+      elDrawerBtn.classList.remove("active");
+    }
+    capturePad.classList.remove("is-audience-pad");
+    capturePad.classList.toggle("is-active", presenterLaserOn);
+    if (padHintEl) padHintEl.textContent = "Drag or tap slide to point (Laser)";
+    setMobile16x9AimMode(presenterLaserOn, true);
+    if (!presenterLaserOn) {
+      sendPointerEvent("p", 0.5, 0.5, false, false);
+    }
+  }
+
+  elLaserBtn.addEventListener("click", () => {
+    setPresenterLaser(!presenterLaserOn);
+  });
+
+  // Audience Q&A Pointer Permission toggle!
+  elQaPtrBtn.addEventListener("click", () => {
+    qaPtrEnabled = !qaPtrEnabled;
+    if (qaPtrEnabled) {
+      qaToken = Math.random().toString(16).slice(2, 10);
+    } else {
+      qaToken = "";
+      clearAudienceLasers();
+    }
+    elQaPtrBtn.classList.toggle("qa-on", qaPtrEnabled);
+    elQaPtrLbl.textContent = qaPtrEnabled ? "Audience Ptr: ON" : "Audience Ptr: OFF";
+    publishQaPtrState();
+  });
+
   // Timer controls
   function formatTime(sec) {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
-
   function updateTimerUI() {
     elTimer.textContent = formatTime(timerElapsedSec);
     elTimer.classList.toggle("is-warn", timerElapsedSec >= 22 * 60);
   }
-
   function startTimer() {
     if (timerRunning) return;
     timerRunning = true;
-    timerInterval = setInterval(() => {
-      timerElapsedSec++;
-      updateTimerUI();
-    }, 1000);
+    timerInterval = setInterval(() => { timerElapsedSec++; updateTimerUI(); }, 1000);
   }
-
   function pauseTimer() {
     timerRunning = false;
     if (timerInterval) clearInterval(timerInterval);
     timerInterval = null;
   }
+  elTimer.addEventListener("click", () => { if (timerRunning) pauseTimer(); else startTimer(); });
+  elTimer.addEventListener("dblclick", () => { pauseTimer(); timerElapsedSec = 0; updateTimerUI(); });
 
-  elTimer.addEventListener("click", () => {
-    if (timerRunning) pauseTimer(); else startTimer();
-  });
-  elTimer.addEventListener("dblclick", () => {
-    pauseTimer();
-    timerElapsedSec = 0;
-    updateTimerUI();
-  });
-
-  // Broadcast toggle
   elLiveToggle.addEventListener("click", () => {
     isBroadcasting = !isBroadcasting;
     elLiveToggle.classList.toggle("is-paused", !isBroadcasting);
@@ -505,14 +1065,13 @@
     if (isBroadcasting) publishStateNow();
   });
 
-  // Peek at live slide toggle
   elPeekBtn.addEventListener("click", () => {
+    if (presenterLaserOn) setPresenterLaser(false);
     const peeking = consoleEl.classList.toggle("is-peeking");
     elPeekBtn.classList.toggle("active", peeking);
     elPeekBtn.textContent = peeking ? "Notes" : "Slide";
   });
 
-  // Slide jumper drawer
   function buildDrawer() {
     const slides = getAllSlides();
     const curH = Reveal.getIndices().h || 0;
@@ -532,14 +1091,21 @@
   }
 
   elDrawerBtn.addEventListener("click", () => {
+    if (presenterLaserOn) setPresenterLaser(false);
     const open = !elDrawer.classList.contains("is-open");
     if (open) buildDrawer();
     elDrawer.classList.toggle("is-open", open);
     elDrawerBtn.classList.toggle("active", open);
   });
 
-  // End live session & exit presenter mode
   elEndBtn.addEventListener("click", async () => {
+    if (presenterLaserOn) setPresenterLaser(false);
+    qaPtrEnabled = false;
+    qaToken = "";
+    clearAudienceLasers();
+    elQaPtrBtn.classList.remove("qa-on");
+    elQaPtrLbl.textContent = "Audience Ptr: OFF";
+
     if (privKey) {
       try {
         const envelope = await signPayload(privKey, { type: "end", ts: Date.now(), seq: ++seq });
@@ -556,16 +1122,13 @@
     updateGuestPill();
   });
 
-  // Big Prev / Next clicker buttons
-  consoleEl.querySelector("#p-prev-btn").addEventListener("click", () => {
-    Reveal.prev();
-  });
+  consoleEl.querySelector("#p-prev-btn").addEventListener("click", () => Reveal.prev());
   consoleEl.querySelector("#p-next-btn").addEventListener("click", () => {
     if (!timerRunning && timerElapsedSec === 0) startTimer();
     Reveal.next();
   });
 
-  // Contextual Remote Interactive Controls for Slides 5, 9, 10, 16!
+  // Contextual Remote Interactive Lab Controls
   let sliderThrottle = null;
   function renderRemoteLab(slideEl) {
     elRemoteLab.innerHTML = "";
@@ -664,7 +1227,6 @@
     elNextLine.textContent = nextEl ? `Next → ${getSlideTitle(nextEl, h + 1)}` : "Final slide";
     elNotesText.textContent = getSlideNotes(slideEl);
 
-    // Fragment dots
     const frags = slideEl ? Array.from(slideEl.querySelectorAll(".fragment")) : [];
     elFragDots.innerHTML = "";
     frags.forEach((f) => {
@@ -690,6 +1252,7 @@
       elLiveLbl.textContent = "LIVE";
       try { sessionStorage.setItem("presenterPass", passphrase); } catch (_) {}
       closeLoginModal();
+      if (audiencePointing) setAudiencePointing(false);
       document.body.classList.add("is-presenter-open");
       updateGuestPill();
       refreshPresenterConsole();
@@ -722,7 +1285,6 @@
       refreshPresenterConsole();
       publishStateNow();
     } else if (guestLive && guestFollowing && !applyingRemote && !isProjector) {
-      // Guest manually navigated away -> detach smoothly without fighting them!
       guestFollowing = false;
       updateGuestPill();
     }
@@ -735,7 +1297,6 @@
 
     startGuestSync();
 
-    // Auto-restore presenter session on refresh (same tab only)
     let savedPass = null;
     try { savedPass = sessionStorage.getItem("presenterPass"); } catch (_) {}
     if (savedPass) {
