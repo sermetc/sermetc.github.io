@@ -57,8 +57,9 @@
 
   function svgPointFromEvent(svg, evt) {
     const pt = svg.createSVGPoint();
-    pt.x = evt.clientX;
-    pt.y = evt.clientY;
+    const src = (evt.touches && evt.touches[0]) || (evt.changedTouches && evt.changedTouches[0]) || evt;
+    pt.x = src.clientX;
+    pt.y = src.clientY;
     const ctm = svg.getScreenCTM();
     if (!ctm) return { x: 0, y: 0 };
     return pt.matrixTransform(ctm.inverse());
@@ -1340,6 +1341,8 @@
         updateEdgeCurve(parseFloat(slider.value));
       });
       slider.addEventListener("click", (e) => e.stopPropagation());
+      slider.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+      slider.addEventListener("touchmove", (e) => e.stopPropagation(), { passive: true });
     }
 
     // Hover scrubber on s
@@ -1694,21 +1697,28 @@
     }
 
     let dragging = false;
-    svg.addEventListener("mousedown", (e) => {
+    function startDrag(e) {
       e.stopPropagation();
       const p = svgPointFromEvent(svg, e);
       if (p.x < pad.l || p.x > W - pad.r || p.y < pad.t || p.y > H - pad.b) return;
       dragging = true;
       setCritProbe(invX(p.x), invY(p.y));
-    });
-    svg.addEventListener("mousemove", (e) => {
+    }
+    function moveDrag(e) {
       if (!dragging) return;
+      e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
       const p = svgPointFromEvent(svg, e);
       const w = Math.max(xlim[0] + 0.05, Math.min(xlim[1] - 0.05, invX(p.x)));
       const lam = Math.max(ylim[0] + 0.05, Math.min(ylim[1] - 0.05, invY(p.y)));
       setCritProbe(w, lam);
-    });
+    }
+    svg.addEventListener("mousedown", startDrag);
+    svg.addEventListener("mousemove", moveDrag);
+    svg.addEventListener("touchstart", startDrag, { passive: true });
+    svg.addEventListener("touchmove", moveDrag, { passive: false });
     window.addEventListener("mouseup", () => { dragging = false; });
+    window.addEventListener("touchend", () => { dragging = false; });
     svg.addEventListener("click", (e) => e.stopPropagation());
 
     window.v5CritPreset = function (key) {

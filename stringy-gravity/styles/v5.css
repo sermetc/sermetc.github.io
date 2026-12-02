@@ -402,13 +402,13 @@ section.present .cover-bot::before {
   color: var(--ink-2);
 }
 
-.cover-tags span {
+.cover-tags > span {
   border-left: 2.5px solid var(--vermilion);
   padding-left: 10px;
   transition: transform 0.25s var(--ease-expo), color 0.25s ease;
 }
 
-.cover-tags span:hover {
+.cover-tags > span:hover {
   transform: translateY(-2px);
   color: var(--klein);
 }
@@ -1506,3 +1506,332 @@ section.present .eq-node { opacity: 1; transform: scale(1); }
   .pop-dot, .eq-node, .v2-build-layer, .v2-delayed-decor, .v3-stage { opacity: 1 !important; transform: none !important; }
   .lab-bar, .lab-slider-bar, .lab-hud { display: none !important; }
 }
+
+/* ==========================================================================
+   V5 MOBILE PORTRAIT MODE (Strictly scoped to body.is-mobile-portrait!)
+   Desktop & landscape tablets/phones are 100% untouched!
+   Turns tall phone screens (e.g. 390x844 iPhone) into a crisp, thumb-friendly,
+   full-bleed interactive reader with smooth vertical scroll per slide.
+   ========================================================================== */
+body.is-mobile-portrait {
+  font-size: 16px;
+}
+
+body.is-mobile-portrait .reveal {
+  font-size: 16px;
+  height: 100dvh;
+}
+
+body.is-mobile-portrait .reveal .slides {
+  width: 100% !important;
+  height: 100% !important;
+  inset: 0 !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+  zoom: 1 !important;
+}
+
+body.is-mobile-portrait .reveal .slides > section {
+  padding: max(18px, env(safe-area-inset-top)) 18px calc(68px + env(safe-area-inset-bottom)) 18px !important;
+  height: 100% !important;
+  width: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Cover slide on portrait phone */
+body.is-mobile-portrait .reveal .slides > section.cover-light {
+  padding: max(26px, env(safe-area-inset-top)) 22px calc(74px + env(safe-area-inset-bottom)) 22px !important;
+  justify-content: space-between;
+}
+
+body.is-mobile-portrait .cover-fade-mask {
+  background: linear-gradient(180deg, rgba(237, 241, 248, 0.94) 0%, rgba(237, 241, 248, 0.86) 58%, rgba(237, 241, 248, 0.52) 100%);
+}
+
+body.is-mobile-portrait .cover-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  gap: 8px;
+}
+
+body.is-mobile-portrait .cover-h1 {
+  font-size: 32px;
+  line-height: 1.14;
+  margin: 18px 0 14px 0;
+}
+
+body.is-mobile-portrait .cover-lead {
+  font-size: 16px;
+  line-height: 1.48;
+}
+
+body.is-mobile-portrait .cover-bot {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding-top: 16px;
+}
+
+body.is-mobile-portrait .cover-author { font-size: 18px; }
+body.is-mobile-portrait .cover-affil { font-size: 12.5px; }
+body.is-mobile-portrait .cover-tags {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 10.5px;
+}
+
+/* Section dividers on portrait phone */
+body.is-mobile-portrait .reveal .slides > section.interstitial {
+  padding: max(28px, env(safe-area-inset-top)) 22px calc(74px + env(safe-area-inset-bottom)) 26px !important;
+}
+
+body.is-mobile-portrait .interstitial-watermark {
+  font-size: 160px;
+  right: 16px;
+  bottom: 44px;
+}
+
+body.is-mobile-portrait .interstitial-h2 {
+  font-size: 34px;
+  line-height: 1.12;
+}
+
+body.is-mobile-portrait .interstitial-sub {
+  font-size: 16.5px;
+}
+
+body.is-mobile-portrait .interstitial-steps {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 10px;
+}
+
+/* Compact stacked header on portrait phone */
+body.is-mobile-portrait .g-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+}
+
+body.is-mobile-portrait .g-head-left {
+  gap: 8px;
+  align-items: baseline;
+}
+
+body.is-mobile-portrait .g-sec-num { font-size: 10.5px; }
+body.is-mobile-portrait .g-title { font-size: 21px; line-height: 1.18; }
+body.is-mobile-portrait .g-meta { font-size: 9.8px; }
+
+/* Unlock centered flex stages so tall content scrolls cleanly from top */
+body.is-mobile-portrait .stage-center {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  gap: 16px !important;
+}
+
+/* Single-column graceful collapse for every multi-column grid */
+body.is-mobile-portrait .broadsheet-3,
+body.is-mobile-portrait .tufte-split,
+body.is-mobile-portrait .tufte-split-even,
+body.is-mobile-portrait .split-floor,
+body.is-mobile-portrait .ds-gallery-3,
+body.is-mobile-portrait .closing-grid,
+body.is-mobile-portrait .mob-stack {
+  grid-template-columns: 1fr !important;
+  gap: 16px !important;
+  flex: 0 0 auto !important;
+}
+
+body.is-mobile-portrait .broadsheet-col {
+  padding: 14px 0 0 0;
+  border-left: none;
+  border-top: 1px solid var(--hairline);
+  gap: 8px;
+}
+
+body.is-mobile-portrait .broadsheet-col:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+body.is-mobile-portrait .big-idx { font-size: 32px; }
+body.is-mobile-portrait .col-h3 { font-size: 17.5px; }
+body.is-mobile-portrait .col-p { font-size: 14.5px; }
+
+body.is-mobile-portrait .floor-left {
+  padding: 14px 0;
+  border-right: none;
+  border-bottom: 1px solid var(--hairline);
+}
+
+body.is-mobile-portrait .floor-right {
+  padding: 14px 0;
+  background: none;
+}
+
+body.is-mobile-portrait .mob-stack > div {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  border-right: none !important;
+}
+
+/* Plots get crisp full-width aspect ratios on mobile portrait */
+body.is-mobile-portrait .tufte-plot {
+  height: auto !important;
+  flex: 0 0 auto !important;
+}
+
+body.is-mobile-portrait .tufte-plot-cap {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 11px;
+}
+
+body.is-mobile-portrait .tufte-plot-cap strong {
+  font-size: 13px;
+}
+
+body.is-mobile-portrait .tufte-canvas {
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 680 / 485;
+  min-height: 245px;
+}
+
+body.is-mobile-portrait #v2-fig2a,
+body.is-mobile-portrait #v2-fig2b {
+  aspect-ratio: 560 / 355;
+  min-height: 215px;
+}
+
+body.is-mobile-portrait .ds-svg-box {
+  height: 168px;
+}
+
+/* Interactive controls: thumb-friendly wrap */
+body.is-mobile-portrait .plot-spec-bar {
+  font-size: 10px;
+  gap: 4px 10px;
+  padding: 6px 10px;
+}
+
+body.is-mobile-portrait .lab-bar {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+body.is-mobile-portrait .lab-pill {
+  font-size: 10.5px;
+  padding: 5px 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.is-mobile-portrait .lab-slider-bar {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 7px 10px;
+  font-size: 10.5px;
+}
+
+body.is-mobile-portrait .lab-slider-bar input[type="range"] {
+  max-width: none;
+  width: 100%;
+  height: 22px;
+}
+
+body.is-mobile-portrait .lab-hud {
+  font-size: 9.5px;
+  padding: 4px 8px;
+  right: 6px;
+  top: 4px;
+  max-width: calc(100% - 14px);
+  white-space: normal;
+}
+
+/* Ribbons, lists, equations & Prop 3 strip on portrait phone */
+body.is-mobile-portrait .ribbon-mist {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+body.is-mobile-portrait .m-text,
+body.is-mobile-portrait .g-list li {
+  font-size: 14.5px;
+}
+
+body.is-mobile-portrait .m-sub {
+  font-size: 13px;
+}
+
+body.is-mobile-portrait .stat-num {
+  font-size: 32px;
+}
+
+body.is-mobile-portrait .katex {
+  font-size: 0.92em;
+}
+
+body.is-mobile-portrait .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+body.is-mobile-portrait .prop3-bar {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  border-bottom: none;
+  padding-top: 8px;
+}
+
+body.is-mobile-portrait .prop3-cell {
+  border-left: none;
+  border-bottom: 1px solid var(--hairline);
+  padding: 6px 0 !important;
+}
+
+body.is-mobile-portrait .closing-item {
+  padding: 14px 0;
+}
+
+body.is-mobile-portrait .closing-item p {
+  font-size: 14.5px;
+}
+
+body.is-mobile-portrait .closing-footer {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+body.is-mobile-portrait .closing-footer > div:last-child {
+  text-align: left !important;
+  padding-right: 0 !important;
+}
+
+/* Mobile bottom bar: crisp safe-area slide number & controls */
+body.is-mobile-portrait .reveal .slide-number {
+  left: 18px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  font-size: 11px;
+}
+
+body.is-mobile-portrait .reveal .controls {
+  right: 8px;
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  transform: scale(0.7);
+}
+

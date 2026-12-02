@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>When Does Stringy Gravity Become General Relativity?</title>
   <link rel="icon" type="image/png" href="../imgs/favicon.png" />
 
@@ -40,6 +40,11 @@
     .home-back-pill:hover {
       opacity: 1;
       color: var(--klein);
+    }
+    body.is-mobile-portrait .home-back-pill {
+      left: 88px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      opacity: 0.72;
     }
     @media print {
       #portal-veil, .home-back-pill { display: none !important; }
@@ -620,7 +625,7 @@
             </div>
           </div>
 
-          <div class="fragment fade-up" style="display:grid; grid-template-columns:1fr 1.18fr; gap:36px; align-items:center; padding-top:8px;">
+          <div class="fragment fade-up mob-stack" style="display:grid; grid-template-columns:1fr 1.18fr; gap:36px; align-items:center; padding-top:8px;">
             <div>
               <span class="m-label green">So Where Do Expanding Histories Come From?</span>
               <h3 class="col-h3" style="margin:6px 0 12px 0;">A bounce in the string frame &mdash; monotonic expansion in the Einstein frame</h3>
@@ -705,7 +710,7 @@
         </div>
 
         <div class="stage-center" style="gap:24px;">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0; border-bottom:1px solid var(--hairline); padding-bottom:18px;">
+          <div class="mob-stack" style="display:grid; grid-template-columns:1fr 1fr; gap:0; border-bottom:1px solid var(--hairline); padding-bottom:18px;">
             <div style="padding-right:32px; border-right:1px solid var(--hairline);">
               <span class="m-label blue">The Stiff Sector ($S = x^2/3 + \Omega_h$)</span>
               <p class="m-text">Dilaton kinetic energy and magnetic flux combine into a single stiff energy ($w_{\text{eff}}=1$) that always dilutes faster than radiation, dust, or $\Lambda$ when the Einstein frame expands.</p>
@@ -785,7 +790,7 @@
           <span class="g-meta">Proposition 3 &middot; Hover either plot to scrub $N$</span>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; flex:1; min-height:0;">
+        <div class="mob-stack" style="display:grid; grid-template-columns:1fr 1fr; gap:28px; flex:1; min-height:0;">
           <div class="tufte-plot">
             <div class="tufte-plot-cap">
               <strong>(a) Lower sheet freezes to GR; upper sheet hits $V_+$</strong>
@@ -1192,6 +1197,7 @@
       controls: true,
       controlsLayout: "bottom-right",
       controlsBackArrows: "faded",
+      scrollActivationWidth: null,
       pdfSeparateFragments: false,
       plugins: [RevealNotes]
     });
@@ -1229,11 +1235,24 @@
       if (window.animateStatCounters) window.animateStatCounters(cur);
     }
 
+    function syncMobileMode() {
+      const isMobPortrait = window.matchMedia("(max-width: 768px) and (orientation: portrait)").matches;
+      document.body.classList.toggle("is-mobile-portrait", isMobPortrait);
+      if (typeof Reveal !== "undefined" && Reveal.isReady && Reveal.isReady()) {
+        Reveal.layout();
+      }
+    }
+    syncMobileMode();
+    window.addEventListener("resize", syncMobileMode);
+    window.addEventListener("orientationchange", () => setTimeout(syncMobileMode, 140));
+
     Reveal.on("ready", (e) => {
+      syncMobileMode();
       syncProgressivePlots();
       if (window.triggerSlideAnimations) window.triggerSlideAnimations(e.currentSlide);
     });
     Reveal.on("slidechanged", (e) => {
+      if (e.currentSlide) e.currentSlide.scrollTop = 0;
       syncProgressivePlots();
       if (window.triggerSlideAnimations) window.triggerSlideAnimations(e.currentSlide);
     });

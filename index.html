@@ -1,8 +1,21 @@
-<html>
+<!doctype html>
+<html lang="en">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <style>
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background: #FFFFFF;
+}
+
 body {
   font-family: monospace;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  font-size: 13px;
+  color: #000000;
 }
 
 .black-square {
@@ -16,6 +29,8 @@ body {
   text-decoration: none;
   cursor: pointer;
   z-index: 50;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   box-shadow: 0 10px 28px rgba(11, 13, 17, 0.16);
   transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1);
@@ -84,12 +99,27 @@ body {
     background-color: #111622;
   }
   72% {
-    transform: translate(-50%, -50%) scale(42) rotate(90deg);
+    transform: translate(-50%, -50%) scale(52) rotate(90deg);
     background-color: #1A47C8;
   }
   100% {
-    transform: translate(-50%, -50%) scale(48) rotate(90deg);
+    transform: translate(-50%, -50%) scale(64) rotate(90deg);
     background-color: #EDF1F8;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+    padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  }
+  .black-square {
+    width: 74px;
+    height: 74px;
+  }
+  .black-square::before {
+    opacity: 0.45;
+    transform: scale(1);
   }
 }
 </style>
@@ -125,6 +155,10 @@ body {
       e.preventDefault();
       if (busy) return;
       busy = true;
+
+      var rect = sq.getBoundingClientRect();
+      exp.style.width = rect.width + "px";
+      exp.style.height = rect.height + "px";
 
       sq.style.opacity = "0";
       exp.classList.remove("is-launching");
