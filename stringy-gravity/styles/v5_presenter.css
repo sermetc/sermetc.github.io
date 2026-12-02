@@ -518,39 +518,116 @@ body.is-presenter-open .p-console {
   height: 26px;
 }
 
-/* Speaker Notes Body */
+/* Speaker Notes Body (Step-by-Step Beat Focused!) */
 .p-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 16px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+}
+
+.p-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .p-notes-label {
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
+  color: var(--klein);
+}
+
+.p-notes-mode-btn {
+  appearance: none;
+  border: 1px solid var(--hairline-strong);
+  background: #FFFFFF;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p-notes-mode-btn.is-all {
+  border-color: var(--klein);
+  color: var(--klein);
+  background: var(--klein-soft);
+}
+
+@keyframes beatPop {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.p-note-card {
+  background: #FFFFFF;
+  border: 1px solid var(--hairline);
+  border-left: 3.5px solid var(--klein);
+  border-radius: 5px;
+  padding: 13px 14px;
+  box-shadow: 0 3px 12px rgba(17, 19, 24, 0.04);
+  animation: beatPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.p-note-card.is-dim {
+  border-left-color: var(--hairline-strong);
+  opacity: 0.56;
+  box-shadow: none;
+  animation: none;
+}
+
+.p-note-cue {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--klein);
+  margin-bottom: 5px;
+}
+
+.p-note-card.is-dim .p-note-cue {
   color: var(--ink-muted);
 }
 
 .p-notes-text {
   font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.58;
+  font-size: 17.5px;
+  line-height: 1.54;
   color: var(--ink);
   margin: 0;
   white-space: pre-wrap;
 }
 
+.p-note-next-hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  background: rgba(237, 241, 248, 0.7);
+  border-radius: 4px;
+  padding: 7px 10px;
+  line-height: 1.35;
+}
+
+.p-note-next-hint strong {
+  color: var(--ink-2);
+}
+
 .p-sync-log {
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 8px;
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--ink-muted);

@@ -279,10 +279,23 @@
     return clone.textContent.replace(/\s+/g, " ").trim();
   }
 
-  function getSlideNotes(slideEl) {
-    if (!slideEl) return "";
+  function getSlideNoteBeats(slideEl) {
+    if (!slideEl) return [{ step: 0, cue: "Script", text: "" }];
     const aside = slideEl.querySelector("aside.notes");
-    return aside ? aside.textContent.replace(/\s+/g, " ").trim() : "No speaker notes for this slide.";
+    if (!aside) return [{ step: 0, cue: "Transition", text: "Brief section pause before advancing." }];
+    const beatEls = Array.from(aside.querySelectorAll("[data-step]"));
+    if (beatEls.length > 0) {
+      return beatEls.map((el, i) => ({
+        step: parseInt(el.getAttribute("data-step") || String(i), 10),
+        cue: el.getAttribute("data-cue") || `Part ${i + 1}`,
+        text: el.textContent.replace(/\s+/g, " ").trim(),
+      })).sort((a, b) => a.step - b.step);
+    }
+    return [{
+      step: 0,
+      cue: "Slide Script",
+      text: aside.textContent.replace(/\s+/g, " ").trim(),
+    }];
   }
 
   function getCurrentStateObj() {
@@ -1045,9 +1058,12 @@
 
     <div class="p-remote-lab" id="p-remote-lab"></div>
 
-    <div class="p-body">
-      <span class="p-notes-label">Speaker Notes</span>
-      <p class="p-notes-text" id="p-notes-text"></p>
+    <div class="p-body" id="p-body">
+      <div class="p-notes-head">
+        <span class="p-notes-label" id="p-notes-label">Speaker Notes</span>
+        <button type="button" class="p-notes-mode-btn" id="p-notes-mode-btn">All parts</button>
+      </div>
+      <div id="p-notes-container" style="display:flex; flex-direction:column; gap:9px;"></div>
       <div class="p-sync-log" id="p-sync-log">Ready · Signed ECDSA P-256</div>
     </div>
 
@@ -1075,9 +1091,20 @@
   const elSlideTitle = consoleEl.querySelector("#p-slide-title");
   const elNextLine = consoleEl.querySelector("#p-next-line");
   const elRemoteLab = consoleEl.querySelector("#p-remote-lab");
-  const elNotesText = consoleEl.querySelector("#p-notes-text");
+  const elBody = consoleEl.querySelector("#p-body");
+  const elNotesLabel = consoleEl.querySelector("#p-notes-label");
+  const elNotesModeBtn = consoleEl.querySelector("#p-notes-mode-btn");
+  const elNotesContainer = consoleEl.querySelector("#p-notes-container");
   const elSyncLog = consoleEl.querySelector("#p-sync-log");
   const elDrawer = consoleEl.querySelector("#p-drawer");
+
+  let showAllNotes = false;
+  elNotesModeBtn.addEventListener("click", () => {
+    showAllNotes = !showAllNotes;
+    elNotesModeBtn.classList.toggle("is-all", showAllNotes);
+    elNotesModeBtn.textContent = showAllNotes ? "Focus beat" : "All parts";
+    refreshPresenterConsole();
+  });
 
   function setSyncLog(msg) {
     if (elSyncLog) elSyncLog.textContent = msg;
@@ -1304,6 +1331,8 @@
     });
   }
 
+  let lastRenderedNoteKey = "";
+
   function refreshPresenterConsole() {
     if (!isPresenter) return;
     const slides = getAllSlides();
@@ -1315,15 +1344,66 @@
     elSlideIdx.textContent = `SLIDE ${h + 1} / ${slides.length}`;
     elSlideTitle.textContent = getSlideTitle(slideEl, h);
     elNextLine.textContent = nextEl ? `Next → ${getSlideTitle(nextEl, h + 1)}` : "Final slide";
-    elNotesText.textContent = getSlideNotes(slideEl);
 
     const frags = slideEl ? Array.from(slideEl.querySelectorAll(".fragment")) : [];
+    const visCount = frags.filter((f) => f.classList.contains("visible")).length;
     elFragDots.innerHTML = "";
     frags.forEach((f) => {
       const d = document.createElement("span");
       d.className = "p-frag-dot" + (f.classList.contains("visible") ? " on" : "");
       elFragDots.appendChild(d);
     });
+
+    // Step-by-step beat-synced speaker notes!
+    const beats = getSlideNoteBeats(slideEl);
+    let activeIdx = 0;
+    for (let i = 0; i < beats.length; i++) {
+      if (beats[i].step <= visCount) activeIdx = i;
+    }
+
+    elNotesModeBtn.style.display = beats.length > 1 ? "" : "none";
+    elNotesLabel.textContent = beats.length > 1
+      ? `Beat ${activeIdx + 1} / ${beats.length}`
+      : "Speaker Notes";
+
+    const noteKey = `${h}:${activeIdx}:${showAllNotes ? "all" : "focus"}`;
+    if (noteKey !== lastRenderedNoteKey) {
+      lastRenderedNoteKey = noteKey;
+      elNotesContainer.innerHTML = "";
+
+      if (showAllNotes) {
+        beats.forEach((b, i) => {
+          const card = document.createElement("div");
+          card.className = "p-note-card" + (i === activeIdx ? "" : " is-dim");
+          card.innerHTML = `<div class="p-note-cue">${i + 1}/${beats.length} · ${b.cue}</div><p class="p-notes-text"></p>`;
+          card.querySelector(".p-notes-text").textContent = b.text;
+          elNotesContainer.appendChild(card);
+          if (i === activeIdx) {
+            setTimeout(() => card.scrollIntoView({ block: "nearest", behavior: "smooth" }), 40);
+          }
+        });
+      } else {
+        const cur = beats[activeIdx];
+        const card = document.createElement("div");
+        card.className = "p-note-card";
+        card.innerHTML = `<div class="p-note-cue">${cur.cue}</div><p class="p-notes-text"></p>`;
+        card.querySelector(".p-notes-text").textContent = cur.text;
+        elNotesContainer.appendChild(card);
+
+        const nextBeat = beats[activeIdx + 1];
+        const hint = document.createElement("div");
+        hint.className = "p-note-next-hint";
+        if (nextBeat) {
+          hint.innerHTML = `Next tap &rarr; <strong>${nextBeat.cue}</strong>`;
+        } else if (nextEl) {
+          hint.innerHTML = `Next tap &rarr; <strong>Slide ${h + 2}: ${getSlideTitle(nextEl, h + 1)}</strong>`;
+        } else {
+          hint.innerHTML = `<strong>End of presentation</strong>`;
+        }
+        elNotesContainer.appendChild(hint);
+        if (elBody) elBody.scrollTop = 0;
+      }
+    }
 
     renderRemoteLab(slideEl);
   }
