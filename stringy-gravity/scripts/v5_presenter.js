@@ -102,7 +102,7 @@
   // ========================================================================
   // Zero-Dependency MQTT v3.1.1 over WSS Client (for 25 Hz Laser Pointers)
   // ========================================================================
-  function createPointerBus(topic, onMessage) {
+  function createPointerBus(topic, onMessage, onReady) {
     const brokers = [
       "wss://broker.hivemq.com:8884/mqtt",
       "wss://test.mosquitto.org:8081/mqtt",
@@ -184,6 +184,7 @@
           pingTimer = setInterval(() => {
             if (ws && ws.readyState === 1) ws.send(new Uint8Array([0xc0, 0x00]));
           }, 25000);
+          if (typeof onReady === "function") onReady();
         } else if (type === 0x30) {
           const text = parsePub(ev.data);
           if (text) onMessage(text);
@@ -580,9 +581,27 @@
 
   // ========================================================================
   // Pointer Transport: Send & Receive (Presenter Signed + Audience Token)
+  // Dual-channel for Audience Q&A pointer: MQTT WSS (25 Hz) + ntfy.sh HTTPS
+  // (port 443 backup on tap/lift/320ms) so Monitor ALWAYS sees Audience laser
+  // even across mixed networks or strict campus firewalls!
   // ========================================================================
   let lastPtrSentAt = 0;
   let lastFallbackSentAt = 0;
+  let lastQaNtfySentAt = 0;
+  let qaNtfyBackoffUntil = 0;
+  const lastAudPtrTs = new Map();
+
+  function applyAudiencePointerMsg(obj) {
+    if (!obj || obj.r !== "a") return false;
+    if (!qaPtrEnabled || !qaToken || obj.tok !== qaToken) return true;
+    const aid = obj.id || "qa";
+    if (aid === myClientId && audiencePointing) return true;
+    const prevTs = lastAudPtrTs.get(aid) || 0;
+    if (typeof obj.ts === "number" && obj.ts <= prevTs) return true;
+    if (typeof obj.ts === "number") lastAudPtrTs.set(aid, obj.ts);
+    updateLaserTarget(aid, "a", obj.x, obj.y, !!obj.on, !!obj.pg);
+    return true;
+  }
 
   async function sendPointerEvent(role, nx, ny, on, ping = false) {
     const now = performance.now();
@@ -622,7 +641,17 @@
         pg: ping ? 1 : 0,
         ts: Date.now(),
       };
-      if (pointerBus) pointerBus.publish(JSON.stringify(msg));
+      const raw = JSON.stringify(msg);
+      if (pointerBus) pointerBus.publish(raw);
+      // Also relay via port-443 ntfy.sh on tap/lift or every 320ms so Monitor
+      // ALWAYS sees Audience pointers even if Monitor & Audience are on
+      // different MQTT brokers or behind a firewall blocking port 8884!
+      if (Date.now() >= qaNtfyBackoffUntil && (ping || !on || now - lastQaNtfySentAt > 320)) {
+        lastQaNtfySentAt = now;
+        fetch(`${cfg.relay}/${cfg.channel}`, { method: "POST", body: raw })
+          .then((r) => { if (r && r.status === 429) qaNtfyBackoffUntil = Date.now() + 20000; })
+          .catch(() => {});
+      }
     }
   }
 
@@ -653,9 +682,7 @@
       }
       // 2. Token-gated Audience Q&A pointer { r: "a", tok, id, x, y, on }
       if (obj && obj.r === "a") {
-        if (!qaPtrEnabled || !qaToken || obj.tok !== qaToken) return;
-        if (obj.id === myClientId && audiencePointing) return;
-        updateLaserTarget(obj.id || "qa", "a", obj.x, obj.y, !!obj.on, !!obj.pg);
+        applyAudiencePointerMsg(obj);
       }
     } catch (_) {}
   }
@@ -800,7 +827,13 @@
 
     if (msg.type === "qa-ptr") {
       guestLive = true;
+      latestPresenterState = msg;
       applyQaPermissionFromMsg(msg);
+      if (isInitialPoll && !isPresenter && (guestFollowing || isProjector) && typeof msg.h === "number") {
+        applyingRemote = true;
+        Reveal.slide(msg.h, msg.v || 0, typeof msg.f === "number" ? msg.f : -1);
+        setTimeout(() => { applyingRemote = false; }, 160);
+      }
       return;
     }
 
@@ -835,14 +868,12 @@
     }
 
     // Start fast MQTT WSS bus for instant slide sync + slider + laser pointers!
-    pointerBus = createPointerBus(`${cfg.channel}/ptr`, handleIncomingBusRaw);
-
-    // Ask any live Presenter for immediate current state once WS connects
-    setTimeout(() => {
+    // Every time SUBACK completes (initial connect OR reconnect), request live state!
+    pointerBus = createPointerBus(`${cfg.channel}/ptr`, handleIncomingBusRaw, () => {
       if (!isPresenter && pointerBus && pointerBus.isReady()) {
         pointerBus.publish(JSON.stringify({ type: "hello", id: myClientId }));
       }
-    }, 900);
+    });
 
     // Reconnect immediately if iOS/mobile suspends tab and user returns
     document.addEventListener("visibilitychange", () => {
@@ -881,13 +912,21 @@
       }
     } catch (_) {}
 
-    // 2. Open persistent SSE stream
+    // 2. Open persistent SSE stream (handles BOTH signed Presenter commands AND token-gated Audience pointers!)
     try {
       eventSource = new EventSource(`${cfg.relay}/${cfg.channel}/sse`);
       eventSource.onmessage = async (ev) => {
         try {
           const data = JSON.parse(ev.data);
           if (data.event !== "message" || !data.message) return;
+          // Check if token-gated Audience Q&A pointer arrived via port-443 SSE
+          try {
+            const rawObj = JSON.parse(data.message);
+            if (rawObj && rawObj.r === "a") {
+              applyAudiencePointerMsg(rawObj);
+              return;
+            }
+          } catch (_) {}
           const verified = await verifyEnvelope(pubKey, data.message);
           if (verified) handleVerifiedMessage(verified, false);
         } catch (_) {}
