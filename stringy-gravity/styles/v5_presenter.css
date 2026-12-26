@@ -829,6 +829,82 @@ body.is-presenter-open .p-console {
 
 .p-ptr-btn.qa-on .p-ptr-dot { background: #FFFFFF; }
 
+/* Presenter-only controls stay reachable in Slide and Laser modes. */
+#p-qa-panel {
+  box-sizing: border-box;
+  flex: none;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 6px 14px;
+  pointer-events: auto;
+  background: #f1f5ff;
+  border-bottom: 1px solid #dbe4fa;
+  color: var(--klein);
+  font: 700 12px var(--font-mono);
+}
+
+.p-qa-toolbar, .p-qa-request {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#p-qa-status { margin-right: auto; }
+#p-qa-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
+  gap: 5px;
+  max-height: 80px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#p-qa-list:not(:empty) { padding-top: 5px; }
+.p-qa-request { gap: 0; }
+#p-qa-panel button {
+  font: inherit;
+  padding: 7px 9px;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--klein);
+  background: #fff;
+  border-radius: 6px;
+  border: 1px solid #c4d3f3;
+}
+#p-qa-panel .p-qa-allow {
+  flex: 1;
+  background: var(--klein);
+  color: white;
+  border-color: var(--klein);
+  border-radius: 6px 0 0 6px;
+}
+#p-qa-panel .p-qa-dismiss {
+  border-radius: 0 6px 6px 0;
+  width: 34px;
+  color: var(--ink);
+}
+#p-qa-panel #p-qa-stop {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: white;
+}
+#p-qa-panel button:disabled, .p-ptr-btn:disabled, .qa-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.live-guest-pill.qa-btn.is-waiting {
+  color: #825010;
+  border-color: #e8c485;
+  background: #fff8e9;
+}
+.live-guest-pill.qa-btn.is-waiting .live-dot { background: var(--amber); }
+@media (max-width: 500px) {
+  .live-guest-stack { gap: 5px; right: 6px; }
+  .live-guest-pill { font-size: 10px; padding: 7px 8px; letter-spacing: 0; }
+  #p-qa-panel { font-size: 11px; padding: 6px 8px; }
+  #p-qa-panel button { padding: 9px 6px; }
+}
+
 /* Laser Overlay Layer (renders exact 16:9 normalized presenter & Q&A lasers) */
 .laser-stage-overlay {
   position: fixed;
@@ -949,6 +1025,10 @@ body.is-presenter-open .p-console {
   white-space: nowrap;
 }
 
+/* In aim mode the controls, including Stop, stay above the capture pad. */
+body.is-presenter-open .laser-capture-pad { z-index: 148; }
+body.is-presenter-open .laser-stage-overlay { z-index: 149; }
+
 /* Laser Aim Mode inside Presenter Console: reveals live 16:9 slide underneath! */
 .p-console.is-laser-aim {
   background: transparent;
@@ -967,6 +1047,8 @@ body.is-presenter-open .p-console {
 .p-console.is-laser-aim .p-drawer {
   display: none !important;
 }
+
+.p-console.is-laser-aim .p-dock { margin-top: auto; }
 
 /* On desktop/landscape laser aim: hide notes so whole slide is unobstructed */
 .p-console.is-laser-aim .p-body {

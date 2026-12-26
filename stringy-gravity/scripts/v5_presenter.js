@@ -3,8 +3,7 @@
    - Slide Sync & Q&A Permission: ECDSA P-256 signed over ntfy.sh HTTPS/SSE
    - Real-Time Laser Pointer (25 Hz + 60fps smooth trail): Zero-dep MQTT
      over WSS (HiveMQ -> Mosquitto failover -> ntfy.sh ping fallback)
-   - Presenter Laser (Crimson, ECDSA-signed) + Toggleable Audience Q&A
-     Pointer (Klein Blue, token-gated by Presenter's signed permission!)
+   - Signed presenter laser and a single moderated audience pointer
    ========================================================================== */
 
 (function () {
@@ -249,14 +248,13 @@
   let latestPresenterState = null;
   let lastAppliedTs = 0;
   let lastAppliedSeq = 0;
+  let lastPresenterPointerTs = 0;
   let applyingRemote = false;
   let eventSource = null;
   let seq = 0;
 
   // Laser & Q&A Pointer Permission state
   let presenterLaserOn = false;
-  let qaPtrEnabled = false;
-  let qaToken = "";
   let audiencePointing = false;
   let pointerBus = null;
 
@@ -308,8 +306,7 @@
       h: idx.h || 0,
       v: idx.v || 0,
       f: typeof idx.f === "number" ? idx.f : -1,
-      qa: qaPtrEnabled,
-      qt: qaPtrEnabled ? qaToken : "",
+      qa: qa.snapshot(),
       ts: Date.now(),
       seq: ++seq,
     };
@@ -390,6 +387,8 @@
 
     // 2. Secondary: Rate-limit-safe coalesced backup to ntfy.sh
     // Skip ntfy completely for high-frequency slider/pointer streams when WS is up!
+    // A laser tick must never displace a pending grant, stop or slide change.
+    if (payloadObj.type === "ptr" && ntfyPendingEnvelope) return;
     if (!opts.wsOnly || !sentWs) {
       scheduleNtfyBackup(envStr, !!opts.immediate);
     }
@@ -409,9 +408,9 @@
     await publishSigned({ ...getCurrentStateObj(), type: "action", action, val }, opts);
   }
 
-  async function publishQaPtrState() {
+  async function publishQaPtrState(immediate = true) {
     if (!isPresenter || !privKey) return;
-    await publishSigned({ ...getCurrentStateObj(), type: "qa-ptr" }, { immediate: true });
+    await publishSigned({ ...getCurrentStateObj(), type: "qa-ptr" }, { immediate });
   }
 
   // ========================================================================
@@ -504,6 +503,7 @@
   }
 
   function clearAudienceLasers() {
+    laserStage.querySelectorAll(".laser-ping.is-audience").forEach(node => node.remove());
     for (const [id, entry] of lasers.entries()) {
       if (entry.role === "a") {
         entry.on = false;
@@ -563,36 +563,19 @@
   requestAnimationFrame(laserRenderLoop);
 
   // ========================================================================
-  // Pointer Transport: Send & Receive (Presenter Signed + Audience Token)
-  // Dual-channel for Audience Q&A pointer: MQTT WSS (25 Hz) + ntfy.sh HTTPS
-  // (port 443 backup on tap/lift/320ms) so Monitor ALWAYS sees Audience laser
-  // even across mixed networks or strict campus firewalls!
+  // Laser events use separate signing keys for presenter and guest.
   // ========================================================================
   let lastPtrSentAt = 0;
   let lastFallbackSentAt = 0;
-  let lastQaNtfySentAt = 0;
-  let qaNtfyBackoffUntil = 0;
-  const lastAudPtrTs = new Map();
-
-  function applyAudiencePointerMsg(obj) {
-    if (!obj || obj.r !== "a") return false;
-    if (!qaPtrEnabled || !qaToken || obj.tok !== qaToken) return true;
-    const aid = obj.id || "qa";
-    if (aid === myClientId && audiencePointing) return true;
-    const prevTs = lastAudPtrTs.get(aid) || 0;
-    if (typeof obj.ts === "number" && obj.ts <= prevTs) return true;
-    if (typeof obj.ts === "number") lastAudPtrTs.set(aid, obj.ts);
-    updateLaserTarget(aid, "a", obj.x, obj.y, !!obj.on, !!obj.pg);
-    return true;
-  }
 
   async function sendPointerEvent(role, nx, ny, on, ping = false) {
+    if (role === "a" && !qa.canPoint()) return;
     const now = performance.now();
     if (on && !ping && now - lastPtrSentAt < 40) return; // ~25 Hz smooth cap
     lastPtrSentAt = now;
 
     // Local immediate feedback (zero latency!)
-    const localId = role === "p" ? "presenter" : myClientId;
+    const localId = role === "p" ? "presenter" : "audience";
     updateLaserTarget(localId, role, nx, ny, on, ping);
 
     if (role === "p") {
@@ -613,28 +596,12 @@
         publishSigned({ type: "ptr", ...payload });
       }
     } else if (role === "a") {
-      if (!qaPtrEnabled || !qaToken) return;
-      const msg = {
-        r: "a",
-        id: myClientId,
-        tok: qaToken,
+      qa.move({
         x: Math.round(nx * 1000) / 1000,
         y: Math.round(ny * 1000) / 1000,
-        on: on ? 1 : 0,
-        pg: ping ? 1 : 0,
-        ts: Date.now(),
-      };
-      const raw = JSON.stringify(msg);
-      if (pointerBus) pointerBus.publish(raw);
-      // Also relay via port-443 ntfy.sh on tap/lift or every 320ms so Monitor
-      // ALWAYS sees Audience pointers even if Monitor & Audience are on
-      // different MQTT brokers or behind a firewall blocking port 8884!
-      if (Date.now() >= qaNtfyBackoffUntil && (ping || !on || now - lastQaNtfySentAt > 320)) {
-        lastQaNtfySentAt = now;
-        fetch(`${cfg.relay}/${cfg.channel}`, { method: "POST", body: raw })
-          .then((r) => { if (r && r.status === 429) qaNtfyBackoffUntil = Date.now() + 20000; })
-          .catch(() => {});
-      }
+        on: !!on,
+        pg: !!ping,
+      });
     }
   }
 
@@ -647,6 +614,10 @@
           const env = await signPayload(privKey, getCurrentStateObj());
           if (pointerBus) pointerBus.publish(JSON.stringify(env));
         }
+        return;
+      }
+      if (obj?.r === "qa") {
+        await qa.receive(obj);
         return;
       }
       // 1. ECDSA-signed Presenter envelope { p, s } (slides, actions, qa-ptr, end, OR laser!)
@@ -663,10 +634,6 @@
         }
         return;
       }
-      // 2. Token-gated Audience Q&A pointer { r: "a", tok, id, x, y, on }
-      if (obj && obj.r === "a") {
-        applyAudiencePointerMsg(obj);
-      }
     } catch (_) {}
   }
 
@@ -678,7 +645,7 @@
       document.body.classList.remove("is-mobile-portrait");
       document.body.classList.add("is-laser-16x9-mobile");
       const scale = window.innerWidth / 1280;
-      const ptrBarEl = document.querySelector(".p-ptr-bar");
+      const ptrBarEl = document.querySelector("#p-qa-panel:not([hidden])") || document.querySelector(".p-ptr-bar");
       const topOffset = isPres && ptrBarEl ? Math.ceil(ptrBarEl.getBoundingClientRect().bottom) + 2 : 66;
       const slideH = 720 * scale;
       if (slidesEl) {
@@ -724,7 +691,7 @@
 
   function activePadRole() {
     if (isPresenter && presenterLaserOn) return "p";
-    if (!isPresenter && audiencePointing && qaPtrEnabled) return "a";
+    if (!isPresenter && audiencePointing && qa.canPoint()) return "a";
     return null;
   }
 
@@ -772,17 +739,6 @@
   // ========================================================================
   // Subscribe (Guest <- ntfy.sh SSE + initial poll + MQTT Pointer Bus)
   // ========================================================================
-  function applyQaPermissionFromMsg(msg) {
-    if (typeof msg.qa !== "boolean") return;
-    qaPtrEnabled = msg.qa;
-    qaToken = msg.qa ? (msg.qt || "") : "";
-    if (!qaPtrEnabled) {
-      if (audiencePointing) setAudiencePointing(false);
-      clearAudienceLasers();
-    }
-    updateGuestPill();
-  }
-
   function followPresenterSlide(msg) {
     applyingRemote = true;
     const cur = Reveal.getIndices();
@@ -795,7 +751,14 @@
   }
 
   function handleVerifiedMessage(msg, isInitialPoll) {
-    if (!msg || typeof msg.ts !== "number") return;
+    if (isPresenter || !msg || typeof msg.ts !== "number") return;
+    if (msg.type === "ptr") {
+      if (!isInitialPoll && msg.ts >= lastAppliedTs && msg.ts > lastPresenterPointerTs) {
+        lastPresenterPointerTs = msg.ts;
+        updateLaserTarget("presenter", "p", msg.x, msg.y, !!msg.on, !!msg.pg);
+      }
+      return;
+    }
     if (msg.ts < lastAppliedTs || (msg.ts === lastAppliedTs && (msg.seq || 0) <= lastAppliedSeq)) return;
     if (Date.now() - msg.ts > 3 * 3600 * 1000) return;
 
@@ -805,39 +768,18 @@
     if (msg.type === "end") {
       guestLive = false;
       latestPresenterState = null;
-      qaPtrEnabled = false;
-      qaToken = "";
-      if (audiencePointing) setAudiencePointing(false);
-      clearAudienceLasers();
+      qa.reset();
       updateGuestPill();
       return;
     }
 
-    if (msg.type === "ptr") {
-      if (!isInitialPoll && !(isPresenter && presenterLaserOn)) {
-        updateLaserTarget("presenter", "p", msg.x, msg.y, !!msg.on, !!msg.pg);
-      }
-      return;
-    }
-
-    if (msg.type === "qa-ptr") {
+    // Queue announcements can replace the pending slide state on the HTTP relay.
+    if (msg.type === "state" || msg.type === "action" || msg.type === "qa-ptr") {
       guestLive = true;
       latestPresenterState = msg;
-      applyQaPermissionFromMsg(msg);
-      // A Q&A toggle can replace the pending orbit update on the HTTP relay.
-      if ((isInitialPoll || msg.orbits) && !isPresenter && (guestFollowing || isProjector) && typeof msg.h === "number") {
-        followPresenterSlide(msg);
-      }
-      return;
-    }
-
-    if (msg.type === "state" || msg.type === "action") {
-      guestLive = true;
-      latestPresenterState = msg;
-      applyQaPermissionFromMsg(msg);
+      qa.apply(msg.qa);
       updateGuestPill();
 
-      if (isPresenter) return;
       if (!guestFollowing && !isProjector) return;
 
       followPresenterSlide(msg);
@@ -890,7 +832,9 @@
           try {
             const ev = JSON.parse(line);
             if (ev.event !== "message" || !ev.message) continue;
-            const verified = await verifyEnvelope(pubKey, ev.message);
+            const packet = JSON.parse(ev.message);
+            if (packet?.r === "qa") continue;
+            const verified = await verifyEnvelope(pubKey, packet);
             if (verified && verified.type !== "ptr" && (!newest || verified.ts >= newest.ts)) {
               newest = verified;
             }
@@ -900,22 +844,19 @@
       }
     } catch (_) {}
 
-    // 2. Open persistent SSE stream (handles BOTH signed Presenter commands AND token-gated Audience pointers!)
+    // 2. Live SSE carries the same signed control and pointer messages as MQTT.
     try {
       eventSource = new EventSource(`${cfg.relay}/${cfg.channel}/sse`);
       eventSource.onmessage = async (ev) => {
         try {
           const data = JSON.parse(ev.data);
           if (data.event !== "message" || !data.message) return;
-          // Check if token-gated Audience Q&A pointer arrived via port-443 SSE
-          try {
-            const rawObj = JSON.parse(data.message);
-            if (rawObj && rawObj.r === "a") {
-              applyAudiencePointerMsg(rawObj);
-              return;
-            }
-          } catch (_) {}
-          const verified = await verifyEnvelope(pubKey, data.message);
+          const packet = JSON.parse(data.message);
+          if (packet?.r === "qa") {
+            await qa.receive(packet);
+            return;
+          }
+          const verified = await verifyEnvelope(pubKey, packet);
           if (verified) handleVerifiedMessage(verified, false);
         } catch (_) {}
       };
@@ -937,7 +878,7 @@
   guestStack.className = "live-guest-stack";
   guestStack.innerHTML = `
     <button type="button" class="live-guest-pill qa-btn" id="qa-point-btn">
-      <span class="live-dot"></span><span id="qa-point-lbl">Point on Screen</span>
+      <span class="live-dot"></span><span id="qa-point-lbl">Request pointer</span>
     </button>
     <button type="button" class="live-guest-pill" id="live-follow-btn">
       <span class="live-dot"></span><span class="live-pill-txt">LIVE · Following</span>
@@ -950,19 +891,15 @@
   const qaPointLbl = guestStack.querySelector("#qa-point-lbl");
 
   function setAudiencePointing(on) {
-    audiencePointing = !!on && qaPtrEnabled && !isPresenter && !isProjector;
+    audiencePointing = !!on && qa.canPoint() && !isPresenter && !isProjector;
+    padDown = false;
+    clearTimeout(padTapTimer);
     qaPointBtn.classList.toggle("is-pointing", audiencePointing);
-    qaPointLbl.textContent = audiencePointing ? "Done Pointing" : "Point on Screen";
     capturePad.classList.toggle("is-audience-pad", audiencePointing);
     capturePad.classList.toggle("is-active", audiencePointing);
     if (padHintEl) padHintEl.textContent = "Drag or tap slide to point (Q&A)";
     setMobile16x9AimMode(audiencePointing, false);
   }
-
-  qaPointBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    setAudiencePointing(!audiencePointing);
-  });
 
   function updateGuestPill() {
     if (isPresenter || isProjector || !guestLive) {
@@ -971,7 +908,7 @@
       return;
     }
     guestPill.classList.add("is-shown");
-    qaPointBtn.classList.toggle("is-shown", qaPtrEnabled);
+    qaPointBtn.classList.toggle("is-shown", qa.isOpen() && guestFollowing);
 
     const txt = guestPill.querySelector(".live-pill-txt");
     if (guestFollowing) {
@@ -989,6 +926,7 @@
     e.stopPropagation();
     if (guestFollowing) {
       guestFollowing = false;
+      qa.cancel();
       updateGuestPill();
     } else {
       guestFollowing = true;
@@ -1067,6 +1005,15 @@
       <button type="button" class="p-ptr-btn" id="p-qa-ptr-btn">
         <span class="p-ptr-dot blue"></span><span id="p-qa-ptr-lbl">Audience Ptr: OFF</span>
       </button>
+    </div>
+
+    <div id="p-qa-panel" hidden>
+      <div class="p-qa-toolbar">
+        <span id="p-qa-status"></span>
+        <button type="button" id="p-qa-stop" hidden>Stop</button>
+        <button type="button" id="p-qa-close">Close Q&amp;A</button>
+      </div>
+      <div id="p-qa-list" aria-label="Pointer requests"></div>
     </div>
 
     <div class="p-slide-strip">
@@ -1158,19 +1105,278 @@
     setPresenterLaser(!presenterLaserOn);
   });
 
-  // Audience Q&A Pointer Permission toggle!
-  elQaPtrBtn.addEventListener("click", () => {
-    qaPtrEnabled = !qaPtrEnabled;
-    if (qaPtrEnabled) {
-      qaToken = Math.random().toString(16).slice(2, 10);
-    } else {
-      qaToken = "";
-      clearAudienceLasers();
+  // The presenter alone signs the queue and the single active turn. A fresh
+  // public key identifies each request. The short label is only for display.
+  function createAudienceControl() {
+    const TURN_MS = 60000, WAIT_MS = 120000, MAX_WAITING = 12;
+    const panel = consoleEl.querySelector("#p-qa-panel");
+    const status = panel.querySelector("#p-qa-status");
+    const list = panel.querySelector("#p-qa-list");
+    const stop = panel.querySelector("#p-qa-stop");
+    const waiting = new Map();
+    const retired = new Map();
+    let room = "", turn = null, request = null, lastMove = 0;
+    let turnKey = null, tickTimer = null, queueTimer = null;
+    let lastHttpMove = 0, backoffUntil = 0;
+    const algorithm = { name: "ECDSA", namedCurve: "P-256" };
+
+    function label(key) {
+      return "#" + Array.from(b64ToBytes(key).slice(1, 4), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
     }
-    elQaPtrBtn.classList.toggle("qa-on", qaPtrEnabled);
-    elQaPtrLbl.textContent = qaPtrEnabled ? "Audience Ptr: ON" : "Audience Ptr: OFF";
-    publishQaPtrState();
-  });
+    function snapshot() {
+      return room ? { room, turn, waiting: [...waiting.keys()] } : false;
+    }
+    function active() {
+      return turn && Date.now() < turn.until;
+    }
+    function canPoint() {
+      return !!(guestFollowing && request && active() && request.key === turn.key);
+    }
+    function updateLabels() {
+      const seconds = active() ? Math.ceil((turn.until - Date.now()) / 1000) : 0;
+      if (isPresenter) {
+        status.textContent = active() ? label(turn.key) + " · " + seconds + "s" :
+          waiting.size ? waiting.size + " waiting · 60s each" : "Waiting for requests";
+        elQaPtrLbl.textContent = room ? "Audience Ptr: ON" : "Audience Ptr: OFF";
+        return;
+      }
+      const full = waiting.size >= MAX_WAITING;
+      qaPointBtn.disabled = request ? !request.key : full;
+      qaPointBtn.classList.toggle("is-waiting", !!request && !audiencePointing);
+      if (audiencePointing) qaPointLbl.textContent = "Done · " + seconds + "s";
+      else if (request?.queued) qaPointLbl.textContent = label(request.key) + " · Queued · Cancel";
+      else if (request) qaPointLbl.textContent = request.key ? "Sending · Cancel" : "Sending…";
+      else qaPointLbl.textContent = full ? "Queue full" : "Request pointer";
+    }
+    function render() {
+      updateGuestPill();
+      updateLabels();
+      panel.hidden = !isPresenter || !room;
+      elQaPtrBtn.classList.toggle("qa-on", !!room && isPresenter);
+      elQaPtrBtn.setAttribute("aria-pressed", String(!!room && isPresenter));
+      stop.hidden = !turn;
+      if (!isPresenter) return;
+      // Keep existing buttons in place during simultaneous requests.
+      for (const item of [...list.children]) {
+        if (!waiting.has(item.dataset.key)) item.remove();
+      }
+      const existing = new Set();
+      for (const item of list.children) {
+        existing.add(item.dataset.key);
+        item.firstElementChild.disabled = !!turn;
+      }
+      for (const key of waiting.keys()) {
+        if (existing.has(key)) continue;
+        const item = document.createElement("div");
+        item.className = "p-qa-request";
+        item.dataset.key = key;
+        const allow = document.createElement("button");
+        allow.type = "button";
+        allow.className = "p-qa-allow";
+        allow.textContent = "Allow " + label(key);
+        allow.disabled = !!turn;
+        allow.onclick = () => {
+          if (turn || !isBroadcasting || !(waiting.get(key) > Date.now())) return;
+          waiting.delete(key);
+          setTurn({ key, until: Date.now() + TURN_MS });
+          announce();
+        };
+        const dismiss = document.createElement("button");
+        dismiss.type = "button";
+        dismiss.className = "p-qa-dismiss";
+        dismiss.title = "Dismiss " + label(key);
+        dismiss.setAttribute("aria-label", dismiss.title);
+        dismiss.textContent = "×";
+        dismiss.onclick = () => remove(key);
+        item.append(allow, dismiss);
+        list.appendChild(item);
+      }
+      if (presenterLaserOn && document.body.classList.contains("is-laser-16x9-mobile")) {
+        setMobile16x9AimMode(true, true);
+      }
+    }
+    function setTurn(next) {
+      if (turn?.key === next?.key) return;
+      if (audiencePointing) setAudiencePointing(false);
+      clearAudienceLasers();
+      lastMove = 0;
+      turn = next;
+      turnKey = next ? importKey(next.key) : null;
+      if (canPoint()) setAudiencePointing(true);
+    }
+    // Reopening Q&A starts a new room. No queued or active key carries over.
+    function setRoom(next) {
+      if (room === next) return;
+      clearInterval(tickTimer);
+      clearTimeout(queueTimer);
+      setTurn(null);
+      waiting.clear();
+      retired.clear();
+      request = null;
+      room = next;
+      if (room) tickTimer = setInterval(tick, 500);
+      render();
+    }
+    function announce(immediate = true) {
+      render();
+      clearTimeout(queueTimer);
+      if (immediate) publishQaPtrState();
+      else queueTimer = setTimeout(() => publishQaPtrState(false), 120);
+    }
+    function remove(key) {
+      const current = turn?.key === key;
+      retired.set(key, Date.now() + WAIT_MS);
+      if (current) setTurn(null);
+      if (waiting.delete(key) || current) announce(current);
+    }
+    function tick() {
+      const now = Date.now();
+      if (isPresenter) {
+        for (const [key, until] of retired) if (now >= until) retired.delete(key);
+        for (const [key, until] of waiting) if (now >= until) remove(key);
+        if (turn && !active()) remove(turn.key);
+      } else if (turn && !active()) {
+        if (request?.key === turn.key) request = null;
+        setTurn(null);
+        render();
+      } else if (request && !canPoint() && now > request.deadline) {
+        cancel();
+      }
+      if (turn && (isPresenter || audiencePointing)) updateLabels();
+    }
+    // Only applied after verification with the presenter's pinned public key.
+    function apply(state) {
+      if (isPresenter) return;
+      if (!state?.room || !Array.isArray(state.waiting)) {
+        setRoom("");
+        return;
+      }
+      setRoom(state.room);
+      waiting.clear();
+      for (const key of state.waiting) waiting.set(key, true);
+      const next = state.turn?.until > Date.now() ? state.turn : null;
+      if (request) {
+        if (waiting.size >= MAX_WAITING && !waiting.has(request.key) && next?.key !== request.key) {
+          request = null;
+        } else if (waiting.has(request.key) && !request.queued) {
+          request.queued = true;
+          request.deadline = Date.now() + WAIT_MS;
+        } else if (!waiting.has(request.key) && next?.key !== request.key && (request.queued || audiencePointing)) {
+          request = null;
+        }
+      }
+      setTurn(next);
+      render();
+    }
+
+    // The relay is public. Identifying the sender by a shared token or a
+    // display name would allow another participant to move the same dot.
+    function importKey(key) {
+      return crypto.subtle.importKey("raw", b64ToBytes(key), algorithm, false, ["verify"]);
+    }
+    async function receive(packet) {
+      const { key, p, s } = packet;
+      if (!room || typeof key !== "string" || key.length !== 88 ||
+          typeof p !== "string" || p.length > 512 || typeof s !== "string" || s.length !== 88) return;
+      const owner = turn?.key === key;
+      if (!owner && (!isPresenter || retired.has(key) || (!waiting.has(key) && waiting.size >= MAX_WAITING))) return;
+      if (key === request?.key) return;
+      const verificationKey = await (owner ? turnKey : importKey(key));
+      const msg = await verifyEnvelope(verificationKey, packet);
+      if (!msg || !room || msg.room !== room || retired.has(key)) return;
+      if (msg.op === "move") {
+        if (!active() || key !== turn.key || !Number.isSafeInteger(msg.n) || msg.n <= lastMove ||
+            !Number.isFinite(msg.x) || !Number.isFinite(msg.y)) return;
+        lastMove = msg.n;
+        updateLaserTarget("audience", "a", msg.x, msg.y, !!msg.on, !!msg.pg);
+      } else if (isPresenter && isBroadcasting) {
+        if (msg.op === "leave") return remove(key);
+        if (msg.op !== "ask" || turn?.key === key || waiting.has(key) || waiting.size >= MAX_WAITING ||
+            !Number.isFinite(msg.ts) || Math.abs(Date.now() - msg.ts) > WAIT_MS) return;
+        const code = label(key);
+        if ((turn && label(turn.key) === code) || [...waiting.keys()].some(k => label(k) === code)) return;
+        waiting.set(key, Date.now() + WAIT_MS);
+        announce(false);
+      }
+    }
+    function post(raw) {
+      fetch(cfg.relay + "/" + cfg.channel, { method: "POST", body: raw })
+        .then(resp => { if (resp.status === 429) backoffUntil = Date.now() + 20000; })
+        .catch(() => {});
+    }
+    async function send(ticket, op, point) {
+      const msg = { room: ticket.room, op, n: ++ticket.n, ts: Date.now(), ...point };
+      const envelope = await signPayload(ticket.privateKey, msg);
+      if (ticket.room !== room || (op !== "leave" && ticket !== request)) return;
+      if (op === "move" && !canPoint()) return;
+      const raw = JSON.stringify({ r: "qa", key: ticket.key, ...envelope });
+      const sent = pointerBus?.publish(raw);
+      if (op === "ask" && sent) {
+        // Send a backup only if the presenter hasn't acknowledged the request.
+        setTimeout(() => {
+          if (request === ticket && !ticket.queued && !canPoint()) post(raw);
+        }, 900);
+      } else if (op !== "move") post(raw);
+      else if (Date.now() >= backoffUntil && (point.pg || !point.on || Date.now() - lastHttpMove > 320)) {
+        lastHttpMove = Date.now();
+        post(raw);
+      }
+    }
+    async function ask() {
+      if (!room || !guestFollowing || isProjector || isPresenter || request || waiting.size >= MAX_WAITING) return;
+      const ticket = { room, n: 0, deadline: Date.now() + 10000 };
+      request = ticket;
+      render();
+      try {
+        const pair = await crypto.subtle.generateKey(algorithm, false, ["sign", "verify"]);
+        const raw = await crypto.subtle.exportKey("raw", pair.publicKey);
+        if (request !== ticket) return;
+        ticket.privateKey = pair.privateKey;
+        ticket.key = bytesToB64(new Uint8Array(raw));
+        render();
+        await send(ticket, "ask");
+      } catch (_) {
+        if (request === ticket) {
+          request = null;
+          render();
+          qaPointLbl.textContent = "Retry request";
+        }
+      }
+    }
+    function cancel() {
+      if (!request) return;
+      const ticket = request;
+      request = null;
+      if (ticket.key) send(ticket, "leave");
+      if (audiencePointing) {
+        setAudiencePointing(false);
+        clearAudienceLasers();
+      }
+      render();
+    }
+    qaPointBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      if (request) cancel();
+      else ask();
+    });
+    elQaPtrBtn.addEventListener("click", () => {
+      if (!isPresenter || !isBroadcasting) return;
+      setRoom(room ? "" : bytesToB64(crypto.getRandomValues(new Uint8Array(16))));
+      publishQaPtrState();
+    });
+    stop.addEventListener("click", () => { if (turn) remove(turn.key); });
+    panel.querySelector("#p-qa-close").addEventListener("click", () => {
+      setRoom("");
+      publishQaPtrState();
+    });
+    return {
+      snapshot, apply, receive, cancel, canPoint,
+      isOpen: () => !!room,
+      reset: () => setRoom(""),
+      move: point => { if (canPoint()) send(request, "move", point); },
+    };
+  }
+  const qa = createAudienceControl();
 
   // Timer controls
   function formatTime(sec) {
@@ -1196,7 +1402,12 @@
   elTimer.addEventListener("dblclick", () => { pauseTimer(); timerElapsedSec = 0; updateTimerUI(); });
 
   elLiveToggle.addEventListener("click", () => {
+    if (isBroadcasting && qa.isOpen()) {
+      qa.reset();
+      publishQaPtrState();
+    }
     isBroadcasting = !isBroadcasting;
+    elQaPtrBtn.disabled = !isBroadcasting;
     elLiveToggle.classList.toggle("is-paused", !isBroadcasting);
     elLiveLbl.textContent = isBroadcasting ? "LIVE" : "PAUSED";
     if (isBroadcasting) publishStateNow();
@@ -1237,17 +1448,15 @@
 
   elEndBtn.addEventListener("click", async () => {
     if (presenterLaserOn) setPresenterLaser(false);
-    qaPtrEnabled = false;
-    qaToken = "";
-    clearAudienceLasers();
-    elQaPtrBtn.classList.remove("qa-on");
-    elQaPtrLbl.textContent = "Audience Ptr: OFF";
+    qa.reset();
 
     if (privKey) {
       await publishSigned({ type: "end", ts: Date.now(), seq: ++seq }, { force: true, immediate: true });
     }
     pauseTimer();
     isPresenter = false;
+    guestLive = false;
+    latestPresenterState = null;
     privKey = null;
     try { sessionStorage.removeItem("presenterPass"); } catch (_) {}
     document.body.classList.remove("is-presenter-open");
@@ -1439,13 +1648,15 @@
     }
     try {
       privKey = await decryptPrivateKey(passphrase);
+      qa.cancel();
+      qa.reset();
+      elQaPtrBtn.disabled = false;
       isPresenter = true;
       isBroadcasting = true;
       elLiveToggle.classList.remove("is-paused");
       elLiveLbl.textContent = "LIVE";
       try { sessionStorage.setItem("presenterPass", passphrase); } catch (_) {}
       closeLoginModal();
-      if (audiencePointing) setAudiencePointing(false);
       document.body.classList.add("is-presenter-open");
       updateGuestPill();
       refreshPresenterConsole();
@@ -1479,6 +1690,7 @@
       publishStateNow();
     } else if (guestLive && guestFollowing && !applyingRemote && !isProjector) {
       guestFollowing = false;
+      qa.cancel();
       updateGuestPill();
     }
   }
