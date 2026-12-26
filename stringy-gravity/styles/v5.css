@@ -1434,7 +1434,9 @@ section.present .eq-node { opacity: 1; transform: scale(1); }
   max-width: 190px;
   accent-color: var(--klein);
   cursor: pointer;
-  height: 4px;
+  touch-action: none;
+  height: 22px;
+  margin: 0;
 }
 
 .lab-slider-val {
@@ -1746,7 +1748,6 @@ body.is-mobile-portrait .lab-slider-bar {
 body.is-mobile-portrait .lab-slider-bar input[type="range"] {
   max-width: none;
   width: 100%;
-  height: 22px;
 }
 
 body.is-mobile-portrait .lab-hud {

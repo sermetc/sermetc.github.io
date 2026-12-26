@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="vendor/reveal/reset.css" />
   <link rel="stylesheet" href="vendor/reveal/reveal.min.css" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="styles/v5.css?v=20261202c" />
+  <link rel="stylesheet" href="styles/v5.css?v=20261226e" />
   <link rel="stylesheet" href="styles/v5_presenter.css?v=20261226c" />
   <style>
     #portal-veil {
@@ -924,7 +924,7 @@
                 <span id="v5-ef-key" style="color:var(--amber);">&mdash;</span> Einstein &nbsp; <span style="color:var(--vermilion);">&ndash;&middot;</span> string
               </span>
             </div>
-            <div class="lab-slider-bar" onclick="event.stopPropagation();">
+            <div class="lab-slider-bar" data-prevent-swipe onclick="event.stopPropagation();">
               <span class="lab-hint" style="color:var(--emerald);">Sweep</span>
               <input id="v5-edge-slider" type="range" aria-label="Log inverse distance to the lower-sheet edge" min="0" max="65" step="1" value="0" />
               <span class="lab-slider-val" id="v5-edge-val">ln(1/d) = off</span>
