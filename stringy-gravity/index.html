@@ -95,7 +95,7 @@
             <span class="hl">Global Dynamics</span> of<br /><strong>$O(D,D)$-Complete Cosmology</strong>
           </h1>
           <p class="cover-lead">
-            Dynamical $H$-flux, GR attractors, and flat-universe evolution.
+            Magnetic $H$-flux and the evolution of flat and open universes
           </p>
         </div>
 
@@ -103,6 +103,7 @@
           <div>
             <p class="cover-author">Sermet &Ccedil;a&#287;an</p>
             <p class="cover-affil">Department of Physics &nbsp;&middot;&nbsp; Istanbul Technical University</p>
+            <p class="cover-affil">Joint work with A. Savaş Arapoğlu and Aybike Çatal-Özer</p>
           </div>
           <div class="cover-tags">
             <span>Dynamical $H$-Flux</span>
@@ -112,7 +113,7 @@
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="0:00–1:00 · Opening Hook">Welcome everyone. Rather than walking through long derivations today, I want to focus on the physical story: in T-duality-covariant string cosmology, when does the universe genuinely evolve toward General Relativity, why does keeping magnetic H-flux dynamical rewrite early-universe intuition, and why does reaching a GR attractor still not guarantee a viable cosmic history?</p>
+          <p data-step="0" data-cue="0:00–1:00 · Opening Hook">Imagine two universes with the same ratios of ordinary fluids. Both approach de Sitter. Must both have passed through a matter era? I will return to that question after showing how magnetic flux changes the past and how spatial curvature shapes the future.</p>
         </aside>
       </section>
 
@@ -144,15 +145,15 @@
             <div class="broadsheet-col fragment fade-up">
               <div class="big-idx red">02</div>
               <h3 class="col-h3">The Open Question Since 2020</h3>
-              <p class="col-p">Angus et al. (2020) found exact GR-like solutions on $\lambda = 1 - 3w$ and asked: <em>are these solutions true late-time attractors, or fine-tuned special cases?</em></p>
+              <p class="col-p">Angus et al. (2020) identified GR solutions on $\lambda = 1 - 3w$. <em>Which initial conditions lead to these solutions?</em></p>
               <div class="col-foot" style="color:var(--vermilion);">Global fate vs. special solutions</div>
             </div>
 
             <div class="broadsheet-col fragment fade-up">
               <div class="big-idx green">03</div>
-              <h3 class="col-h3">Why Keeping Flux Alive Matters</h3>
-              <p class="col-p">Earlier stability studies dropped the $H$-flux. Retaining it overturns earlier conclusions about cosmic origins and reveals hidden traps for the matter era.</p>
-              <div class="col-foot" style="color:var(--emerald);">Origin, fate &amp; hidden catches</div>
+              <h3 class="col-h3">Why Flux Matters</h3>
+              <p class="col-p">Our 2024 analysis restricted the flow to zero flux. Restoring the flux direction changes the stability of a dilaton vacuum.</p>
+              <div class="col-foot" style="color:var(--emerald);">A new direction near equilibrium</div>
             </div>
           </div>
         </div>
@@ -161,7 +162,7 @@
           <p data-step="0" data-cue="1:00 · Framing the Problem">Finding a GR-like exact solution inside a string-inspired gravity theory is only half the story — physics asks whether generic universes actually flow into it, and what happens along the way.</p>
           <p data-step="1" data-cue="01 · Closed-String Sector">Double Field Theory promotes T-duality to a manifest symmetry, inevitably coupling spacetime geometry to a dynamical dilaton φ and a magnetic 3-form H-flux.</p>
           <p data-step="2" data-cue="02 · Open Question (2020)">Angus et al. (2020) found exact GR-like solutions on the critical line λ = 1 − 3w and left open the core dynamical question: are these true late-time attractors, or fine-tuned special cases?</p>
-          <p data-step="3" data-cue="03 · Why Flux Matters">Earlier stability analyses switched off the H-flux. Retaining it dynamically overturns earlier conclusions about cosmic origins and exposes hidden traps for the matter era.</p>
+          <p data-step="3" data-cue="03 · Why Flux Matters">Earlier string cosmology work already found a minimum of the scale factor and a saddle in vacuum examples. We follow the flux direction through all eight choices of ordinary fluids and determine the global limits for flat and open geometries.</p>
         </aside>
       </section>
 
@@ -215,11 +216,11 @@
           <div class="split-floor" style="border-top:1.5px solid var(--ink);">
             <div class="floor-left fragment fade-up">
               <span class="m-label blue">1 &middot; The Dilaton $\phi(t)$ &amp; Dilaton Charge $\lambda$</span>
-              <h3 class="col-h3" style="margin:6px 0 10px 0;">Gravity's coupling $g_s = e^\phi$ is dynamical</h3>
+              <h3 class="col-h3" style="margin:6px 0 10px 0;">The string coupling $g_s = e^\phi$ is dynamical</h3>
               <ul class="g-list">
-                <li>In GR, a cosmological fluid is fixed by its equation of state $w = p/\rho$ alone.</li>
+                <li>For a barotropic fluid in GR, $w=p/\rho$ determines how its density scales with expansion.</li>
                 <li>In $O(D,D)$ cosmology, every fluid also carries a <strong>dilaton charge $\lambda$</strong> controlling how strongly it pushes $\phi(t)$.</li>
-                <li><strong>Key variable:</strong> $x = \dot\phi / H$ measures how fast the dilaton rolls per e-fold ($x=0 \iff$ GR constant coupling).</li>
+                <li>$x=\dot\phi/H$ measures rolling per e-fold. On the critical line, $x=\Omega_h=0$ gives the GR solutions.</li>
               </ul>
             </div>
 
@@ -245,16 +246,16 @@
               </div>
             </div>
             <div style="font-size:14.2px; color:var(--ink-2); border-top:1px solid var(--hairline-strong); padding-top:8px; width:100%;">
-              Normalized in the <strong>string frame</strong> (where dilaton vacua $V_\pm$ are fixed points); every physical result is also translated into the <strong>Einstein frame</strong> ($a_E = a e^{-\phi}$).
+              We normalize by the <strong>string-frame</strong> expansion rate $H$. In the <strong>Einstein frame</strong>, $a_E=a e^{-\phi}$ and $H_E=e^\phi H(1-x)$.
             </div>
           </div>
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="2:30 · Two Physical Ingredients">Instead of drowning in differential equations, here are the only two new physical ingredients that separate O(D,D)-complete cosmology from standard General Relativity.</p>
-          <p data-step="1" data-cue="1 · Dilaton φ &amp; Charge λ">First, gravity's coupling g_s = e^φ is dynamical. Every fluid now carries a dilaton charge λ in addition to w = p/ρ, and our key variable x = φ̇/H tracks how fast the dilaton rolls per e-fold (x = 0 recovers constant-coupling GR).</p>
+          <p data-step="0" data-cue="2:30 · Two Physical Ingredients">We keep the dilaton and the magnetic three-form flux allowed by a homogeneous and isotropic background. Their contributions to expansion will be easiest to compare in the Einstein frame.</p>
+          <p data-step="1" data-cue="1 · Dilaton φ &amp; Charge λ">The string coupling depends on φ. A fluid has a pressure ratio w and a dilaton charge λ. At x = 0 the field is momentarily at rest. With nonzero flux, its next derivative is x′ = 6Ω_h, so it starts moving again.</p>
           <p data-step="2" data-cue="2 · Magnetic H-Flux">Second, the 3-form flux H = dB admits a homogeneous, isotropic magnetic background scaling like stiff matter (h²/a⁶). Unlike ordinary matter on the critical line, flux always sources the dilaton — and we keep Ω_h ≥ 0 alive across all 8 combinations of dust, radiation, and Λ.</p>
-          <p data-step="3" data-cue="Phase Variables &amp; Frames">Here is our 4-variable dictionary: x (dilaton velocity), Ω_h (flux), Ω_i (ordinary matter), and Ω_k (curvature eliminated via the Friedmann constraint). We normalize in the string frame where dilaton vacua V_± are fixed points, and translate every physical conclusion into the Einstein frame a_E = a e^{-φ}.</p>
+          <p data-step="3" data-cue="Phase Variables &amp; Frames">H normalizes our phase variables. The Friedmann constraint then fixes the curvature contribution. Since a_E = a exp(−φ), expansion in one frame can coexist with contraction in the other.</p>
         </aside>
       </section>
 
@@ -281,7 +282,7 @@
               </span>
             </div>
             <div class="lab-bar">
-              <span class="lab-hint">Drag plane to test $\phi(t)$</span>
+              <span class="lab-hint">Drag to test the source</span>
               <div class="lab-btn-group">
                 <button class="lab-pill green" onclick="event.stopPropagation(); v5CritPreset('rad')">Radiation</button>
                 <button class="lab-pill" onclick="event.stopPropagation(); v5CritPreset('dust')">Dust</button>
@@ -295,11 +296,11 @@
 
           <div class="margin-notes">
             <div class="m-row accent-blue">
-              <span class="m-label blue">The Condition for GR to Exist</span>
+              <span class="m-label blue">When can the dilaton stay constant?</span>
               <div style="font-size:24px; font-weight:600; color:var(--klein); margin:6px 0;">
                 $\lambda^{\text{GR}} = 1 - 3w$
               </div>
-              <p class="m-text">The unique coupling where ordinary matter stops kicking the dilaton &mdash; allowing constant-$\phi$ universes to obey Einstein's Friedmann equations.</p>
+              <p class="m-text">On this line the fluid contribution to the dilaton equation cancels. With $h=0$ and $\dot\phi_0=0$, the dilaton stays constant.</p>
             </div>
 
             <div class="m-row accent-red fragment fade-up" id="v3-crit-frag1">
@@ -307,7 +308,7 @@
               <ul class="g-list" style="margin-top:6px;">
                 <li><strong>Radiation $(1/3,0)$:</strong> naturally GR-compatible.</li>
                 <li><strong>Dust $(0,1)$:</strong> differs from point-particle dust $(0,0)$.</li>
-                <li><strong>Vacuum $(-1,4)$:</strong> phenomenological Einstein-frame $\Lambda$ &mdash; <em>not</em> the $O(D,D)$ CC $(-1,2)$!</li>
+                <li><strong>Vacuum $(-1,4)$</strong> gives a phenomenological Einstein-frame $\Lambda$. The $O(D,D)$ cosmological constant has charge 2.</li>
               </ul>
             </div>
 
@@ -319,9 +320,9 @@
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="4:00 · The Critical Line λ = 1 − 3w">Why do we work on λ^GR = 1 − 3w? Geometrically, it is the unique diagonal line in the (w, λ) plane where ordinary matter stops kicking the dilaton — allowing constant-φ universes to satisfy Einstein's Friedmann equations.</p>
-          <p data-step="1" data-cue="Crucial Distinctions (On vs. Off Line)">Contrast our GR-compatible sources against alternative prescriptions: radiation (1/3, 0) naturally sits on the line; dust (0, 1) differs from point-particle dust (0, 0); and transparently, our vacuum (−1, 4) acts as an Einstein-frame cosmological constant rather than the O(D,D)-symmetric CC at (−1, 2), while H-flux at (1, 2) always sits off-line.</p>
-          <p data-step="2" data-cue="Live φ(t) Response (Remote Demo!)">Look at the dilaton response inset — tap the remote fluid buttons to demo live! On λ = 1 − 3w, φ stays flat (GR) and every fluid is separately conserved in the Einstein frame while dilaton + flux merge into one stiff sector; step off the line and φ rolls!</p>
+          <p data-step="0" data-cue="4:00 · The Critical Line λ = 1 − 3w">We choose each fluid charge to cancel its direct contribution to the dilaton equation. A constant dilaton is then possible for zero flux. The charges are fixed inputs to this model.</p>
+          <p data-step="1" data-cue="Crucial Distinctions (On vs. Off Line)">Radiation lies on the line. Our dust has charge 1, whereas point particles in the comparison model have charge 0. The Einstein-frame vacuum has charge 4. The symmetric cosmological constant has charge 2.</p>
+          <p data-step="2" data-cue="Initial dilaton response · schematic">Start the dilaton at rest. The inset sketches the sign of its initial response to a single source. Compare the two vacuum buttons. On the critical line the ordinary fluids are separately conserved in the Einstein frame, even for a moving dilaton.</p>
         </aside>
       </section>
 
@@ -341,43 +342,43 @@
           <div class="ds-gallery-3">
             <div class="ds-panel sink-panel">
               <div class="ds-panel-head">
-                <span class="ds-panel-title">Sink = Ultimate Destiny</span>
+                <span class="ds-panel-title">Sink</span>
                 <span class="ds-panel-eig" style="color:var(--emerald);">attractor</span>
               </div>
               <div class="ds-svg-box" id="v3-ds-sink"></div>
-              <p class="ds-panel-note">Where generic universes end up at late times (<strong>de Sitter L5, $V_+$, Milne</strong> without $\Lambda$).</p>
+              <p class="ds-panel-note">Nearby solutions approach a sink. Examples include L5, $V_+$ and Milne in the absence of $\Lambda$.</p>
             </div>
 
             <div class="ds-panel saddle-panel">
               <div class="ds-panel-head">
-                <span class="ds-panel-title">Saddle = Cosmic Era</span>
+                <span class="ds-panel-title">Saddle</span>
                 <span class="ds-panel-eig" style="color:var(--amber);">transient</span>
               </div>
               <div class="ds-svg-box" id="v3-ds-saddle"></div>
-              <p class="ds-panel-note">Radiation and matter eras <em>must</em> be saddles: stringy modes decay while the universe transitions to the next era.</p>
+              <p class="ds-panel-note">Trajectories approach along some directions and leave along others. A long visit can produce a radiation or matter era.</p>
             </div>
 
             <div class="ds-panel source-panel">
               <div class="ds-panel-head">
-                <span class="ds-panel-title">Source = Past Origin</span>
+                <span class="ds-panel-title">Source</span>
                 <span class="ds-panel-eig" style="color:var(--vermilion);">repeller</span>
               </div>
               <div class="ds-svg-box" id="v3-ds-source"></div>
-              <p class="ds-panel-note">Where expanding trajectories originate &mdash; our first big surprise is that <strong>none exists physically in $H > 0$!</strong></p>
+              <p class="ds-panel-note">Nearby trajectories approach a source towards the past. We find none in the full physical expanding chart.</p>
             </div>
           </div>
 
           <div class="ribbon-mist fragment fade-up" style="margin-top:20px;">
             <div class="ribbon-mist-title">The Flat Wall</div>
             <div style="font-size:15.8px; line-height:1.45;">
-              Spatial curvature obeys $\Omega_k' = 2q\,\Omega_k$: the flat surface $\Omega_k = 0$ is an <strong>impenetrable wall</strong> separating open ($\Omega_k > 0$) and closed ($\Omega_k < 0$) universes. Deceleration ($q > 0$) pushes orbits away (flatness problem); acceleration ($q < 0$) pulls them flat.
+              Curvature obeys $\Omega_k^\prime=2q\,\Omega_k$. The flat surface $\Omega_k=0$ separates open and closed models. During deceleration $|\Omega_k|$ grows, and during acceleration it falls.
             </div>
           </div>
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="5:30 · Sinks, Saddles &amp; Sources">To read every phase portrait today without heavy math, you only need three visual archetypes: Sinks are ultimate late-time destinies (de Sitter L5, V_+, Milne); Saddles are transient cosmic eras (radiation and matter must shed stringy modes and exit); and Sources are past origins — and our first surprise is that NO physical source exists in H &gt; 0!</p>
-          <p data-step="1" data-cue="The Flat Wall Ω_k = 0">Keep an eye on the dashed blue curve Ω_k = 0 in every plot: since Ω_k' = 2q Ω_k, flatness is an impenetrable wall separating open and closed universes. Deceleration (q &gt; 0) pushes orbits away (flatness problem), while acceleration (q &lt; 0) pulls them flat.</p>
+          <p data-step="0" data-cue="5:30 · Sinks, Saddles &amp; Sources">Perturb a point in each panel and compare the directions of motion. A saddle in the full system can still be a future limit on an invariant subset. Dust and radiation provide two examples.</p>
+          <p data-step="1" data-cue="The Flat Wall Ω_k = 0">The sign of the curvature contribution is preserved in this chart. At any fixed point with nonzero curvature fraction, Ω_k′ = 2qΩ_k forces q = 0.</p>
         </aside>
       </section>
 
@@ -400,8 +401,8 @@
         <div class="interstitial-content">
           <div class="interstitial-kicker">Act 02</div>
           <div class="interstitial-rule"></div>
-          <h2 class="interstitial-h2">Why a <strong>Vanishing Field</strong> Matters</h2>
-          <p class="interstitial-sub">How dynamical $H$-flux overturns flux-free intuition and eliminates every simple expanding past origin.</p>
+          <h2 class="interstitial-h2">Why the <strong>Flux Direction</strong> Matters</h2>
+          <p class="interstitial-sub">How a single perturbation changes the past limits of expanding solutions.</p>
         </div>
         <div class="interstitial-steps">
           <span class="done">01 Stage</span>
@@ -411,7 +412,7 @@
           <span>05 Impact</span>
         </div>
         <aside class="notes">
-          <p data-step="0" data-cue="Act 02 · Why a Vanishing Field Matters">Now we turn to the first major physical surprise: how a field that vanishes at every physical equilibrium still rewrites stability and eliminates every expanding past origin.</p>
+          <p data-step="0" data-cue="Act 02 · Why the Flux Direction Matters">Every physical finite equilibrium has zero normalized flux. What information would we lose by setting the flux to zero at the outset?</p>
         </aside>
       </section>
 
@@ -534,8 +535,8 @@
             <span class="fragment" id="v2-frag-flow" style="position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;"></span>
 
             <div class="m-row accent-blue fragment fade-up" id="v2-frag-unphys">
-              <span class="m-label blue">No Equilibrium Supports Real Flux</span>
-              <p class="m-text">Every physical fixed point has $\Omega_h = 0$ &mdash; the only nonzero root <span class="pt-ref" data-spot="spot-unphys"><span class="pt-dot unphys">&times;</span><strong>$(1, -1/3)$</strong></span> requires imaginary flux.</p>
+              <span class="m-label blue">No Positive Flux Fraction at Equilibrium</span>
+              <p class="m-text">Every physical finite fixed point has $\Omega_h = 0$ &mdash; the only nonzero root <span class="pt-ref" data-spot="spot-unphys"><span class="pt-dot unphys">&times;</span><strong>$(1, -1/3)$</strong></span> requires imaginary flux.</p>
             </div>
 
             <div class="m-row accent-red fragment fade-up" id="v2-frag-flux">
@@ -547,7 +548,7 @@
 
         <aside class="notes">
           <p data-step="0" data-cue="7:45 · Clean Stage &amp; Three Vacua">Look at the top spec strip: all ordinary matter is set to zero, so this is the full 2D system (x, Ω_h) with curvature Ω_k free. On Ω_h = 0 sit three vacua — open Milne (B1), post-big-bang V_- (B2), and superinflationary V_+ (B3) — separated by the dashed blue flat parabola Ω_k = 0.</p>
-          <p data-step="1" data-cue="Stage 1 · Physical Phase Flow">Now let the exact phase flow build: open universes on the left relax to Milne B1, while closed universes and upper-sheet orbits flow into superinflationary V_+ (B3).</p>
+          <p data-step="1" data-cue="Stage 1 · Physical Phase Flow">Follow an open trajectory on the lower sheet towards Milne, then an upper-sheet trajectory towards V_+. For closed models the picture only illustrates this particular system.</p>
           <p data-step="2" data-cue="Stage 2 · No Equilibrium Has Real Flux">Why does Ω_h vanish at every physical fixed point? Because the only nonzero-flux equilibrium sits down at (1, −1/3) inside the red hatched imaginary-flux region!</p>
           <p data-step="3" data-cue="Stage 3 · Remark 1 (Tap Near V_-!)">Here is the surprise — tap the remote "Near V_- (h&gt;0)" button now! Setting h = 0 made V_- look like a past source. Turning on even tiny flux adds the negative eigenvalue μ_h = −6 + 2√3 &lt; 0, turning V_- into a saddle: two nearby orbits dive down along the flat wall and split dramatically — one left to Milne, one right to V_+!</p>
         </aside>
@@ -610,9 +611,9 @@
             <span class="fragment" id="v2-1b-frag-flow" style="position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;"></span>
 
             <div class="m-row accent-green fragment fade-up" id="v2-1b-frag-l5">
-              <span class="m-label green">De Sitter Destiny &amp; Safe Cosmic Eras</span>
+              <span class="m-label green">de Sitter and transient eras</span>
               <p class="m-text"><span class="pt-ref" data-spot="spot-L5"><span class="pt-dot sink"></span><strong>L5 (de Sitter):</strong></span> robust late-time <span class="tag tag-sink">sink</span> freezing the dilaton.</p>
-              <p class="m-sub">In dust/radiation models ($\Omega_m$ or $\Omega_r$ active), <strong>M4 &amp; R4</strong> are healthy transient saddles: stringy modes ($\dot\phi, h$) decay!</p>
+              <p class="m-sub"><strong>M4 and R4</strong> are saddles in the full system. Both can attract on flat invariant subsets. The decaying modes are $x$ and $\Omega_h$.</p>
             </div>
 
             <div class="m-row accent-blue fragment fade-up" id="v2-1b-frag-l4">
@@ -625,7 +626,7 @@
         <aside class="notes">
           <p data-step="0" data-cue="9:30 · 2D Slice of 3D Vacuum System">Note the red spec strip: adding Λ makes phase space 3D, so we inspect the invariant flux-free slice Ω_h = 0. Along Ω_Λ = 0, Milne (L1) becomes a saddle, V_+ (L3) stays a sink, and V_- (L2) looks like a red diamond source ONLY inside this 2D slice — the Ω_h &gt; 0 stable direction enters perpendicular to the screen!</p>
           <p data-step="1" data-cue="Stage 1 · Flux-Free Slice Flow">Watch the streamlines build across the Ω_h = 0 plane: trajectories sweep upward away from L1 and L2 into the Λ-dominated region or right toward V_+.</p>
-          <p data-step="2" data-cue="Stage 2 · L5 de Sitter (Tap 3D Flux Lift!)">Spotlighting L5 at (0, 1): a robust de Sitter sink that freezes the dilaton. Tap "Open → L5" or "3D Flux Lift" to watch a full 3D orbit with nonzero Ω_h drop onto the slice near L2 and climb straight into L5! With dust or radiation active, M4 and R4 are healthy transient saddles where stringy modes decay.</p>
+          <p data-step="2" data-cue="Stage 2 · L5 de Sitter (Tap 3D Flux Lift!)">Use Open → L5 or 3D Flux Lift. The dilaton motion decays as the solution approaches L5. With other fluids present, the trajectory may spend time near the radiation and dust saddles. The flux parameter h stays constant even when its normalized contribution decays.</p>
           <p data-step="3" data-cue="Stage 3 · L4 Static Einstein-Frame World">Spotlighting L4 at (1, 2/3) — tap "Skim L4" to show an orbit pausing near it! At x = 1, string-frame expansion exactly cancels the rolling dilaton, leaving the Einstein-frame scale factor a_E = a e^{-φ} completely static!</p>
         </aside>
       </section>
@@ -637,45 +638,46 @@
         <div class="g-head">
           <div class="g-head-left">
             <span class="g-sec-num">02</span>
-            <h2 class="g-title">Lesson 3: Expanding Universes Don't Start at an Expanding Fixed Point</h2>
+            <h2 class="g-title">What Happens Before Expansion?</h2>
           </div>
-          <span class="g-meta">Global Origins &middot; Proposition 2 &amp; Remark 2</span>
+          <span class="g-meta">Past limits &middot; Propositions 2 and 4</span>
         </div>
 
         <div class="stage-center" style="gap:24px;">
           <div class="ribbon-mist">
-            <div class="ribbon-mist-title">No Past Source</div>
+            <div class="ribbon-mist-title">Within $H>0$</div>
             <div style="font-size:17.5px; line-height:1.45;">
-              Across all 8 configurations &mdash; finite phase space (40 equilibria) and infinite boundaries alike (7 Einstein static saddles) &mdash; <strong>no physical equilibrium is the past origin of generic expanding universes.</strong>
+              Across all eight configurations, <strong>no equilibrium studied attracts an open set towards the past</strong> along trajectories that remain in the expanding chart.
             </div>
           </div>
 
           <div class="fragment fade-up mob-stack" style="display:grid; grid-template-columns:1fr 1.18fr; gap:36px; align-items:center; padding-top:8px;">
             <div>
-              <span class="m-label green">So Where Do Expanding Histories Come From?</span>
-              <h3 class="col-h3" style="margin:6px 0 12px 0;">A bounce in the string frame &mdash; monotonic expansion in the Einstein frame</h3>
+              <span class="m-label green">Flat and open models with $H_0>0$ and $h\ne0$</span>
+              <h3 class="col-h3" style="margin:6px 0 12px 0;">One minimum in the string frame</h3>
               <ul class="g-list green">
-                <li>For flat or open universes, every crossing of $H = 0$ satisfies $\dot H > 0$: a <strong>unique minimum of $a(t)$</strong>.</li>
-                <li>Meanwhile the Einstein-frame scale factor $a_E(t)$ <strong>never bounces</strong> &mdash; it expands monotonically!</li>
-                <li>Generic expanding orbits with flux emerge from a <strong>contracting superinflationary past ($V_+$)</strong>.</li>
+                <li>Each solution has <strong>exactly one past minimum</strong> of $a$. There $H=0$ and $\dot H>0$.</li>
+                <li>$a_E$ grows on the lower sheet and decreases on the upper sheet, remaining monotonic through the minimum.</li>
+                <li>The lower sheet has a <strong>singular contracting $V_+$ past</strong> at finite string-frame time.</li>
               </ul>
             </div>
 
             <div>
+              <p class="m-label green" style="text-align:center">Lower sheet &middot; schematic</p>
               <svg viewBox="0 0 460 185" style="width:100%; height:195px;">
                 <line x1="20" y1="152" x2="440" y2="152" stroke="#E3E6EE" stroke-width="1.2" />
-                <path d="M 24 36 Q 180 158 436 26" fill="none" stroke="#DF3B2B" stroke-width="3.2" class="anim-trace" />
+                <path d="M 24 36 Q 115 95 192 95 Q 304 95 436 26" fill="none" stroke="#DF3B2B" stroke-width="3.2" class="anim-trace" />
                 <path d="M 24 140 C 145 124, 265 72, 436 40" fill="none" stroke="#0C8567" stroke-width="2.8" stroke-dasharray="7 5" class="anim-sweep delay-1" />
                 <circle cx="192" cy="95" r="5.5" fill="#DF3B2B" />
                 <circle cx="192" cy="95" r="14" fill="none" stroke="#DF3B2B" stroke-width="1.6" class="flux-pulse-ring" />
                 <circle r="5.4" fill="#DF3B2B" stroke="#FFFFFF" stroke-width="1.6">
-                  <animateMotion dur="4.2s" repeatCount="indefinite" path="M 24 36 Q 180 158 436 26" />
+                  <animateMotion dur="4.2s" repeatCount="indefinite" path="M 24 36 Q 115 95 192 95 Q 304 95 436 26" />
                 </circle>
                 <circle r="5.2" fill="#0C8567" stroke="#FFFFFF" stroke-width="1.6">
                   <animateMotion dur="4.2s" repeatCount="indefinite" path="M 24 140 C 145 124, 265 72, 436 40" />
                 </circle>
                 <line x1="192" y1="22" x2="192" y2="152" stroke="#DF3B2B" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.55" />
-                <text x="192" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#DF3B2B">String-frame minimum (H = 0, Ḣ &gt; 0)</text>
+                <text x="192" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#DF3B2B">Minimum of a (H = 0)</text>
                 <text x="436" y="16" text-anchor="end" font-size="13" font-weight="700" fill="#DF3B2B">a(t) string</text>
                 <text x="275" y="118" font-size="13" font-weight="700" fill="#0C8567">a<tspan dy="3" font-size="10">E</tspan><tspan dy="-3">(t) monotonic</tspan></text>
                 <text x="95" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="#3E4452">contracting V₊ past</text>
@@ -686,8 +688,8 @@
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="11:15 · Proposition 2 (No Past Source)">Checking all 8 configurations — all 40 physical finite equilibria plus 7 Einstein static saddles at infinity — proves Proposition 2: NO physical fixed point is the past origin of generic expanding universes.</p>
-          <p data-step="1" data-cue="Dual-Frame Bounce (Remark 2)">So where do expanding histories with flux come from? Look at the animated curves: tracing any flat or open expanding orbit backward hits H = 0 with Ḣ &gt; 0 — a unique string-frame bounce — while the Einstein-frame scale factor a_E(t) expands monotonically from a contracting V_+ past!</p>
+          <p data-step="0" data-cue="11:15 · The expanding chart">The first statement concerns orbits that stay in H &gt; 0. Our 40 finite entries count shared equilibria in each configuration. At zero expansion the normalized variables fail. We continue using s, the logarithmic change of the Einstein-frame scale factor.</p>
+          <p data-step="1" data-cue="Proposition 4 · A regular minimum and a singular past">The sign of the Hubble derivative tells us a crossing is a minimum. Proposition 4 proves its existence for nonzero flux. The diagram shows the lower sheet. Its earlier contraction reaches a singular V_+ limit. On the upper sheet the Einstein-frame scale factor decreases throughout.</p>
         </aside>
       </section>
 
@@ -697,22 +699,22 @@
       <section class="interstitial" data-background-color="#EDF1F8" data-transition="fade">
         <div class="interstitial-accent-strip"></div>
         <svg class="interstitial-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
-          <rect x="0" y="295" width="1280" height="130" fill="#1A47C8" opacity="0.05" />
+          <rect x="0" y="295" width="1280" height="175" fill="#1A47C8" opacity="0.05" />
           <line x1="0" y1="295" x2="1280" y2="295" stroke="#DF3B2B" stroke-width="1.6" stroke-dasharray="10 6" class="anim-sweep" />
-          <line x1="0" y1="425" x2="1280" y2="425" stroke="#1A47C8" stroke-width="1.6" stroke-dasharray="10 6" class="anim-sweep delay-1" />
+          <line x1="0" y1="470" x2="1280" y2="470" stroke="#1A47C8" stroke-width="1.6" stroke-dasharray="10 6" class="anim-sweep delay-1" />
           <circle r="4.2" fill="#DF3B2B" opacity="0.72">
             <animateMotion dur="5.8s" repeatCount="indefinite" path="M 1280 295 L 0 295" />
           </circle>
           <circle r="4.2" fill="#1A47C8" opacity="0.72">
-            <animateMotion dur="5.8s" begin="1.4s" repeatCount="indefinite" path="M 0 425 L 1280 425" />
+            <animateMotion dur="5.8s" begin="1.4s" repeatCount="indefinite" path="M 0 470 L 1280 470" />
           </circle>
         </svg>
         <div class="interstitial-watermark">III</div>
         <div class="interstitial-content">
           <div class="interstitial-kicker">Act 03</div>
           <div class="interstitial-rule"></div>
-          <h2 class="interstitial-h2">Do Flat Universes <strong>Flow to GR?</strong></h2>
-          <p class="interstitial-sub">A sharp geometric divide between two cosmic branches &mdash; and a complete answer for every flat model.</p>
+          <h2 class="interstitial-h2">Flat and Open <strong>Universes</strong></h2>
+          <p class="interstitial-sub">How the sign of the Einstein-frame expansion rate determines the future.</p>
         </div>
         <div class="interstitial-steps">
           <span class="done">01 Stage</span>
@@ -722,7 +724,7 @@
           <span>05 Impact</span>
         </div>
         <aside class="notes">
-          <p data-step="0" data-cue="Act 03 · Do Flat Universes Flow to GR?">Now let us answer Angus et al.'s central question globally for every flat expanding cosmology.</p>
+          <p data-step="0" data-cue="Act 03 · Flat and open models">We can now give a global answer for expanding flat and open models with the prescribed charges.</p>
         </aside>
       </section>
 
@@ -733,31 +735,31 @@
         <div class="g-head">
           <div class="g-head-left">
             <span class="g-sec-num">03</span>
-            <h2 class="g-title">A Sharp Divide: Two Disconnected Flat Branches</h2>
+            <h2 class="g-title">Two Sheets for Flat and Open Universes</h2>
           </div>
-          <span class="g-meta">Why the Stiff Sector Either Dies Out or Takes Over</span>
+          <span class="g-meta">$H>0$ &middot; $k\le0$</span>
         </div>
 
         <div class="stage-center" style="gap:24px;">
           <div class="mob-stack" style="display:grid; grid-template-columns:1fr 1fr; gap:0; border-bottom:1px solid var(--hairline); padding-bottom:18px;">
             <div style="padding-right:32px; border-right:1px solid var(--hairline);">
               <span class="m-label blue">The Stiff Sector ($S = x^2/3 + \Omega_h$)</span>
-              <p class="m-text">Dilaton kinetic energy and magnetic flux combine into a single stiff energy ($w_{\text{eff}}=1$) that always dilutes faster than radiation, dust, or $\Lambda$ when the Einstein frame expands.</p>
+              <p class="m-text">The combined dilaton kinetic and flux energy density scales as $a_E^{-6}$. It dilutes faster than the ordinary fluids when $a_E$ grows.</p>
             </div>
             <div style="padding-left:32px;">
-              <span class="m-label red">No Tree-Level Branch Crossing</span>
-              <p class="m-text">Positivity of energy forbids $x_- < x < x_+$: flat expanding universes split permanently into two disconnected sheets with opposite Einstein-frame fates.</p>
+              <span class="m-label red">The forbidden interval</span>
+              <p class="m-text">Positivity excludes $x_- < x < x_+$. Within $H>0$, the sign of $H_E=e^\phi H(1-x)$ distinguishes the two sheets.</p>
             </div>
           </div>
 
           <div style="width:100%;">
-            <svg viewBox="0 0 1160 300" style="width:100%; height:305px;">
+            <svg viewBox="0 0 1160 300" style="width:100%; height:auto; max-height:305px;">
               <g class="sheet-zone">
                 <rect x="0" y="14" width="455" height="248" fill="#EDF8F4" />
                 <line x1="455" y1="14" x2="455" y2="262" stroke="#0C8567" stroke-width="2.6" />
                 <text x="28" y="54" font-size="17" font-weight="700" fill="#0C8567">LOWER SHEET   (x &le; x₋ &approx; 0.634)</text>
                 <text x="28" y="88" font-size="16" fill="#111318">Einstein frame expands  (H<tspan dy="3" font-size="11.5">E</tspan><tspan dy="-3"> &gt; 0)</tspan></text>
-                <text x="28" y="122" font-size="15.5" fill="#0C8567" font-weight="600">Stiff dilaton + flux dilute away &rarr; dilaton freezes!</text>
+                <text x="28" y="122" font-size="15.5" fill="#0C8567" font-weight="600">With matter or curvature the dilaton freezes</text>
                 <line x1="398" y1="184" x2="122" y2="184" stroke="#0C8567" stroke-width="2.6" stroke-dasharray="7 5" />
                 <circle r="5.5" fill="#0C8567">
                   <animateMotion dur="3.4s" repeatCount="indefinite" path="M 398 184 L 122 184" />
@@ -767,15 +769,15 @@
                 </circle>
                 <circle cx="122" cy="184" r="6.8" fill="#1A47C8" />
                 <circle cx="122" cy="184" r="14" fill="none" stroke="#1A47C8" stroke-width="1.5" class="flux-pulse-ring" />
-                <text x="148" y="218" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A47C8">GR wins! (L5, M4, or R4)</text>
-                <text x="386" y="218" text-anchor="middle" font-size="13" fill="#6C7280">no matter &rarr; V₋</text>
+                <text x="148" y="218" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A47C8">L5, M4, R4 or Milne</text>
+                <text x="386" y="218" text-anchor="middle" font-size="13" fill="#6C7280">flat, no fluids &rarr; V₋</text>
               </g>
 
               <g class="sheet-zone">
                 <rect x="455" y="14" width="250" height="248" fill="#F3F5FA" />
                 <text x="580" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#6C7280">FORBIDDEN GAP</text>
                 <text x="580" y="156" text-anchor="middle" font-size="15" fill="#6C7280">x₋ &lt; x &lt; x₊</text>
-                <text x="580" y="182" text-anchor="middle" font-size="13" font-style="italic" fill="#8D93A3">unbridgeable at tree level</text>
+                <text x="580" y="182" text-anchor="middle" font-size="13" font-style="italic" fill="#8D93A3">excluded for H &gt; 0</text>
               </g>
 
               <g class="sheet-zone">
@@ -803,7 +805,7 @@
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="12:45 · Lower Sheet vs. Upper Sheet">Why can we determine the global future of EVERY flat expanding universe? On the critical line, dilaton kinetic energy and H-flux merge into a single stiff sector S = x²/3 + Ω_h, and energy positivity permanently splits flat models into two disconnected sheets separated by x_- &lt; x &lt; x_+. On the lower sheet, the Einstein frame expands, stiff energy dilutes away, and GR wins; on the upper sheet, the Einstein frame contracts and every orbit runs away to V_+.</p>
+          <p data-step="0" data-cue="12:45 · Lower Sheet vs. Upper Sheet">Read the diagram at positive H. The constraint gives two disjoint ranges of x. During a minimum H passes through zero and x becomes undefined. The sheet label may change there even though the shifted dilaton velocity retains its sign.</p>
         </aside>
       </section>
 
@@ -814,7 +816,7 @@
         <div class="g-head">
           <div class="g-head-left">
             <span class="g-sec-num">03</span>
-            <h2 class="g-title">Settling the Attractor Question for All Flat Models</h2>
+            <h2 class="g-title">Future Limits of Flat and Open Universes</h2>
           </div>
           <span class="g-meta">Proposition 3 &middot; Hover either plot to scrub $N$</span>
         </div>
@@ -822,14 +824,14 @@
         <div class="mob-stack" style="display:grid; grid-template-columns:1fr 1fr; gap:28px; flex:1; min-height:0;">
           <div class="tufte-plot">
             <div class="tufte-plot-cap">
-              <strong>(a) Lower sheet freezes to GR; upper sheet hits $V_+$</strong>
-              <span>exact evolutions</span>
+              <strong>(a) Flat examples with positive vacuum density</strong>
+              <span>$x=\dot\phi/H$</span>
             </div>
             <div class="tufte-canvas" id="v2-fig2a"></div>
           </div>
           <div class="tufte-plot">
             <div class="tufte-plot-cap">
-              <strong>(b) Stringy modes ($|x|, \Omega_h$) vanish exponentially</strong>
+              <strong>(b) Decay near the radiation saddle</strong>
               <span>solid $|x|$, dotted $\Omega_h$</span>
             </div>
             <div class="tufte-canvas" id="v2-fig2b"></div>
@@ -838,34 +840,34 @@
 
         <div class="prop3-bar fragment fade-up">
           <div class="prop3-cell">
-            <span class="prop3-cond">Lower + $\Lambda$</span>
+            <span class="prop3-cond">Lower, $\Lambda>0$</span>
             <span class="prop3-res" style="color:var(--emerald);">&rarr; L5 (de Sitter)</span>
           </div>
           <div class="prop3-cell">
-            <span class="prop3-cond">Lower + dust (no $\Lambda$)</span>
+            <span class="prop3-cond">Lower, flat, dust, no $\Lambda$</span>
             <span class="prop3-res" style="color:var(--klein);">&rarr; M4 (matter)</span>
           </div>
           <div class="prop3-cell">
-            <span class="prop3-cond">Lower + rad. only</span>
+            <span class="prop3-cond">Lower, flat, radiation only</span>
             <span class="prop3-res" style="color:var(--klein);">&rarr; R4 (radiation)</span>
           </div>
           <div class="prop3-cell">
-            <span class="prop3-cond">Lower, no matter</span>
+            <span class="prop3-cond">Lower, flat, no fluids</span>
             <span class="prop3-res" style="color:var(--amber);">&rarr; V₋ (strong $g_s$)</span>
           </div>
           <div class="prop3-cell">
-            <span class="prop3-cond">Upper sheet ($x \ge x_+$)</span>
+            <span class="prop3-cond">Upper, flat or open</span>
             <span class="prop3-res" style="color:var(--vermilion);">&rarr; V₊ (finite $t$)</span>
           </div>
         </div>
         <div class="fragment fade-up" style="margin-top:8px; font-size:14.8px; color:var(--ink-2); flex-shrink:0;">
-          <strong style="color:var(--klein);">Takeaway:</strong> For flat models with ordinary matter, GR is a <strong>global attractor on the entire lower sheet</strong> &mdash; and unreachable from the upper sheet.
+          <strong style="color:var(--klein);">Open lower sheet.</strong> Without $\Lambda$, curvature outlasts radiation and dust, giving <strong>Milne</strong>. Any positive $(-1,4)$ density leads to <strong>de Sitter</strong>.
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="14:15 · Exact Flat Evolutions (a) &amp; (b)">Look at the exact numerical evolutions: in panel (a), every lower-sheet universe — even starting with 90% initial flux — relaxes smoothly to x = 0 (GR), while upper-sheet orbits shoot straight to V_+. Panel (b) confirms that stringy modes |x| and Ω_h decay exponentially fast (e^{-N} and e^{-2N} during radiation).</p>
-          <p data-step="1" data-cue="Proposition 3 · 5-Case Global Fate">Read across the 5-case summary bar: on the lower sheet, the smallest-w ordinary fluid always dominates asymptotically (Λ → L5, dust → M4, radiation → R4; vacuum → V_-), while the upper sheet always hits V_+ in finite cosmic time.</p>
-          <p data-step="2" data-cue="Core Takeaway">This settles Angus et al. (2020) for flat cosmologies: GR is a global attractor across the entire lower sheet — and unreachable from the upper sheet. Which brings us to the hidden catch!</p>
+          <p data-step="0" data-cue="14:15 · Flat examples">These plots show flat examples with a positive vacuum density. The lower trajectories approach x = 0. Near the radiation saddle, the magnitudes of x and Ω_h decay approximately as exp(−N) and exp(−2N).</p>
+          <p data-step="1" data-cue="Proposition 3 · Future limits">Read the first four cases on the lower sheet. A positive vacuum density wins. Without it, flat models approach dust if present, otherwise radiation if present, then V_− if no ordinary fluid is present. The upper sheet approaches V_+ in finite string-frame time.</p>
+          <p data-step="2" data-cue="Why Milne wins without vacuum energy">In open models the curvature term scales as a_E to the power −2. It dilutes more slowly than dust or radiation, so Milne attracts without vacuum energy. Even a small positive vacuum density eventually wins. Do two histories with the same endpoint share the same intermediate eras?</p>
         </aside>
       </section>
 
@@ -907,61 +909,61 @@
         <div class="g-head">
           <div class="g-head-left">
             <span class="g-sec-num">04</span>
-            <h2 class="g-title">Catch 1: The Stiff Sector Can Erase the Matter Era</h2>
+            <h2 class="g-title">Can Both Universes Have a Matter Era?</h2>
           </div>
-          <span class="g-meta">Same Matter Ratios &middot; Same L5 Fate &middot; Opposite Histories</span>
+          <span class="g-meta">Flat lower sheet &middot; $\Omega_{h0}=0.3$ &middot; Same de Sitter limit</span>
         </div>
 
         <div class="tufte-split">
           <div class="tufte-plot">
             <div class="tufte-plot-cap">
-              <strong>Two $\Omega_{h0} = 0.3$ Universes Reaching the Same de Sitter Sink</strong>
+              <strong>Dust fractions at fixed $f_{i0}$</strong>
               <span>
                 &cir; $f_m$ &nbsp;
-                <span style="color:var(--klein);">&mdash;</span> $x_0=0$ &nbsp;
-                <span style="color:var(--vermilion);">&ndash;&middot;</span> near edge
+                <span style="color:var(--klein);">&mdash;</span> $x_0=0$ (E) &nbsp;
+                <span id="v5-ef-key" style="color:var(--amber);">&mdash;</span> Einstein &nbsp; <span style="color:var(--vermilion);">&ndash;&middot;</span> string
               </span>
             </div>
             <div class="lab-slider-bar" onclick="event.stopPropagation();">
-              <span class="lab-hint" style="color:var(--emerald);">Live Edge Sweep</span>
-              <input id="v5-edge-slider" type="range" min="0" max="65" step="1" value="0" />
+              <span class="lab-hint" style="color:var(--emerald);">Sweep</span>
+              <input id="v5-edge-slider" type="range" aria-label="Log inverse distance to the lower-sheet edge" min="0" max="65" step="1" value="0" />
               <span class="lab-slider-val" id="v5-edge-val">ln(1/d) = off</span>
-              <span class="lab-slider-peak" id="v5-edge-peak" style="color:var(--ink-muted);">drag to sweep edge</span>
+              <span class="lab-slider-peak" id="v5-edge-peak" aria-live="polite" style="color:var(--ink-muted);">Drag to vary the initial state</span>
             </div>
             <div class="tufte-canvas" id="v2-fig2c"></div>
           </div>
 
           <div class="margin-notes">
             <div class="m-row accent-red">
-              <span class="m-label red">Exact Matter-Era Ceiling</span>
+              <span class="m-label red">Einstein-frame dust bound · Eq. (38)</span>
               <div style="font-size:20px; margin:8px 0 4px 0;">
-                $$\frac{\Omega_m}{(1-x)^2} \;\le\; \frac{\sqrt{B_0}\, f_{m0}}{2\sqrt{S_0 f_{\Lambda 0}}}$$
+                $$\Omega_m^E=\frac{\Omega_m}{(1-x)^2} \;\le\; \frac{\sqrt{B_0}\, f_{m0}}{2\sqrt{S_0 f_{\Lambda 0}}}$$
               </div>
-              <p class="m-sub">If stiff energy still dominates at dust&ndash;$\Lambda$ equality ($B_0 f_{m0}^2 \ll 4 S_0 f_{\Lambda 0}$), structure formation never gets a matter era!</p>
+              <p class="m-sub">Write $B=\Omega_m+\Omega_r+\Omega_\Lambda$ and $f_m=\Omega_m/B$ (circles). We test whether <strong>$\Omega_m^E>1/2$</strong> using the peak from Eq. (37).</p>
             </div>
 
             <div class="stat-pair fragment fade-up">
               <div>
-                <div class="stat-num blue" data-count-to="0.995" data-decimals="3">0.995</div>
-                <div class="stat-cap">$x_0=0$: full matter era</div>
+                <div class="stat-num blue"><span data-count-to="99.47" data-decimals="2">99.47</span>%</div>
+                <div class="stat-cap">Peak $\Omega_m^E$ at $x_0=0$</div>
               </div>
               <div>
-                <div class="stat-num red"><span data-count-to="4.2" data-decimals="1">4.2</span><span style="font-size:22px;">&times;10<sup>&minus;4</sup></span></div>
-                <div class="stat-cap">near edge: matter era erased!</div>
+                <div class="stat-num red"><span data-count-to="0.165" data-decimals="3">0.165</span>%</div>
+                <div class="stat-cap">Peak $\Omega_m^E$ at $d=e^{-60}$</div>
               </div>
             </div>
 
             <div class="m-row fragment fade-up">
-              <span class="m-label">Why This Matters</span>
-              <p class="m-text">Proving late-time stability of GR is <strong>not enough</strong> for viable cosmology &mdash; initial stiff energy must stay small enough to let radiation and matter dominate first.</p>
+              <span class="m-label">Timing at $d=e^{-60}$</span>
+              <p class="m-text">Vacuum overtakes dust at $s=19.72$. Dust catches up with the stiff component only at $s=23.53$. By then vacuum dominates.</p>
             </div>
           </div>
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="15:45 · Same Fate, Opposite Histories (Drag Slider!)">Both curves share the exact same ordinary matter ratios f_m (open circles) and converge to the exact same de Sitter sink L5 — yet our analytical ceiling Eq. (36) proves that strong initial stiff energy lets the universe jump straight into Λ domination! Drag the remote ln(1/d) slider now to watch the matter era collapse live!</p>
-          <p data-step="1" data-cue="0.995 vs. 4.2×10⁻⁴">Look at the contrast: x_0 = 0 builds a full matter era peaking at Ω_m = 0.995, while the near-edge universe is crushed to 4.2 × 10⁻⁴ — completely erasing structure formation!</p>
-          <p data-step="2" data-cue="Why This Matters">Proving late-time stability of GR is NOT enough for viable cosmology: initial stiff energy must remain small enough to allow radiation and matter eras before Λ takes over.</p>
+          <p data-step="0" data-cue="15:45 · Same endpoint, different histories">Here d measures the distance to the physical edge at fixed initial flux fraction. S is the stiff contribution and B is the sum of the three ordinary density parameters. The two examples have identical ordinary fluid fractions at the same Einstein-frame expansion s. The circles measure the dust share within those fluids. For a matter era we ask whether dust exceeds half the total energy. Equation (38) gives an upper bound. The live peak comes from Eq. (37).</p>
+          <p data-step="1" data-cue="Live demo · 47 then 48">The two printed peaks refer to fixed examples. Now select 47 on the remote. Dust still reaches 52.3% of the total. Move to 48 and the peak drops to 40.0%. Both solutions still approach L5. The threshold depends on our initial fractions.</p>
+          <p data-step="2" data-cue="Return to 60 · Two frames">Select 60 to recover the near-edge example. Its Einstein-frame peak is 0.165%, while its string-frame parameter reaches about 0.042%. This is a deliberately extreme counterexample. We do not estimate its probability or calculate structure growth.</p>
         </aside>
       </section>
 
@@ -972,9 +974,9 @@
         <div class="g-head">
           <div class="g-head-left">
             <span class="g-sec-num">04</span>
-            <h2 class="g-title">Catch 2: The Weak-Coupling Price Near the Edge</h2>
+            <h2 class="g-title">What Does Weak Coupling Require?</h2>
           </div>
-          <span class="g-meta">Dilaton Displacement &middot; Hover plot to read $g_s/g_{s,0}$</span>
+          <span class="g-meta">Dilaton displacement &middot; Hover to read the coupling</span>
         </div>
 
         <div class="tufte-split">
@@ -993,29 +995,29 @@
 
           <div class="margin-notes">
             <div class="m-row accent-blue">
-              <span class="m-label blue">Exact Power-Law Coupling Growth</span>
+              <span class="m-label blue">Zero-flux asymptote · Eq. (42)</span>
               <div style="font-size:22px; margin:8px 0 4px 0; color:var(--klein);">
-                $$\frac{g_{s,\infty}}{g_{s,0}} \;\sim\; d^{-\sqrt{3}/6} \qquad (x_0 = x_- - d)$$
+                $$\frac{g_{s,\infty}}{g_{s,0}} \;\propto\; d^{-\sqrt{3}/6} \qquad (x_0 = x_- - d)$$
               </div>
-              <p class="m-sub">Closer to the lower-sheet edge $\implies$ longer stiff era $\implies$ larger dilaton excursion before freezing.</p>
+              <p class="m-sub">Take $h=0$ and $d\to0^+$ at fixed initial fractions with $f_{\Lambda0}>0$. The main plot stops at $N=12$. The inset uses the infinite-time displacement.</p>
             </div>
 
             <div class="m-row fragment fade-up">
-              <span class="m-label">Three-Regime Crossover (Inset)</span>
-              <p class="m-text">The growth exponent steps cleanly from $\sqrt{3}/2$ (radiation ends stiff era) &rarr; $\sqrt{3}/3$ (dust) &rarr; $\sqrt{3}/6$ ($\Lambda$).</p>
+              <span class="m-label">What ends the stiff era?</span>
+              <p class="m-text">The local slope passes near $\sqrt{3}/2$ for radiation and $\sqrt{3}/3$ for dust. It approaches $\sqrt{3}/6$ when vacuum ends the stiff era.</p>
             </div>
 
             <div class="m-row accent-red fragment fade-up">
-              <span class="m-label red">Phenomenological Meaning</span>
-              <p class="m-text">Our near-edge universe amplifies $g_s$ by <strong>$2.3 \times 10^{16}$</strong> &mdash; remaining perturbative at late times requires exponentially tiny initial coupling $g_{s,0}$.</p>
+              <span class="m-label red">Example with nonzero flux</span>
+              <p class="m-text">For $\Omega_{h0}=0.3$ and $d=e^{-60}$, $g_s$ grows by <strong>$2.3\times10^{16}$</strong>. Weak coupling then requires $g_{s,0}\ll4.4\times10^{-17}$.</p>
             </div>
           </div>
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="17:30 · Power-Law Coupling Growth">The second catch is purely string-theoretic: starting distance d inside the lower-sheet edge prolongs the stiff era, amplifying string coupling as a power law g_{s,∞}/g_{s,0} ~ d^{-√3/6}.</p>
-          <p data-step="1" data-cue="Three-Regime Crossover (Inset)">Look at the inset: the local growth slope steps cleanly across three plateaus — √3/2 when radiation ends the stiff era, √3/3 for dust, and √3/6 for Λ.</p>
-          <p data-step="2" data-cue="10¹⁶ Coupling Amplification">Our near-edge orbit amplifies g_s by 2.3 × 10¹⁶ — staying perturbative at late times requires exponentially tiny initial coupling g_{s,0}, otherwise string loop corrections break the tree-level description well before GR is reached!</p>
+          <p data-step="0" data-cue="17:30 · Finite time and the asymptote">The main curves give the change in the dilaton by N = 12. For the inset we instead compute the infinite-time limit with zero flux. Holding the initial fractions fixed, the limiting slope is √3/6 for a positive vacuum fraction.</p>
+          <p data-step="1" data-cue="Three-Regime Crossover (Inset)">During stiff domination the dilaton changes by roughly √3 per Einstein-frame e-fold. Relative to stiff energy, radiation grows as exp(2s), dust as exp(3s) and vacuum as exp(6s). These exponents explain the three slopes.</p>
+          <p data-step="2" data-cue="10¹⁶ Coupling Amplification">Return to the separate nonzero-flux example on the previous slide. The dilaton eventually freezes, but its displacement is 37.67. That multiplies the initial coupling by about 2.3 × 10¹⁶. Freezing alone cannot select a small final coupling.</p>
         </aside>
       </section>
 
@@ -1059,51 +1061,52 @@
         <div class="g-head">
           <div class="g-head-left">
             <span class="g-sec-num">05</span>
-            <h2 class="g-title">How This Reshapes Recent String-Cosmology Claims</h2>
+            <h2 class="g-title">Connections to Earlier Work</h2>
           </div>
-          <span class="g-meta">Connecting Three Active Lines of Research</span>
+          <span class="g-meta">Homogeneous dynamics</span>
         </div>
 
         <div class="stage-center">
           <div class="broadsheet-3">
             <div class="broadsheet-col fragment fade-up">
               <span class="m-label red">01 &middot; Flux-Free Stability (2024)</span>
-              <h3 class="col-h3">Three Corrections to Earlier Work</h3>
-              <p class="col-p">Omitting $h$ hid the true phase-space topology. Keeping flux dynamical proves:</p>
+              <h3 class="col-h3">Four corrections</h3>
+              <p class="col-p">Revisiting our 2024 analysis with the constraint and flux mode gives the following results.</p>
               <ul class="g-list red" style="margin-top:4px;">
-                <li>$x=0$ is <strong>Milne</strong>, not flux-dominated.</li>
-                <li>$V_-$ is a <strong>saddle</strong>, not a past source.</li>
-                <li>Milne is a genuine <strong>sink</strong> without $\Lambda$.</li>
+                <li><strong>Milne</strong> at the fluid-free origin with $x=\Omega_h=0$ and $\Omega_k=1$.</li>
+                <li>A <strong>saddle</strong> at $V_-$ in the full space.</li>
+                <li>A Milne <strong>sink</strong> without $\Lambda$.</li>
+                <li>$q=0$ at any equilibrium with $\Omega_k\ne0$.</li>
               </ul>
             </div>
 
             <div class="broadsheet-col fragment fade-up">
-              <span class="m-label blue">02 &middot; No Dark Sector? (Lee et al. 2025)</span>
-              <h3 class="col-h3">Grounding Open-Universe Models</h3>
-              <p class="col-p">Their dark-sector-free open solutions map directly onto open orbits of our base &amp; radiation systems:</p>
+              <span class="m-label blue">02 &middot; Lee et al. (2025)</span>
+              <h3 class="col-h3">Open universes</h3>
+              <p class="col-p">Our prescriptions agree for radiation, $(w,\lambda)=(1/3,0)$.</p>
               <ul class="g-list" style="margin-top:4px;">
-                <li>String-frame acceleration requires a <strong>decreasing dilaton</strong> ($\dot\phi < 0$) or nonzero flux.</li>
-                <li>Proves homogeneous stability for their $w \simeq 1/3$ radiation admixture (R1 sink).</li>
+                <li>With radiation and no vacuum density, <strong>Milne</strong> attracts the entire open lower sheet.</li>
+                <li>Adding a positive $(-1,4)$ component changes the limit to <strong>de Sitter</strong>.</li>
               </ul>
             </div>
 
             <div class="broadsheet-col fragment fade-up">
-              <span class="m-label green">03 &middot; $\alpha'$-Complete de Sitter (Liu et al. 2024)</span>
-              <h3 class="col-h3">Clarifying Two-Derivative de Sitter</h3>
-              <p class="col-p">Full consistency with all-order $\alpha'$ no-go results:</p>
+              <span class="m-label green">03 &middot; Liu et al. (2024)</span>
+              <h3 class="col-h3">Different de Sitter sources</h3>
+              <p class="col-p">Their growing mode requires an increasing shifted dilaton. At L5, $2\dot\phi-3H=-3H<0$. The two models use different sources and derivative orders.</p>
               <ul class="g-list green" style="margin-top:4px;">
-                <li>The $O(D,D)$-symmetric CC ($\lambda=2$) admits <strong>no</strong> physical finite equilibrium.</li>
-                <li>Our de Sitter sink <strong>L5</strong> relies specifically on the phenomenological $\lambda=4$ source.</li>
+                <li>No finite physical equilibrium carries a nonzero $(-1,2)$ density in our system.</li>
+                <li>L5 uses a phenomenological $(-1,4)$ component.</li>
               </ul>
             </div>
           </div>
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="19:00 · Connecting Three Active Debates">Putting our global phase-space map in context resolves three recent claims in the string cosmology literature.</p>
-          <p data-step="1" data-cue="01 · Flux-Free Stability (2024)">First, we directly correct three conclusions from earlier flux-free work: x = 0 is Milne (not flux-dominated), V_- is a saddle (not a past source), and Milne is a genuine sink without Λ.</p>
-          <p data-step="2" data-cue="02 · Open Models (Lee et al. 2025)">Second, we embed Lee et al.'s dark-sector-free open solutions cleanly in our base and radiation systems, clarifying that string-frame acceleration needs φ̇ &lt; 0 or flux, and proving homogeneous stability at w ≃ 1/3 (R1 sink).</p>
-          <p data-step="3" data-cue="03 · α'-Complete de Sitter (Liu et al. 2024)">Third, we stay fully consistent with all-order α' no-go theorems: the true O(D,D)-symmetric CC (λ = 2) has no physical finite equilibrium; our de Sitter sink L5 relies specifically on the phenomenological λ = 4 source.</p>
+          <p data-step="0" data-cue="19:00 · Comparing assumptions">There are three useful comparisons. In each one, check which directions in phase space and which matter charges the model allows.</p>
+          <p data-step="1" data-cue="01 · Flux-Free Stability (2024)">The Friedmann constraint identifies the origin as Milne and removes a spurious unstable direction there. Allowing flux turns V_− into a saddle. Finally, the curvature equation forces q = 0 at every fixed point with nonzero curvature fraction.</p>
+          <p data-step="2" data-cue="02 · Open Models (Lee et al. 2025)">The fluid used by Lee and collaborators has zero dilaton charge. It matches our prescription for exact radiation. Our dust has charge 1. The Milne result applies to the open lower sheet with no vacuum density.</p>
+          <p data-step="3" data-cue="03 · Shifted dilaton and L5">Liu and collaborators found growth of the homogeneous Hubble perturbation for a growing shifted dilaton in their vacuum model. At L5 its derivative is negative. This comparison concerns the sign alone. Stability of our source at all orders remains open.</p>
         </aside>
       </section>
 
@@ -1126,28 +1129,28 @@
 
           <div class="split-floor">
             <div class="floor-left fragment fade-up">
-              <span class="m-label green">Where Two-Derivative Physics Is Safe</span>
+              <span class="m-label green">When the approximation holds</span>
               <ul class="g-list green" style="margin-top:12px;">
-                <li><strong>Approaching GR epochs (L5, M4, R4):</strong> the dilaton freezes, so small coupling and sub-stringy curvature can be maintained indefinitely forward in time.</li>
-                <li><strong>Moderate initial stiff energy:</strong> e.g. $x_0=0, \Omega_{h0}=0.3$ shifts $\phi$ by only $0.73$ and keeps all curvature/flux scales cleanly bounded forward from $N_0$.</li>
+                <li>At <strong>L5, M4 and R4</strong> the dilaton freezes. Suitable initial scales can keep the coupling and curvature small.</li>
+                <li>For $x_0=0$ and $\Omega_{h0}=0.3$, $\Delta\phi_\infty=0.73$. We still need small $g_{s,0}$ and $\alpha^\prime H_0^2\ll1$.</li>
               </ul>
             </div>
 
             <div class="floor-right fragment fade-up">
-              <span class="m-label red">Where New Physics Must Take Over</span>
+              <span class="m-label red">Limits and open tests</span>
               <ul class="g-list red" style="margin-top:12px;">
-                <li><strong>Dilaton vacua ($V_-, V_+$):</strong> inevitably drive $g_s \to \infty$ (and $V_+$ hits a finite-time singularity) &rarr; $\alpha'$ and loop corrections become essential.</li>
+                <li>Both expanding vacua $V_\pm$ reach strong coupling. Large curvature at $V_+$ also calls for higher derivatives.</li>
                 <li><strong>Microscopic completion:</strong> the $(-1, 4)$ vacuum source has no known $O(D,D)$-covariant DFT action yet.</li>
-                <li><strong>Observational tests:</strong> BBN tightly limits any stiff fraction at $T \sim 0.1\,\text{MeV}$, and inhomogeneous perturbations remain to be analyzed.</li>
+                <li>The BBN temperature near $0.11$ MeV at $N=-20$ refers only to the constant-dilaton reference history.</li>
               </ul>
             </div>
           </div>
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="20:45 · Two-Derivative Regime of Validity">Being transparent about what a classical two-derivative analysis can and cannot say is essential: trusting the low-energy string picture demands both weak coupling (e^φ ≪ 1) and small curvature &amp; flux in string units.</p>
-          <p data-step="1" data-cue="Where Classical Physics Is Safe">Forward approaches to GR epochs (L5, M4, R4) freeze the dilaton, so small coupling and sub-stringy curvature can be maintained indefinitely forward in time — e.g. x_0 = 0, Ω_{h0} = 0.3 shifts φ by only 0.73.</p>
-          <p data-step="2" data-cue="Where New Physics Must Take Over">By contrast, both dilaton vacua V_± inevitably drive g_s → ∞ (signaling where α' and loop corrections enter), the (−1, 4) vacuum still lacks a covariant DFT action, and BBN plus inhomogeneous perturbations remain crucial next tests.</p>
+          <p data-step="0" data-cue="20:45 · Two-Derivative Regime of Validity">The normalized equations describe the classical flow. To interpret a trajectory physically we must also check the coupling, curvature, dilaton derivatives and flux in string units.</p>
+          <p data-step="1" data-cue="Checking the two scales">For the first example, the largest sampled scale is 3.6 times α′H₀² and the dilaton displacement is 0.73. Both the absolute Hubble scale and the initial coupling matter.</p>
+          <p data-step="2" data-cue="Limits of the background calculation">Strong coupling motivates loop corrections. Large curvature independently motivates higher derivatives. In a rolling background, N alone does not determine temperature. Our examples illustrate the dynamics and have yet to be tested against nucleosynthesis and perturbations.</p>
         </aside>
       </section>
 
@@ -1167,22 +1170,22 @@
           <div class="closing-grid">
             <div class="closing-item">
               <div class="closing-item-num red">01 &middot; Flux Is Subtle but Decisive</div>
-              <p>Magnetic $H$-flux vanishes at every equilibrium, yet its dynamics turns $V_-$ from a source into a <strong>saddle</strong> &mdash; overturning earlier flux-free analyses.</p>
+              <p>Every physical finite equilibrium has $\Omega_h=0$. The flux direction makes $V_-$ a <strong>saddle</strong> in the full space.</p>
             </div>
 
             <div class="closing-item">
-              <div class="closing-item-num">02 &middot; Expanding Cosmos, Contracting Past</div>
-              <p>No physical equilibrium is a past source for generic expanding universes; with flux, flat and open histories bounce in the string frame from a <strong>contracting $V_+$ past</strong>.</p>
+              <div class="closing-item-num">02 &middot; A minimum in the string frame</div>
+              <p>With nonzero flux, expanding flat and open models have <strong>one past minimum</strong>. The lower sheet has a singular contracting $V_+$ past.</p>
             </div>
 
             <div class="closing-item">
-              <div class="closing-item-num green">03 &middot; GR Attracts &mdash; On One Branch Only</div>
-              <p>Every flat lower-sheet universe with ordinary matter freezes into the smallest-$w$ <strong>GR epoch</strong>; the upper sheet always runs away to strong coupling at $V_+$.</p>
+              <div class="closing-item-num green">03 &middot; Curvature and the future</div>
+              <p>On the lower sheet a positive $(-1,4)$ component gives <strong>de Sitter</strong>. Without it, open models approach <strong>Milne</strong>. The upper sheet approaches $V_+$.</p>
             </div>
 
             <div class="closing-item">
               <div class="closing-item-num amber">04 &middot; Late-Time GR $\neq$ Viable History</div>
-              <p>A stiff dilaton-flux sector can completely <strong>erase the matter era</strong> and exponentially amplify the string coupling even along orbits converging to de Sitter.</p>
+              <p>Two solutions can reach de Sitter with peak Einstein-frame dust fractions of <strong>99.47% and 0.165%</strong>. Only one has a matter era.</p>
             </div>
           </div>
         </div>
@@ -1191,7 +1194,7 @@
           <div>
             <span class="m-label blue">What Comes Next</span>
             <p style="margin:4px 0 0 0; font-size:15px; color:var(--ink-2);">
-              Open-universe global fate (Milne vs. de Sitter) &nbsp;&middot;&nbsp; Closed-model $H=0$ passages &nbsp;&middot;&nbsp; Unified phase space with $\alpha'$ corrections
+              Closed models &nbsp;&middot;&nbsp; General matter couplings &nbsp;&middot;&nbsp; Inhomogeneous perturbations &nbsp;&middot;&nbsp; $\alpha^\prime$ corrections
             </p>
           </div>
           <div style="text-align:right; padding-right:26px;">
@@ -1201,7 +1204,7 @@
         </div>
 
         <aside class="notes">
-          <p data-step="0" data-cue="22:00–23:15 · Four Take-Home Messages">If you remember four ideas today: (1) H-flux vanishes at equilibria yet turns V_- into a saddle; (2) generic expanding universes with flux bounce in the string frame from a contracting V_+ past; (3) GR is a global attractor on the entire flat lower sheet and nowhere on the upper sheet; and (4) reaching GR at late times still does not guarantee a matter era or weak coupling. Next steps: open-universe global fate, closed H = 0 passages, and bringing α' corrections into the same phase space. Thank you — happy to take questions (and I can enable the Q&amp;A pointer if you want to point to any equation)!</p>
+          <p data-step="0" data-cue="22:00–23:15 · Four take-home messages">Flux changes stability even where the normalized flux fraction vanishes. A regular minimum in the string frame can follow a singular contracting past. We now know the future limits for both flat and open models. Let me return to the opening question. Two universes can share a de Sitter future while only one ever has a matter era. Thank you.</p>
         </aside>
       </section>
 
@@ -1212,9 +1215,9 @@
   <script src="vendor/reveal/notes.js"></script>
   <script src="vendor/katex/katex.min.js"></script>
   <script src="vendor/katex/auto-render.min.js"></script>
-  <script src="data/plot_data.js"></script>
+  <script src="data/plot_data.js?v=20261226a"></script>
   <script src="data/presenter_key.js"></script>
-  <script src="scripts/v5_charts.js?v=20261202c"></script>
+  <script src="scripts/v5_charts.js?v=20261226a"></script>
 
   <script>
     renderMathInElement(document.body, {
@@ -1306,6 +1309,6 @@
     Reveal.on("fragmentshown", syncProgressivePlots);
     Reveal.on("fragmenthidden", syncProgressivePlots);
   </script>
-  <script src="scripts/v5_presenter.js?v=20261203a"></script>
+  <script src="scripts/v5_presenter.js?v=20261226a"></script>
 </body>
 </html>

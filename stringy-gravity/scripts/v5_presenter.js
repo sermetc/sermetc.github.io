@@ -1327,7 +1327,7 @@
       elRemoteLab.classList.add("is-shown");
       const curVal = (document.getElementById("v5-edge-slider") || {}).value || "0";
       elRemoteLab.innerHTML = `
-        <span class="p-remote-lab-lbl">Remote Live Sweep · ln(1/d) Edge Collapse</span>
+        <span class="p-remote-lab-lbl">Einstein-frame dust peak · compare 47 and 48</span>
         <div class="p-remote-slider-row">
           <input id="p-remote-edge" type="range" min="0" max="65" step="1" value="${curVal}" />
           <span id="p-remote-edge-val">${curVal === "0" ? "off" : "ln(1/d)=" + curVal}</span>
@@ -1335,7 +1335,8 @@
         <div class="p-remote-btns">
           <button class="p-remote-pill" data-a="edge-slider" data-v="0">Off</button>
           <button class="p-remote-pill green" data-a="edge-slider" data-v="28">ln(1/d)=28</button>
-          <button class="p-remote-pill red" data-a="edge-slider" data-v="48">ln(1/d)=48</button>
+          <button class="p-remote-pill green" data-a="edge-slider" data-v="47">47 · above 50%</button>
+          <button class="p-remote-pill red" data-a="edge-slider" data-v="48">48 · below 50%</button>
           <button class="p-remote-pill red" data-a="edge-slider" data-v="60">ln(1/d)=60</button>
         </div>
       `;

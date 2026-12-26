@@ -3,10 +3,12 @@ Compute exact numerical trajectories and phase portraits for the
 O(D,D)-complete cosmology presentation, matching Figs. 1 and 2 of
 Arapoglu, Cagan & Catal-Ozer.
 """
+from pathlib import Path
 import json
 import math
 import numpy as np
 from scipy.integrate import solve_ivp, quad
+from scipy.optimize import brentq
 
 SQRT3 = math.sqrt(3.0)
 X_MINUS = (3.0 - SQRT3) / 2.0
@@ -270,8 +272,8 @@ def compute_fig2ab():
 
 def compute_fig2c():
     """
-    Matter domination on the lower sheet (Sect. 7.3, Fig. 2c).
-    Uses exact Einstein-frame s evolution via Eqs. (34)-(35) and (37).
+    Matter domination on the lower sheet (Sect. 7.4, Fig. 2c).
+    Uses exact Einstein-frame s evolution via Eqs. (34)-(37).
     """
     N0 = -20.0
     fr0, fm0, fl0 = gr_fractions(N0)
@@ -288,12 +290,14 @@ def compute_fig2c():
     S0_edge = (xe**2) / 3.0 + oh0  # exact up to O(d)
 
     bound_edge = math.sqrt(B0_edge) * fm0 / (2.0 * math.sqrt(S0_edge * fl0))
-    print(f"Near-edge analytical bound Eq.(36): {bound_edge:.7f} (paper: 0.0016522)")
+    print(f"Near-edge analytical bound Eq. (38): {bound_edge:.7f} (paper: 0.0016522)")
 
     def solve_history(x0, S0, B0, name):
         c = math.sqrt(3.0 * S0)
         # Integrate du/ds = 1/sqrt(D(s))
-        s_grid = np.linspace(0.0, 28.0, 560)
+        # Include the Einstein-frame maximum of Eq. (37) in the plotted grid.
+        peak_s = brentq(lambda s: 3*fl0*math.exp(6*s) - fr0*math.exp(2*s) - 3*S0/B0, 0, 28)
+        s_grid = np.unique(np.append(np.linspace(0.0, 28.0, 560), peak_s))
 
         def D_of_s(s):
             return S0 + B0 * (fr0 * math.exp(2.0 * s) + fm0 * math.exp(3.0 * s) + fl0 * math.exp(6.0 * s))
@@ -311,7 +315,7 @@ def compute_fig2c():
 
         for s, u in zip(s_grid, u_vals):
             D = D_of_s(s)
-            # Compute dphi/ds from Eq. (37) safely even for large 2*c*u!
+            # Compute dphi/ds from Eq. (36) safely even for large 2*c*u!
             # e^{2 dphi} = cosh(2cu) + (x0/c) sinh(2cu)
             # = 0.5*e^{2cu}*(1 + x0/c) + 0.5*e^{-2cu}*(1 - x0/c)
             z = 2.0 * c * u
@@ -404,7 +408,7 @@ def compute_fig2d():
         curves[str(oh0)] = {"x0": x_list, "dphi": dp_list, "xe": round(xe, 5)}
 
     # Inset: exact zero-flux infinite-time displacement vs L = ln(1/d)
-    # Using Eq. (38): dphi_inf = x0 * int_0^inf ds / sqrt(S0 + B0*(fr0 e^{2s} + fm0 e^{3s} + fl0 e^{6s}))
+    # Using Eq. (39): dphi_inf = x0 * int_0^inf ds / sqrt(S0 + B0*(fr0 e^{2s} + fm0 e^{3s} + fl0 e^{6s}))
     def dphi_inf_zero_flux(L):
         d = math.exp(-L)
         x0 = X_MINUS - d
@@ -424,19 +428,15 @@ def compute_fig2d():
         res, _ = quad(integrand, 0.0, s_cut, epsabs=1e-12, epsrel=1e-11, limit=200)
         return x0 * res
 
-    L_vals = np.linspace(2.0, 82.0, 81)
-    dp_inf = [dphi_inf_zero_flux(L) for L in L_vals]
-    # Central finite difference for local slope
-    slope_L = []
-    slope_val = []
-    for i in range(1, len(L_vals) - 1):
-        sl = (dp_inf[i + 1] - dp_inf[i - 1]) / (L_vals[i + 1] - L_vals[i - 1])
-        slope_L.append(round(float(L_vals[i]), 2))
-        slope_val.append(round(float(sl), 4))
+    # Same sample points and centered difference as the manuscript, Sect. 7.4.
+    width = 0.05
+    def local_slope(L):
+        return (dphi_inf_zero_flux(L + width) - dphi_inf_zero_flux(L - width)) / (2 * width)
 
-    print(f"Inset slope at L=10: {slope_val[8]:.4f} (sqrt(3)/2={SQRT3/2:.4f})")
-    print(f"Inset slope at L=35: {slope_val[33]:.4f} (sqrt(3)/3={SQRT3/3:.4f})")
-    print(f"Inset slope at L=75: {slope_val[73]:.4f} (sqrt(3)/6={SQRT3/6:.4f})")
+    slope_L = np.linspace(4.0, 82.0, 100).tolist()
+    slope_val = [round(local_slope(L), 6) for L in slope_L]
+    for L in (50, 55):
+        print(f"Inset slope at L={L}: {local_slope(L):.4f}")
 
     return {
         "curves": curves,
@@ -472,7 +472,7 @@ if __name__ == "__main__":
         "fig2c": f2c,
         "fig2d": f2d,
     }
-    out_path = "/Users/sermet/Desktop/work/github/research_vibe/istringy_sunum/data/plot_data.js"
+    out_path = Path(__file__).resolve().parents[1] / "data" / "plot_data.js"
     with open(out_path, "w") as f:
         f.write("window.PLOT_DATA = ")
         json.dump(out, f, separators=(",", ":"))

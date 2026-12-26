@@ -1,7 +1,6 @@
 /* ==========================================================================
    V5 — Interactive Dynamical Systems Lab + Animated Open-Axis Tufte Plots
-   100% exact physics (RK4 ODE integration in-browser + SciPy reference data)
-   Content identical to V4 · Zero external dependencies
+   Numerical trajectories, analytical bounds and schematic phase portraits
    ========================================================================== */
 
 (function () {
@@ -1152,7 +1151,7 @@
   }
 
   /* ========================================================================
-     4. Fig. 2(c) — LIVE EXACT ln(1/d) MATTER-ERA COLLAPSE SLIDER + SCRUBBER
+     4. Fig. 2(c) — DUST FRACTIONS IN BOTH FRAMES
      ======================================================================== */
   function grFractionsJS(Neff) {
     const lr = Math.log(1e-4) - 4 * Neff;
@@ -1165,13 +1164,14 @@
   }
 
   function solveExactMatterCurve(lnInvD) {
-    // Exact Eqs. (34)-(37) for Omega_h0 = 0.3, x0 = xe - exp(-lnInvD)
+    // Equations (34)-(38) for Omega_h0 = 0.3, x0 = xe - exp(-lnInvD)
     const [fr0, fm0, fl0] = grFractionsJS(-20.0);
     const oh0 = 0.3;
     const xe = (3 - Math.sqrt(3 + 6 * oh0)) / 2;
     const d = Math.exp(-lnInvD);
-    const x0 = Math.max(0.0, xe - d);
-    const B0 = Math.max(1e-35, d * (2 - (4 * xe) / 3 + (2 * d) / 3));
+    const x0 = xe - d;
+    // Evaluate before rounding x0 near the edge. The slider spans 1 ≤ ln(1/d) ≤ 65.
+    const B0 = d * (2 - (4 * xe) / 3 + (2 * d) / 3);
     const S0 = (x0 * x0) / 3 + oh0;
     const c = Math.sqrt(3 * S0);
     const bound = (Math.sqrt(B0) * fm0) / (2 * Math.sqrt(S0 * fl0));
@@ -1180,38 +1180,36 @@
       return S0 + B0 * (fr0 * Math.exp(2 * s) + fm0 * Math.exp(3 * s) + fl0 * Math.exp(6 * s));
     }
 
-    const nSteps = 160;
-    const ds = 28.0 / nSteps;
-    let u = 0;
-    const pts = [];
-    let peakSF = 0;
-
-    for (let i = 0; i <= nSteps; i++) {
-      const s = i * ds;
-      const D = D_of_s(s);
-      const z = 2 * c * u;
-      const aPos = 1 + x0 / c;
-      const aNeg = 1 - x0 / c;
-      let tanhRatio = 1.0;
-      if (z <= 35) {
-        const e2z = Math.exp(-2 * z);
-        tanhRatio = (aPos - aNeg * e2z) / (aPos + aNeg * e2z);
-      }
-      const dphiDs = (c * tanhRatio) / Math.sqrt(D);
-      const oneMinusX = 1 / (1 + dphiDs);
-      const omEF = (B0 * fm0 * Math.exp(3 * s)) / D;
-      const omSF = omEF * oneMinusX * oneMinusX;
-      if (omSF > peakSF) peakSF = omSF;
-      if (s >= 6.0 && omSF >= 1e-5) pts.push([s, omSF]);
-
-      // RK4 step for du/ds = 1/sqrt(D(s))
-      const k1 = 1 / Math.sqrt(D);
-      const k2 = 1 / Math.sqrt(D_of_s(s + 0.5 * ds));
-      const k3 = k2;
-      const k4 = 1 / Math.sqrt(D_of_s(s + ds));
-      u += (ds / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+    // The derivative of Eq. (37) has a single zero for these initial data.
+    // Locate it independently of the display grid, keeping the tiny B0 intact.
+    let low = 0, high = 28;
+    for (let j = 0; j < 52; j++) {
+      const mid = (low + high) / 2;
+      if (3 * fl0 * Math.exp(6 * mid) > fr0 * Math.exp(2 * mid) + 3 * S0 / B0) high = mid;
+      else low = mid;
     }
-    return { pts, peakSF, bound };
+    const peakS = (low + high) / 2;
+    const dustEF = (s) => B0 * fm0 * Math.exp(3 * s) / D_of_s(s);
+
+    // Only the string-frame comparison needs the dilaton quadrature (36).
+    const result = { s: [], om_ef: [], om_sf: [], peakS, peakEF: dustEF(peakS), bound };
+    const du = (s) => 1 / Math.sqrt(D_of_s(s));
+    const phase = Math.atanh(x0 / c);
+    let u = 0;
+    const steps = 560;
+    const ds = 28 / steps;
+    for (let i = 0; i <= steps; i++) {
+      const s = i * ds;
+      if (s >= 6) {
+        const dphiDs = c * Math.tanh(2 * c * u + phase) * du(s);
+        const ef = dustEF(s);
+        result.s.push(s);
+        result.om_ef.push(ef);
+        result.om_sf.push(ef / (1 + dphiDs) ** 2);
+      }
+      u += ds / 6 * (du(s) + 4 * du(s + ds / 2) + du(s + ds));
+    }
+    return result;
   }
 
   function renderFig2c(id) {
@@ -1233,26 +1231,28 @@
       el("line", { x1: pad.l, y1: sy(Math.pow(10, p)), x2: W - pad.r, y2: sy(Math.pow(10, p)), stroke: C.grid }, plotG);
     });
 
-    const yBound = sy(data.bound_edge);
-    el("line", { x1: pad.l, y1: yBound, x2: W - pad.r, y2: yBound, stroke: C.vermilion, "stroke-width": 1.8, "stroke-dasharray": "6 4", class: "anim-sweep delay-1" }, plotG);
-    txt("Eq. (36) analytical bound: 0.00165", { x: sx(6.6), y: yBound - 8, "font-size": 12.5, "font-weight": 700, fill: C.vermilion }, plotG);
+    const boundLine = el("line", { x1: pad.l, x2: W - pad.r, stroke: C.muted,
+      "stroke-width": 1.6, "stroke-dasharray": "5 5" }, plotG);
+    const boundLabel = txt("", { x: sx(6.4), "font-size": 12, "font-weight": 600,
+      fill: C.muted, stroke: "white", "stroke-width": 4, "paint-order": "stroke" }, plotG);
 
     const hz = data.x0_zero;
-    const dZ = pathFromPts(hz.s.map((sv, i) => [sv, hz.om_sf[i]]).filter((p) => p[1] >= 1e-5), sx, sy);
+    const dZ = pathFromPts(hz.s.map((sv, i) => [sv, hz.om_ef[i]]).filter((p) => p[1] >= 1e-5), sx, sy);
     el("path", { d: dZ, fill: "none", stroke: C.klein, "stroke-width": 3.2, "stroke-linecap": "round", class: "anim-trace" }, plotG);
     addFlowParticle(dZ, C.klein, 5.4, 0.2, 4.4, plotG, 0.92);
 
-    const he = data.near_edge;
-    const dE = pathFromPts(he.s.map((sv, i) => [sv, he.om_sf[i]]).filter((p) => p[1] >= 1e-5), sx, sy);
-    el("path", { d: dE, fill: "none", stroke: C.vermilion, "stroke-width": 3.2, "stroke-dasharray": "9 4 2 4", class: "anim-sweep delay-2" }, plotG);
-    addFlowParticle(dE, C.vermilion, 4.0, 0.8, 4.2, plotG, 0.95);
-
-    el("path", { d: pathFromPts(he.s.map((sv, i) => [sv, he.om_ef[i]]).filter((p) => p[1] >= 1e-5), sx, sy), fill: "none", stroke: C.amber, "stroke-width": 2.2, "stroke-dasharray": "3 3", class: "anim-sweep delay-1" }, plotG);
-
-    // Interactive Live Slider Curve + Live Ceiling Line!
-    const liveBoundLine = el("line", { x1: pad.l, x2: W - pad.r, stroke: C.emerald, "stroke-width": 1.6, "stroke-dasharray": "4 3", opacity: "0" }, plotG);
-    const liveCurveGlow = el("path", { fill: "none", stroke: C.emerald, "stroke-width": 8, opacity: "0", "stroke-linecap": "round" }, plotG);
-    const liveCurve = el("path", { fill: "none", stroke: C.emerald, "stroke-width": 3.2, opacity: "0", "stroke-linecap": "round" }, plotG);
+    // Both displayed curves and the hover readout use the same selected history.
+    let selected = data.near_edge;
+    const sfCurve = el("path", { fill: "none", stroke: C.vermilion, "stroke-width": 2.6,
+      "stroke-dasharray": "9 4 2 4" }, plotG);
+    const efCurve = el("path", { fill: "none", stroke: C.amber, "stroke-width": 3.0 }, plotG);
+    const half = el("g", { visibility: "hidden" }, plotG);
+    el("line", { x1: pad.l, x2: W - pad.r, y1: sy(0.5), y2: sy(0.5),
+      stroke: C.ink, opacity: 0.5, "stroke-width": 1, "stroke-dasharray": "3 4" }, half);
+    txt("50%", { x: W - pad.r - 3, y: sy(0.5) - 5, "text-anchor": "end",
+      "font-size": 12, "font-weight": 700, fill: C.ink, stroke: "white", "stroke-width": 4,
+      "paint-order": "stroke" }, half);
+    const peakDot = el("circle", { r: 5.2, stroke: "white", "stroke-width": 1.8 }, plotG);
 
     let dotIdx = 0;
     for (let i = 0; i < hz.s.length; i += 24) {
@@ -1264,10 +1264,12 @@
       }
     }
 
-    txt("x₀ = 0: Ωₘ peaks at 0.995", { x: sx(13.0), y: sy(0.28), "font-size": 13.5, "font-weight": 700, fill: C.klein, stroke: "#FFFFFF", "stroke-width": 4.2, "paint-order": "stroke" }, plotG);
-    txt("near edge (d = e⁻⁶⁰):", { x: sx(10.8), y: sy(3.6e-4), "font-size": 13, "font-weight": 700, fill: C.vermilion }, plotG);
-    txt("Einstein-frame peak 1.65×10⁻³", { x: sx(10.8), y: sy(1.65e-4), "font-size": 12.5, "font-weight": 600, fill: C.amber }, plotG);
-    txt("string-frame peak 4.22×10⁻⁴", { x: sx(10.8), y: sy(7.8e-5), "font-size": 12.5, "font-weight": 600, fill: C.vermilion }, plotG);
+    const labels = el("g", { "font-size": 13, "font-weight": 600, stroke: "white",
+      "stroke-width": 4, "paint-order": "stroke" }, plotG);
+    txt("x₀ = 0  ·  Einstein peak 99.47%", { x: sx(12.7), y: sy(0.25), fill: C.klein }, labels);
+    txt("d = e⁻⁶⁰", { x: sx(10.8), y: sy(3.6e-4), fill: C.ink }, labels);
+    txt("Einstein peak 0.165%", { x: sx(10.8), y: sy(1.65e-4), fill: C.amber }, labels);
+    txt("String peak 0.0422%", { x: sx(10.8), y: sy(7.8e-5), fill: C.vermilion }, labels);
 
     // Scrubber line
     const scrubLine = el("line", { y1: pad.t, y2: H - pad.b, stroke: C.ink, "stroke-width": 1.2, "stroke-dasharray": "3 3", opacity: "0" }, plotG);
@@ -1292,50 +1294,58 @@
     el("tspan", { dy: "-3.5" }, sLbl).textContent = " / a";
     el("tspan", { dy: "3.5", "font-size": "10.5" }, sLbl).textContent = "E0";
     el("tspan", { dy: "-3.5" }, sLbl).textContent = ")";
-    txt("fₘ , Ωₘ", { x: 16, y: (pad.t + H - pad.b) / 2, "text-anchor": "middle", "font-size": 15, "font-weight": 600, fill: C.ink, transform: `rotate(-90 16 ${(pad.t + H - pad.b) / 2})` }, svg);
+    txt("fₘ , Ωₘᴱ , Ωₘ", { x: 16, y: (pad.t + H - pad.b) / 2, "text-anchor": "middle", "font-size": 15, "font-weight": 600, fill: C.ink, transform: `rotate(-90 16 ${(pad.t + H - pad.b) / 2})` }, svg);
 
     // Bind live ln(1/d) slider
     const slider = document.getElementById("v5-edge-slider");
     const valEl = document.getElementById("v5-edge-val");
     const peakEl = document.getElementById("v5-edge-peak");
+    const efKey = document.getElementById("v5-ef-key");
     function updateEdgeCurve(L) {
-      if (L <= 0.1) {
-        liveCurve.setAttribute("opacity", "0");
-        liveCurveGlow.setAttribute("opacity", "0");
-        liveBoundLine.setAttribute("opacity", "0");
-        if (valEl) valEl.textContent = "ln(1/d) = off";
-        if (peakEl) { peakEl.textContent = "drag to sweep edge"; peakEl.style.color = C.muted; }
-        return;
+      const live = L > 0;
+      selected = live ? solveExactMatterCurve(L) : data.near_edge;
+      const above = live && selected.peakEF > 0.5;
+      const col = !live ? C.amber : above ? C.emerald : C.violet;
+      const draw = (values) => pathFromPts(selected.s.map((s, i) => [s, values[i]]), sx, sy);
+      sfCurve.setAttribute("d", draw(selected.om_sf));
+      efCurve.setAttribute("d", draw(selected.om_ef));
+      efCurve.setAttribute("stroke", col);
+      efKey.style.color = col;
+      labels.setAttribute("opacity", live ? "0" : "1");
+      half.setAttribute("visibility", live ? "visible" : "hidden");
+      peakDot.setAttribute("opacity", live ? "1" : "0");
+      if (live) {
+        peakDot.setAttribute("cx", sx(selected.peakS));
+        peakDot.setAttribute("cy", sy(selected.peakEF));
+        peakDot.setAttribute("fill", col);
       }
-      const res = solveExactMatterCurve(L);
-      const dStr = pathFromPts(res.pts, sx, sy);
-      const col = res.peakSF > 0.5 ? C.emerald : res.peakSF > 0.05 ? C.amber : C.vermilion;
-      liveCurve.setAttribute("d", dStr);
-      liveCurve.setAttribute("stroke", col);
-      liveCurve.setAttribute("opacity", "1");
-      liveCurveGlow.setAttribute("d", dStr);
-      liveCurveGlow.setAttribute("stroke", col);
-      liveCurveGlow.setAttribute("opacity", "0.16");
+      const bound = live ? selected.bound : data.bound_edge;
+      const yb = sy(bound);
+      const showBound = bound <= 1.4 && bound >= 1e-5;
+      boundLine.setAttribute("opacity", showBound ? "0.8" : "0");
+      boundLine.setAttribute("y1", yb);
+      boundLine.setAttribute("y2", yb);
+      boundLabel.setAttribute("y", yb - 7);
+      boundLabel.textContent = showBound ? "Eq. (38) bound  " + bound.toPrecision(4) : "";
 
-      if (res.bound <= 1.4 && res.bound >= 1e-5) {
-        const yb = sy(res.bound);
-        liveBoundLine.setAttribute("y1", yb.toFixed(1));
-        liveBoundLine.setAttribute("y2", yb.toFixed(1));
-        liveBoundLine.setAttribute("stroke", col);
-        liveBoundLine.setAttribute("opacity", "0.7");
-      } else {
-        liveBoundLine.setAttribute("opacity", "0");
-      }
-
-      if (valEl) valEl.textContent = `ln(1/d) = ${L.toFixed(0)}`;
-      if (peakEl) {
-        const pkTxt = res.peakSF >= 0.01 ? res.peakSF.toFixed(3) : res.peakSF.toExponential(2);
-        peakEl.textContent = `peak Ωₘ = ${pkTxt}`;
-        peakEl.style.color = col;
-      }
+      valEl.textContent = "ln(1/d) = " + (live ? L : "off");
+      const decimals = !live || selected.peakEF >= 0.1 ? 1 : selected.peakEF >= 0.01 ? 2 : 3;
+      const pct = live ? (100 * selected.peakEF).toFixed(decimals) : "";
+      peakEl.textContent = live
+        ? "Peak Ωₘᴱ " + pct + "% · " + (above ? "matter era" : "below 50%")
+        : "Drag to vary the initial state";
+      peakEl.style.color = live ? col : C.muted;
+      slider.setAttribute("aria-valuetext", valEl.textContent + ", " + peakEl.textContent);
+      scrubDotE.setAttribute("fill", col);
+      scrubLine.setAttribute("opacity", "0");
+      scrubDotZ.setAttribute("opacity", "0");
+      scrubDotE.setAttribute("opacity", "0");
+      hud.classList.remove("visible");
     }
 
+    const hud = ensureHud(container);
     if (slider) {
+      updateEdgeCurve(Number(slider.value));
       slider.addEventListener("input", (e) => {
         e.stopPropagation();
         updateEdgeCurve(parseFloat(slider.value));
@@ -1346,7 +1356,6 @@
     }
 
     // Hover scrubber on s
-    const hud = ensureHud(container);
     svg.addEventListener("mousemove", (e) => {
       const p = svgPointFromEvent(svg, e);
       if (p.x < pad.l || p.x > W - pad.r) {
@@ -1362,8 +1371,9 @@
       scrubLine.setAttribute("x2", xp.toFixed(1));
       scrubLine.setAttribute("opacity", "0.75");
 
-      const vz = interpSeries(hz.s, hz.om_sf, sv);
-      const ve = interpSeries(he.s, he.om_sf, sv);
+      const vz = interpSeries(hz.s, hz.om_ef, sv);
+      const ve = interpSeries(selected.s, selected.om_ef, sv);
+      const vs = interpSeries(selected.s, selected.om_sf, sv);
       const vf = interpSeries(hz.s, hz.fm, sv);
       if (vz >= 1e-5) {
         scrubDotZ.setAttribute("cx", xp.toFixed(1));
@@ -1376,7 +1386,9 @@
         scrubDotE.setAttribute("opacity", "1");
       } else scrubDotE.setAttribute("opacity", "0");
 
-      hud.innerHTML = `s=${sv.toFixed(1)} · fₘ=${vf.toFixed(3)} · <span style="color:${C.klein}">x₀=0: ${vz >= 0.01 ? vz.toFixed(3) : vz.toExponential(1)}</span> · <span style="color:${C.vermilion}">edge: ${ve.toExponential(1)}</span>`;
+      const display = (v) => v >= 0.01 ? v.toFixed(3) : v.toExponential(2);
+      hud.textContent = "s=" + sv.toFixed(1) + " · fₘ=" + display(vf)
+        + " · x₀=0 (E) " + display(vz) + " · Ωₘᴱ=" + display(ve) + " · Ωₘ=" + display(vs);
       hud.classList.add("visible");
     });
 
@@ -1458,7 +1470,7 @@
     el("path", { d: dInset, fill: "none", stroke: C.ink, "stroke-width": 2.4, class: "anim-trace delay-1" }, svg);
     addFlowParticle(dInset, C.vermilion, 4.4, 0.3, 3.3, svg, 0.95);
 
-    txt("local slope  dΔφ∞ / d ln(1/d)", { x: ix + iW / 2 + 8, y: iy + 15, "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: C.ink }, svg);
+    txt("h = 0   ·   dΔφ∞ / d ln(1/d)", { x: ix + iW / 2 + 8, y: iy + 15, "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: C.ink }, svg);
     [0, 40, 80].forEach((L) => txt(String(L), { x: iSx(L), y: iy + iH - 16, "text-anchor": "middle", "font-size": 10.5, fill: C.ink }, svg));
     txt("ln(1/d)", { x: ix + iPad.l + (iW - iPad.l - iPad.r) / 2, y: iy + iH - 4, "text-anchor": "middle", "font-size": 11, "font-weight": 600, fill: C.ink }, svg);
     el("line", { x1: ix + iPad.l, y1: iy + iPad.t, x2: ix + iPad.l, y2: iy + iH - iPad.b, stroke: C.ink, "stroke-width": 1 }, svg);
@@ -1613,7 +1625,7 @@
     const insetLayer = el("g", { id: "v3-crit-inset", class: "v3-stage" }, svg);
     const ix = sx(0.24), iy = pad.t + 14, iW = 248, iH = 152;
     el("rect", { x: ix, y: iy, width: iW, height: iH, rx: 5, fill: "#FAFBFD", stroke: "#C4C9D6", "stroke-width": 1.2 }, insetLayer);
-    const insetTitle = txt("Dilaton response φ(t) at h = 0", { x: ix + iW / 2, y: iy + 20, "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: C.ink }, insetLayer);
+    const insetTitle = txt("Initial response · schematic", { x: ix + iW / 2, y: iy + 20, "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: C.ink }, insetLayer);
 
     const axL = ix + 24, axR = ix + iW - 18, axB = iy + iH - 24, axT = iy + 36;
     el("line", { x1: axL, y1: axT, x2: axL, y2: axB, stroke: C.ink, "stroke-width": 1 }, insetLayer);
@@ -1625,11 +1637,11 @@
     const flatPhiD = `M ${axL + 6} ${yFlat} L ${axR - 6} ${yFlat}`;
     el("path", { d: flatPhiD, fill: "none", stroke: C.emerald, "stroke-width": 2.6 }, insetLayer);
     addFlowParticle(flatPhiD, C.emerald, 3.2, 0, 4.0, insetLayer, 0.95);
-    const defaultLbl1 = txt("on λ=1−3w: φ = const (GR)", { x: axL + 10, y: yFlat + 17, "font-size": 10.5, "font-weight": 700, fill: C.emerald }, insetLayer);
+    const defaultLbl1 = txt("on line, initially at rest", { x: axL + 10, y: yFlat + 17, "font-size": 10.5, "font-weight": 700, fill: C.emerald }, insetLayer);
 
     const rollPhiD = `M ${axL + 6} ${yFlat} Q ${(axL + axR) / 2} ${yFlat - 6} ${axR - 6} ${axT + 10}`;
     const livePhiCurve = el("path", { d: rollPhiD, fill: "none", stroke: C.vermilion, "stroke-width": 2.4, "stroke-dasharray": "5 3" }, insetLayer);
-    const defaultLbl2 = txt("off line: φ̈ sourced (rolls)", { x: axL + 10, y: axT + 14, "font-size": 10.5, "font-weight": 700, fill: C.vermilion }, insetLayer);
+    const defaultLbl2 = txt("off line, nonzero source", { x: axL + 10, y: axT + 14, "font-size": 10.5, "font-weight": 700, fill: C.vermilion }, insetLayer);
 
     // Open axes
     drawOpenAxes(svg, pad, W, H);
@@ -1690,10 +1702,10 @@
         ? `${labelOverride}: (w=${w.toFixed(2)}, λ=${lam.toFixed(1)})`
         : `Test fluid: (w=${w.toFixed(2)}, λ=${lam.toFixed(2)})`;
       defaultLbl2.textContent = onLine
-        ? "Δ = 0 → φ = const (GR recovered!)"
+        ? "Δ = 0 → no fluid source"
         : `Δ = ${delta > 0 ? "+" : ""}${delta.toFixed(2)} → φ̈ sourced!`;
       defaultLbl2.setAttribute("fill", col);
-      defaultLbl1.textContent = "green ref: λ = 1 − 3w";
+      defaultLbl1.textContent = "h = 0, initially at rest · sketch";
     }
 
     let dragging = false;
@@ -1855,12 +1867,12 @@
       el("path", { d: `M ${cx} ${cy - r} L ${cx + r} ${cy} L ${cx} ${cy + r} L ${cx - r} ${cy} Z`, fill: C.vermilion, stroke: "#FFFFFF", "stroke-width": 1.8 }, svg);
 
       el("rect", { x: cx - 106, y: H - 30, width: 212, height: 22, rx: 3, fill: "rgba(255,255,255,0.92)", stroke: C.vermilion, "stroke-width": 1, "stroke-opacity": "0.35" }, svg);
-      txt("None physical in H > 0 (Prop. 2)", { x: cx, y: H - 15, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: C.vermilion }, svg);
+      txt("No source in the full chart (Prop. 2)", { x: cx, y: H - 15, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: C.vermilion }, svg);
     }
   }
 
   /* ========================================================================
-     8. KEYNOTE STAT COUNTER ROLL-UP (Slide 16: 0.995 & 4.2 × 10⁻⁴)
+     8. KEYNOTE STAT COUNTER ROLL-UP (Slide 16, Einstein-frame percentages)
      ======================================================================== */
   window.animateStatCounters = function (slideEl) {
     if (!slideEl) return;
