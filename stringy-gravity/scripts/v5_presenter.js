@@ -1108,15 +1108,16 @@
   // The presenter alone signs the queue and the single active turn. A fresh
   // public key identifies each request. The short label is only for display.
   function createAudienceControl() {
-    const TURN_MS = 60000, WAIT_MS = 120000, MAX_WAITING = 12;
+    // Freshness applies only to incoming packets, never to the queue or a grant.
+    const MAX_ASK_AGE_MS = 120000, MAX_WAITING = 12;
     const panel = consoleEl.querySelector("#p-qa-panel");
     const status = panel.querySelector("#p-qa-status");
     const list = panel.querySelector("#p-qa-list");
     const stop = panel.querySelector("#p-qa-stop");
-    const waiting = new Map();
+    const waiting = new Set();
     const retired = new Map();
     let room = "", turn = null, request = null, lastMove = 0;
-    let turnKey = null, tickTimer = null, queueTimer = null;
+    let turnKey = null, queueTimer = null;
     let lastHttpMove = 0, backoffUntil = 0;
     const algorithm = { name: "ECDSA", namedCurve: "P-256" };
 
@@ -1124,26 +1125,22 @@
       return "#" + Array.from(b64ToBytes(key).slice(1, 4), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
     }
     function snapshot() {
-      return room ? { room, turn, waiting: [...waiting.keys()] } : false;
-    }
-    function active() {
-      return turn && Date.now() < turn.until;
+      return room ? { room, turn, waiting: [...waiting] } : false;
     }
     function canPoint() {
-      return !!(guestFollowing && request && active() && request.key === turn.key);
+      return !!(guestFollowing && request && turn && request.key === turn.key);
     }
     function updateLabels() {
-      const seconds = active() ? Math.ceil((turn.until - Date.now()) / 1000) : 0;
       if (isPresenter) {
-        status.textContent = active() ? label(turn.key) + " · " + seconds + "s" :
-          waiting.size ? waiting.size + " waiting · 60s each" : "Waiting for requests";
+        status.textContent = turn ? label(turn.key) + " · Active" :
+          waiting.size ? waiting.size + " waiting" : "Waiting for requests";
         elQaPtrLbl.textContent = room ? "Audience Ptr: ON" : "Audience Ptr: OFF";
         return;
       }
       const full = waiting.size >= MAX_WAITING;
       qaPointBtn.disabled = request ? !request.key : full;
       qaPointBtn.classList.toggle("is-waiting", !!request && !audiencePointing);
-      if (audiencePointing) qaPointLbl.textContent = "Done · " + seconds + "s";
+      if (audiencePointing) qaPointLbl.textContent = "Done";
       else if (request?.queued) qaPointLbl.textContent = label(request.key) + " · Queued · Cancel";
       else if (request) qaPointLbl.textContent = request.key ? "Sending · Cancel" : "Sending…";
       else qaPointLbl.textContent = full ? "Queue full" : "Request pointer";
@@ -1165,7 +1162,7 @@
         existing.add(item.dataset.key);
         item.firstElementChild.disabled = !!turn;
       }
-      for (const key of waiting.keys()) {
+      for (const key of waiting) {
         if (existing.has(key)) continue;
         const item = document.createElement("div");
         item.className = "p-qa-request";
@@ -1176,9 +1173,9 @@
         allow.textContent = "Allow " + label(key);
         allow.disabled = !!turn;
         allow.onclick = () => {
-          if (turn || !isBroadcasting || !(waiting.get(key) > Date.now())) return;
+          if (turn || !isBroadcasting || !waiting.has(key)) return;
           waiting.delete(key);
-          setTurn({ key, until: Date.now() + TURN_MS });
+          setTurn({ key });
           announce();
         };
         const dismiss = document.createElement("button");
@@ -1207,14 +1204,12 @@
     // Reopening Q&A starts a new room. No queued or active key carries over.
     function setRoom(next) {
       if (room === next) return;
-      clearInterval(tickTimer);
       clearTimeout(queueTimer);
       setTurn(null);
       waiting.clear();
       retired.clear();
       request = null;
       room = next;
-      if (room) tickTimer = setInterval(tick, 500);
       render();
     }
     function announce(immediate = true) {
@@ -1225,24 +1220,12 @@
     }
     function remove(key) {
       const current = turn?.key === key;
-      retired.set(key, Date.now() + WAIT_MS);
+      // Ignore duplicate requests arriving through the second relay.
+      const now = Date.now();
+      for (const [id, expiry] of retired) if (now >= expiry) retired.delete(id);
+      retired.set(key, now + MAX_ASK_AGE_MS);
       if (current) setTurn(null);
       if (waiting.delete(key) || current) announce(current);
-    }
-    function tick() {
-      const now = Date.now();
-      if (isPresenter) {
-        for (const [key, until] of retired) if (now >= until) retired.delete(key);
-        for (const [key, until] of waiting) if (now >= until) remove(key);
-        if (turn && !active()) remove(turn.key);
-      } else if (turn && !active()) {
-        if (request?.key === turn.key) request = null;
-        setTurn(null);
-        render();
-      } else if (request && !canPoint() && now > request.deadline) {
-        cancel();
-      }
-      if (turn && (isPresenter || audiencePointing)) updateLabels();
     }
     // Only applied after verification with the presenter's pinned public key.
     function apply(state) {
@@ -1253,14 +1236,13 @@
       }
       setRoom(state.room);
       waiting.clear();
-      for (const key of state.waiting) waiting.set(key, true);
-      const next = state.turn?.until > Date.now() ? state.turn : null;
+      for (const key of state.waiting) waiting.add(key);
+      const next = state.turn || null;
       if (request) {
         if (waiting.size >= MAX_WAITING && !waiting.has(request.key) && next?.key !== request.key) {
           request = null;
         } else if (waiting.has(request.key) && !request.queued) {
           request.queued = true;
-          request.deadline = Date.now() + WAIT_MS;
         } else if (!waiting.has(request.key) && next?.key !== request.key && (request.queued || audiencePointing)) {
           request = null;
         }
@@ -1285,31 +1267,33 @@
       const msg = await verifyEnvelope(verificationKey, packet);
       if (!msg || !room || msg.room !== room || retired.has(key)) return;
       if (msg.op === "move") {
-        if (!active() || key !== turn.key || !Number.isSafeInteger(msg.n) || msg.n <= lastMove ||
+        if (key !== turn?.key || !Number.isSafeInteger(msg.n) || msg.n <= lastMove ||
             !Number.isFinite(msg.x) || !Number.isFinite(msg.y)) return;
         lastMove = msg.n;
         updateLaserTarget("audience", "a", msg.x, msg.y, !!msg.on, !!msg.pg);
       } else if (isPresenter && isBroadcasting) {
         if (msg.op === "leave") return remove(key);
         if (msg.op !== "ask" || turn?.key === key || waiting.has(key) || waiting.size >= MAX_WAITING ||
-            !Number.isFinite(msg.ts) || Math.abs(Date.now() - msg.ts) > WAIT_MS) return;
+            !Number.isFinite(msg.ts) || Math.abs(Date.now() - msg.ts) > MAX_ASK_AGE_MS) return;
         const code = label(key);
-        if ((turn && label(turn.key) === code) || [...waiting.keys()].some(k => label(k) === code)) return;
-        waiting.set(key, Date.now() + WAIT_MS);
+        if ((turn && label(turn.key) === code) || [...waiting].some(k => label(k) === code)) return;
+        waiting.add(key);
         announce(false);
       }
     }
-    function post(raw) {
-      fetch(cfg.relay + "/" + cfg.channel, { method: "POST", body: raw })
+    function post(raw, keepalive = false) {
+      fetch(cfg.relay + "/" + cfg.channel, { method: "POST", body: raw, keepalive })
         .then(resp => { if (resp.status === 429) backoffUntil = Date.now() + 20000; })
         .catch(() => {});
     }
-    async function send(ticket, op, point) {
+    async function signedPacket(ticket, op, point) {
       const msg = { room: ticket.room, op, n: ++ticket.n, ts: Date.now(), ...point };
       const envelope = await signPayload(ticket.privateKey, msg);
-      if (ticket.room !== room || (op !== "leave" && ticket !== request)) return;
-      if (op === "move" && !canPoint()) return;
-      const raw = JSON.stringify({ r: "qa", key: ticket.key, ...envelope });
+      return JSON.stringify({ r: "qa", key: ticket.key, ...envelope });
+    }
+    async function send(ticket, op, point) {
+      const raw = await signedPacket(ticket, op, point);
+      if (ticket !== request || (op === "move" && !canPoint())) return;
       const sent = pointerBus?.publish(raw);
       if (op === "ask" && sent) {
         // Send a backup only if the presenter hasn't acknowledged the request.
@@ -1324,7 +1308,7 @@
     }
     async function ask() {
       if (!room || !guestFollowing || isProjector || isPresenter || request || waiting.size >= MAX_WAITING) return;
-      const ticket = { room, n: 0, deadline: Date.now() + 10000 };
+      const ticket = { room, n: 0 };
       request = ticket;
       render();
       try {
@@ -1333,8 +1317,15 @@
         if (request !== ticket) return;
         ticket.privateKey = pair.privateKey;
         ticket.key = bytesToB64(new Uint8Array(raw));
+        // Page teardown cannot wait for an asynchronous signature.
+        ticket.leave = await signedPacket(ticket, "leave");
+        if (request !== ticket) return;
         render();
         await send(ticket, "ask");
+        // Recover only when the initial request was never acknowledged.
+        setTimeout(() => {
+          if (request === ticket && !ticket.queued && !canPoint()) cancel();
+        }, 10000);
       } catch (_) {
         if (request === ticket) {
           request = null;
@@ -1347,13 +1338,17 @@
       if (!request) return;
       const ticket = request;
       request = null;
-      if (ticket.key) send(ticket, "leave");
+      if (ticket.leave) {
+        pointerBus?.publish(ticket.leave);
+        post(ticket.leave, true);
+      }
       if (audiencePointing) {
         setAudiencePointing(false);
         clearAudienceLasers();
       }
       render();
     }
+    window.addEventListener("pagehide", cancel);
     qaPointBtn.addEventListener("click", e => {
       e.stopPropagation();
       if (request) cancel();
