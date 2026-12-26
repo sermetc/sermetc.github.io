@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="vendor/reveal/reveal.min.css" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" />
   <link rel="stylesheet" href="styles/v5.css?v=20261226e" />
-  <link rel="stylesheet" href="styles/v5_presenter.css?v=20261226c" />
+  <link rel="stylesheet" href="styles/v5_presenter.css?v=20261226f" />
   <style>
     #portal-veil {
       position: fixed;
@@ -52,7 +52,7 @@
     }
   </style>
 </head>
-<body>
+<body class="is-waiting">
   <div id="portal-veil"></div>
   <script>
     (function () {
@@ -72,8 +72,23 @@
       } catch (e) {}
     })();
   </script>
+  <div id="talk-waiting" role="region" aria-labelledby="waiting-title" data-prevent-swipe>
+    <div class="wait-header">
+      <span class="wait-institution">Istanbul Technical University</span>
+      <span class="wait-status" role="status">Waiting for presenter</span>
+    </div>
+    <canvas id="wait-orbit" aria-hidden="true"></canvas>
+    <div class="wait-copy">
+      <h1 id="waiting-title"><span>Global Dynamics</span> <em>of</em><br>O(D,D)-Complete<br>Cosmology</h1>
+      <div class="wait-credit">
+        <strong>Sermet Çağan</strong>
+        <span>Department of Physics</span>
+      </div>
+    </div>
+  </div>
+  <script src="scripts/v5_waiting.js?v=20261226f"></script>
   <a class="home-back-pill" href="../" title="Back to sermet.me">&larr; sermet.me</a>
-  <div class="reveal">
+  <div class="reveal" inert>
     <div class="slides">
 
       <!-- ================================================================
@@ -1247,6 +1262,7 @@
       controls: true,
       controlsLayout: "bottom-right",
       controlsBackArrows: "faded",
+      keyboardCondition: () => !document.body.classList.contains("is-waiting"),
       scrollActivationWidth: null,
       pdfSeparateFragments: false,
       plugins: [RevealNotes]
@@ -1309,6 +1325,6 @@
     Reveal.on("fragmentshown", syncProgressivePlots);
     Reveal.on("fragmenthidden", syncProgressivePlots);
   </script>
-  <script src="scripts/v5_presenter.js?v=20261226d"></script>
+  <script src="scripts/v5_presenter.js?v=20261226f"></script>
 </body>
 </html>

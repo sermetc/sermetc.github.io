@@ -242,8 +242,18 @@
   let pubKey = null;
   let privKey = null;
   let isPresenter = false;
-  let isBroadcasting = true;
+  let isBroadcasting = false;
+  let liveSession = null;
+  let pausedState = null;
   let guestLive = false;
+  const deck = document.querySelector(".reveal");
+  function showWaiting(on) {
+    if (document.body.classList.contains("is-waiting") === on) return;
+    document.body.classList.toggle("is-waiting", on);
+    deck.inert = on;
+    window.dispatchEvent(new Event("v5:waiting"));
+  }
+  if (params.has("print-pdf")) showWaiting(false);
   let guestFollowing = true;
   let latestPresenterState = null;
   let lastAppliedTs = 0;
@@ -275,6 +285,8 @@
     const h = slideEl.querySelector(".g-title, .cover-h1, .interstitial-h2");
     if (!h) return `Slide ${idx + 1}`;
     const clone = h.cloneNode(true);
+    // KaTeX includes both a visual formula and an accessibility copy.
+    clone.querySelectorAll(".katex-mathml").forEach(node => node.remove());
     clone.querySelectorAll("br").forEach((br) => br.replaceWith(" "));
     return clone.textContent.replace(/\s+/g, " ").trim();
   }
@@ -302,6 +314,7 @@
     const idx = Reveal.getIndices();
     return {
       type: "state",
+      session: liveSession,
       orbits: window.v5Phase?.snapshot(Reveal.getCurrentSlide()),
       h: idx.h || 0,
       v: idx.v || 0,
@@ -357,7 +370,7 @@
         }
         return;
       }
-      if (resp.ok && !(pointerBus && pointerBus.isReady())) {
+      if (resp.ok && isBroadcasting && !(pointerBus && pointerBus.isReady())) {
         setSyncLog(`Synced (HTTP) · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
       }
     } catch (_) {
@@ -381,7 +394,7 @@
 
     // 1. Primary: Instant real-time delivery via MQTT WSS (zero rate limit!)
     const sentWs = pointerBus && pointerBus.publish(envStr);
-    if (sentWs) {
+    if (sentWs && payloadObj.type !== "waiting") {
       setSyncLog(`Live WS · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
     }
 
@@ -581,6 +594,7 @@
     if (role === "p") {
       if (!privKey || !isBroadcasting) return;
       const payload = {
+        session: liveSession,
         r: "p",
         x: Math.round(nx * 1000) / 1000,
         y: Math.round(ny * 1000) / 1000,
@@ -605,15 +619,45 @@
     }
   }
 
-  async function handleIncomingBusRaw(rawStr) {
+  // Answer late joiners with a fresh signed snapshot. During a pause
+  // only the last public slide may leave the presenter's device.
+  let lastRelayReply = 0;
+  let lastContact = 0;
+  let relayProbe = null;
+
+  async function replyToGuest(viaRelay) {
+    if (!isPresenter || !privKey || !liveSession) return;
+    if (viaRelay && Date.now() - lastRelayReply < 1200) return;
+    const state = isBroadcasting ? getCurrentStateObj() :
+      { ...pausedState, ts: Date.now(), seq: ++seq };
+    if (viaRelay) {
+      lastRelayReply = Date.now();
+      await publishSigned(state, { force: true });
+    } else {
+      const envelope = await signPayload(privKey, state);
+      if (state.session === liveSession) pointerBus?.publish(JSON.stringify(envelope));
+    }
+  }
+
+  function requestLiveState() {
+    if (isPresenter) return;
+    const hello = JSON.stringify({ type: "hello", id: myClientId });
+    pointerBus?.publish(hello);
+    clearTimeout(relayProbe);
+    // Give WS the first chance. Stagger requests and share the response
+    // when a whole audience joins on an HTTP-only network.
+    relayProbe = setTimeout(() => {
+      if (isPresenter || Date.now() - lastContact < 3000) return;
+      fetch(cfg.relay + "/" + cfg.channel, { method: "POST", body: hello }).catch(() => {});
+    }, 1200 + Math.random() * 1100);
+  }
+
+  async function handleIncomingBusRaw(rawStr, viaRelay = false) {
     try {
       const obj = JSON.parse(rawStr);
-      // 0. Late-joiner hello -> live Presenter replies immediately over WS!
-      if (obj && obj.type === "hello") {
-        if (isPresenter && isBroadcasting && privKey) {
-          const env = await signPayload(privKey, getCurrentStateObj());
-          if (pointerBus) pointerBus.publish(JSON.stringify(env));
-        }
+      if (obj?.type === "hello") {
+        if (viaRelay) lastContact = Date.now();
+        await replyToGuest(viaRelay);
         return;
       }
       if (obj?.r === "qa") {
@@ -626,11 +670,11 @@
         const verified = await verifyEnvelope(pubKey, obj);
         if (!verified) return;
         if (verified.r === "p") {
-          if (isPresenter && presenterLaserOn) return;
+          if (!guestLive || isPresenter || verified.session !== latestPresenterState?.session) return;
           if (Math.abs(Date.now() - verified.ts) > 60000) return;
           updateLaserTarget("presenter", "p", verified.x, verified.y, !!verified.on, !!verified.pg);
         } else if (verified.type) {
-          handleVerifiedMessage(verified, false);
+          handleVerifiedMessage(verified);
         }
         return;
       }
@@ -750,31 +794,37 @@
     setTimeout(() => { applyingRemote = false; }, 160);
   }
 
-  function handleVerifiedMessage(msg, isInitialPoll) {
+  function handleVerifiedMessage(msg) {
     if (isPresenter || !msg || typeof msg.ts !== "number") return;
     if (msg.type === "ptr") {
-      if (!isInitialPoll && msg.ts >= lastAppliedTs && msg.ts > lastPresenterPointerTs) {
+      if (guestLive && msg.session === latestPresenterState?.session && msg.ts >= lastAppliedTs && msg.ts > lastPresenterPointerTs) {
         lastPresenterPointerTs = msg.ts;
         updateLaserTarget("presenter", "p", msg.x, msg.y, !!msg.on, !!msg.pg);
       }
       return;
     }
+    const standby = msg.type === "waiting" || msg.type === "end";
+    if (!standby && !msg.session) return;
     if (msg.ts < lastAppliedTs || (msg.ts === lastAppliedTs && (msg.seq || 0) <= lastAppliedSeq)) return;
     if (Date.now() - msg.ts > 3 * 3600 * 1000) return;
 
     lastAppliedTs = msg.ts;
     lastAppliedSeq = msg.seq || 0;
 
-    if (msg.type === "end") {
+    lastContact = Date.now();
+    if (standby) {
       guestLive = false;
+      guestFollowing = true;
       latestPresenterState = null;
       qa.reset();
       updateGuestPill();
+      showWaiting(true);
       return;
     }
 
     // Queue announcements can replace the pending slide state on the HTTP relay.
     if (msg.type === "state" || msg.type === "action" || msg.type === "qa-ptr") {
+      if (msg.session !== latestPresenterState?.session) guestFollowing = true;
       guestLive = true;
       latestPresenterState = msg;
       qa.apply(msg.qa);
@@ -783,81 +833,40 @@
       if (!guestFollowing && !isProjector) return;
 
       followPresenterSlide(msg);
+      showWaiting(false);
       if (msg.type === "action") {
-        setTimeout(() => applyInteractiveAction(msg.action, msg.val), isInitialPoll ? 220 : 60);
+        setTimeout(() => {
+          if (msg.session === latestPresenterState?.session) applyInteractiveAction(msg.action, msg.val);
+        }, 60);
       }
     }
   }
 
   async function startGuestSync() {
-    if (!window.crypto || !crypto.subtle) return;
+    if (!window.crypto || !crypto.subtle || params.has("print-pdf")) return;
     try {
       pubKey = await importPublicKey();
     } catch (_) {
       return;
     }
 
-    // Start fast MQTT WSS bus for instant slide sync + slider + laser pointers!
-    // Every time SUBACK completes (initial connect OR reconnect), request live state!
-    pointerBus = createPointerBus(`${cfg.channel}/ptr`, handleIncomingBusRaw, () => {
-      if (!isPresenter && pointerBus && pointerBus.isReady()) {
-        pointerBus.publish(JSON.stringify({ type: "hello", id: myClientId }));
-      }
-    });
-
-    // Reconnect immediately if iOS/mobile suspends tab and user returns
+    // Never replay the HTTP slide history on load. An earlier talk may
+    // still be cached there even when no presenter is connected.
+    pointerBus = createPointerBus(cfg.channel + "/ptr", handleIncomingBusRaw, requestLiveState);
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && pointerBus) {
-        pointerBus.ensureConnected();
-        if (isPresenter && isBroadcasting) {
-          setTimeout(publishStateNow, 450);
-        } else {
-          setTimeout(() => {
-            if (pointerBus && pointerBus.isReady()) {
-              pointerBus.publish(JSON.stringify({ type: "hello", id: myClientId }));
-            }
-          }, 500);
-        }
-      }
+      if (document.visibilityState !== "visible") return;
+      pointerBus.ensureConnected();
+      if (isPresenter) setTimeout(publishStateNow, 450);
+      else requestLiveState();
     });
 
-    // 1. Poll recent cached state
     try {
-      const resp = await fetch(`${cfg.relay}/${cfg.channel}/json?poll=1&since=3h`);
-      if (resp.ok) {
-        const text = await resp.text();
-        const lines = text.trim().split("\n").filter(Boolean);
-        let newest = null;
-        for (const line of lines) {
-          try {
-            const ev = JSON.parse(line);
-            if (ev.event !== "message" || !ev.message) continue;
-            const packet = JSON.parse(ev.message);
-            if (packet?.r === "qa") continue;
-            const verified = await verifyEnvelope(pubKey, packet);
-            if (verified && verified.type !== "ptr" && (!newest || verified.ts >= newest.ts)) {
-              newest = verified;
-            }
-          } catch (_) {}
-        }
-        if (newest) handleVerifiedMessage(newest, true);
-      }
-    } catch (_) {}
-
-    // 2. Live SSE carries the same signed control and pointer messages as MQTT.
-    try {
-      eventSource = new EventSource(`${cfg.relay}/${cfg.channel}/sse`);
-      eventSource.onmessage = async (ev) => {
+      eventSource = new EventSource(cfg.relay + "/" + cfg.channel + "/sse");
+      eventSource.onopen = requestLiveState;
+      eventSource.onmessage = ev => {
         try {
           const data = JSON.parse(ev.data);
-          if (data.event !== "message" || !data.message) return;
-          const packet = JSON.parse(data.message);
-          if (packet?.r === "qa") {
-            await qa.receive(packet);
-            return;
-          }
-          const verified = await verifyEnvelope(pubKey, packet);
-          if (verified) handleVerifiedMessage(verified, false);
+          if (data.event === "message" && data.message) handleIncomingBusRaw(data.message, true);
         } catch (_) {}
       };
     } catch (_) {}
@@ -938,6 +947,7 @@
   // Login Modal
   const modalBg = document.createElement("div");
   modalBg.className = "p-modal-backdrop";
+  modalBg.inert = true;
   modalBg.innerHTML = `
     <div class="p-modal" role="dialog" aria-modal="true" aria-label="Presenter Login">
       <div class="p-modal-kicker">Presenter Remote</div>
@@ -967,11 +977,13 @@
     }
     loginErr.textContent = "";
     passInput.value = "";
+    modalBg.inert = false;
     modalBg.classList.add("is-open");
     setTimeout(() => passInput.focus(), 120);
   }
 
   function closeLoginModal() {
+    modalBg.inert = true;
     modalBg.classList.remove("is-open");
   }
 
@@ -987,7 +999,8 @@
   consoleEl.className = "p-console";
   consoleEl.innerHTML = `
     <div class="p-topbar">
-      <button type="button" class="p-live-badge" id="p-live-toggle" title="Pause or resume live broadcast">
+      <button type="button" id="p-start-btn" title="Start the presentation on slide 1">Start</button>
+      <button type="button" class="p-live-badge" id="p-live-toggle" hidden title="Pause or resume live broadcast">
         <span class="live-dot"></span><span id="p-live-lbl">LIVE</span>
       </button>
       <span class="p-timer" id="p-timer" title="Tap to start/pause · Double-tap to reset">00:00</span>
@@ -998,6 +1011,7 @@
       </div>
     </div>
 
+    <div class="p-preview-info">Private preview · Start opens slide 1 for everyone</div>
     <div class="p-ptr-bar">
       <button type="button" class="p-ptr-btn" id="p-laser-btn">
         <span class="p-ptr-dot red"></span><span id="p-laser-lbl">Laser: OFF</span>
@@ -1045,6 +1059,7 @@
   `;
   document.body.appendChild(consoleEl);
 
+  const elStartBtn = consoleEl.querySelector("#p-start-btn");
   const elLiveToggle = consoleEl.querySelector("#p-live-toggle");
   const elLiveLbl = consoleEl.querySelector("#p-live-lbl");
   const elTimer = consoleEl.querySelector("#p-timer");
@@ -1396,15 +1411,42 @@
   elTimer.addEventListener("click", () => { if (timerRunning) pauseTimer(); else startTimer(); });
   elTimer.addEventListener("dblclick", () => { pauseTimer(); timerElapsedSec = 0; updateTimerUI(); });
 
+  function updateBroadcastControls() {
+    const preview = !liveSession;
+    consoleEl.classList.toggle("is-preview", preview);
+    elStartBtn.hidden = !preview;
+    elLiveToggle.hidden = preview;
+    elQaPtrBtn.disabled = !isBroadcasting;
+    elLaserBtn.disabled = preview;
+    elLiveToggle.classList.toggle("is-paused", !isBroadcasting);
+    elLiveLbl.textContent = isBroadcasting ? "LIVE" : "PAUSED";
+  }
+
+  elStartBtn.addEventListener("click", () => {
+    if (!isPresenter || !privKey || liveSession) return;
+    elDrawer.classList.remove("is-open");
+    elDrawerBtn.classList.remove("active");
+    // Move privately before enabling slide-change broadcasts.
+    Reveal.slide(0, 0, -1);
+    liveSession = bytesToB64(crypto.getRandomValues(new Uint8Array(12)));
+    isBroadcasting = true;
+    updateBroadcastControls();
+    timerElapsedSec = 0;
+    updateTimerUI();
+    startTimer();
+    refreshPresenterConsole();
+    publishSigned(getCurrentStateObj(), { immediate: true });
+  });
+
   elLiveToggle.addEventListener("click", () => {
+    if (!isPresenter || !liveSession) return;
     if (isBroadcasting && qa.isOpen()) {
       qa.reset();
       publishQaPtrState();
     }
+    pausedState = isBroadcasting ? getCurrentStateObj() : null;
     isBroadcasting = !isBroadcasting;
-    elQaPtrBtn.disabled = !isBroadcasting;
-    elLiveToggle.classList.toggle("is-paused", !isBroadcasting);
-    elLiveLbl.textContent = isBroadcasting ? "LIVE" : "PAUSED";
+    updateBroadcastControls();
     if (isBroadcasting) publishStateNow();
   });
 
@@ -1445,10 +1487,14 @@
     if (presenterLaserOn) setPresenterLaser(false);
     qa.reset();
 
+    isBroadcasting = false;
+    liveSession = null;
+    pausedState = null;
+    pauseTimer();
     if (privKey) {
       await publishSigned({ type: "end", ts: Date.now(), seq: ++seq }, { force: true, immediate: true });
     }
-    pauseTimer();
+    showWaiting(true);
     isPresenter = false;
     guestLive = false;
     latestPresenterState = null;
@@ -1462,7 +1508,7 @@
 
   consoleEl.querySelector("#p-prev-btn").addEventListener("click", () => Reveal.prev());
   consoleEl.querySelector("#p-next-btn").addEventListener("click", () => {
-    if (!timerRunning && timerElapsedSec === 0) startTimer();
+    if (liveSession && !timerRunning && timerElapsedSec === 0) startTimer();
     Reveal.next();
   });
 
@@ -1645,17 +1691,23 @@
       privKey = await decryptPrivateKey(passphrase);
       qa.cancel();
       qa.reset();
-      elQaPtrBtn.disabled = false;
       isPresenter = true;
-      isBroadcasting = true;
-      elLiveToggle.classList.remove("is-paused");
-      elLiveLbl.textContent = "LIVE";
+      isBroadcasting = false;
+      liveSession = null;
+      pausedState = null;
+      pauseTimer();
+      timerElapsedSec = 0;
+      updateTimerUI();
+      updateBroadcastControls();
       try { sessionStorage.setItem("presenterPass", passphrase); } catch (_) {}
       closeLoginModal();
       document.body.classList.add("is-presenter-open");
+      showWaiting(false);
+      Reveal.slide(0, 0, -1);
       updateGuestPill();
       refreshPresenterConsole();
-      publishStateNow();
+      setSyncLog("Audience and monitor are on standby");
+      publishSigned({ type: "waiting", ts: Date.now(), seq: ++seq }, { force: true, immediate: true });
     } catch (_) {
       if (!silent) {
         loginErr.textContent = "Incorrect passphrase.";
@@ -1697,6 +1749,7 @@
     Reveal.on("fragmenthidden", onLocalSlideChange);
 
     startGuestSync();
+    if (isProjector || params.has("print-pdf")) return;
 
     let savedPass = null;
     try { savedPass = sessionStorage.getItem("presenterPass"); } catch (_) {}
