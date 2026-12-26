@@ -284,6 +284,7 @@ body.is-presenter-open .p-console {
   pointer-events: none;
 }
 
+.p-console.is-peeking .p-ptr-bar,
 .p-console.is-peeking .p-body,
 .p-console.is-peeking .p-slide-strip,
 .p-console.is-peeking .p-remote-lab,
@@ -295,6 +296,18 @@ body.is-presenter-open .p-console {
 .p-console.is-peeking .p-dock {
   pointer-events: auto;
   background: rgba(255, 255, 255, 0.94);
+}
+
+/* Keep slide navigation clear of the interactive plots and their toolbars. */
+.p-console.is-peeking .p-dock {
+  margin: auto 0 0 auto;
+  width: fit-content;
+  grid-template-columns: auto auto;
+  padding: 4px 8px;
+}
+
+.p-console.is-peeking .p-nav-btn {
+  padding: 8px 12px;
 }
 
 /* Topbar */

@@ -64,6 +64,85 @@
     return pt.matrixTransform(ctm.inverse());
   }
 
+  // Send only the initial conditions, in plot coordinates. Each screen runs
+  // the same integrator, independent of its viewport size and zoom.
+  const phaseLayers = new Map();
+  let phaseChangeQueued = false;
+  function notifyPhaseChange() {
+    // A preset may clear the plot and launch several orbits in one click.
+    if (phaseChangeQueued) return;
+    phaseChangeQueued = true;
+    queueMicrotask(() => {
+      phaseChangeQueued = false;
+      window.dispatchEvent(new Event("v5:phasechange"));
+    });
+  }
+
+  function phaseLayer(id, group, draw, limit, hud) {
+    const seeds = [];
+    function dropFirst() {
+      seeds.shift();
+      group.firstChild.remove();
+    }
+    function append(seed) {
+      if (seeds.length === limit) dropFirst();
+      seeds.push(seed);
+      draw(el("g", {}, group), ...seed);
+    }
+    function reset() {
+      seeds.length = 0;
+      group.replaceChildren();
+      if (hud) hud.classList.remove("visible");
+    }
+    function validSeed(seed) {
+      return Array.isArray(seed) && seed.length === 3 &&
+        Number.isFinite(seed[0]) && Number.isFinite(seed[1]) &&
+        (seed[2] === null || Object.values(C).includes(seed[2]) ||
+          (id === "fig1b" && seed[2] === "flux-3d"));
+    }
+    function restore(next) {
+      if (!Array.isArray(next) || next.length > limit || !next.every(validSeed)) return;
+      // Preserve running animations on duplicate deliveries and when the
+      // oldest orbit falls off. Restoring never publishes a new change.
+      let keep = Math.min(seeds.length, next.length);
+      while (keep && !seeds.slice(-keep).every((seed, i) =>
+        seed.every((value, j) => value === next[i][j]))) keep--;
+      if (keep === 0) {
+        reset();
+      } else {
+        while (seeds.length > keep) dropFirst();
+      }
+      next.slice(keep).forEach(append);
+    }
+    phaseLayers.set(id, { group, snapshot: () => seeds.slice(), restore });
+    return {
+      launch(x, y, style = null) {
+        append([x, y, style]);
+        notifyPhaseChange();
+      },
+      clear() {
+        reset();
+        notifyPhaseChange();
+      },
+    };
+  }
+
+  window.v5Phase = {
+    snapshot(slide) {
+      const plots = {};
+      for (const [id, layer] of phaseLayers) {
+        if (slide?.contains(layer.group)) plots[id] = layer.snapshot();
+      }
+      return Object.keys(plots).length ? plots : undefined;
+    },
+    restore(slide, plots) {
+      if (!plots) return;
+      for (const [id, layer] of phaseLayers) {
+        if (slide?.contains(layer.group)) layer.restore(plots[id]);
+      }
+    },
+  };
+
   function pathFromPts(pts, sx, sy) {
     if (!pts || pts.length < 2) return "";
     let d = `M ${sx(pts[0][0]).toFixed(2)} ${sy(pts[0][1]).toFixed(2)}`;
@@ -516,7 +595,8 @@
       { x: 1, y: -1 / 3, name: "(1, −1/3)", color: C.vermilion, r: 0.045 },
     ];
 
-    function launchBaseOrbit(x0, oh0, customColor = null) {
+    const orbits = phaseLayer("fig1a", userOrbitsG, drawBaseOrbit, 7, hud);
+    function drawBaseOrbit(grp, x0, oh0, customColor) {
       const ok0 = 1 - oh0 - 2 * x0 + (2 / 3) * x0 * x0;
       const geom = oh0 < -0.005 ? "UNPHYS" : Math.abs(ok0) < 0.03 ? "FLAT" : ok0 > 0 ? "OPEN" : "CLOSED";
       const color = customColor || (oh0 < -0.005 ? C.vermilion : Math.abs(ok0) < 0.03 ? C.klein : ok0 > 0 ? C.emerald : C.klein);
@@ -524,12 +604,6 @@
       const fwd = integrate2D(baseRHS, x0, oh0, +1, data.xlim, data.ylim, stopPts, 320, 0.024);
       const bwd = integrate2D(baseRHS, x0, oh0, -1, data.xlim, data.ylim, stopPts, 180, 0.026);
 
-      // Keep at most 7 orbits so plot stays super crisp
-      while (userOrbitsG.childNodes.length >= 7) {
-        userOrbitsG.removeChild(userOrbitsG.firstChild);
-      }
-
-      const grp = el("g", {}, userOrbitsG);
       const dBwd = pathFromPts(bwd.pts, sx, sy);
       const dFwd = pathFromPts(fwd.pts, sx, sy);
 
@@ -599,28 +673,27 @@
       e.stopPropagation();
       const p = svgPointFromEvent(svg, e);
       if (p.x < pad.l || p.x > W - pad.r || p.y < pad.t || p.y > H - pad.b) return;
-      launchBaseOrbit(invX(p.x), invY(p.y));
+      orbits.launch(invX(p.x), invY(p.y));
     });
 
     // Expose preset triggers for toolbar pills
     window.v5Fig1aAction = function (action) {
       if (action === "clear") {
-        userOrbitsG.innerHTML = "";
-        hud.classList.remove("visible");
+        orbits.clear();
       } else if (action === "near-vminus") {
         // Straddle the exact stable manifold (Omega_k = 0) of V_- at Omega_h = 0.45!
         // Left (open) dives toward V_- then peels left to B1 (Milne); right (closed) peels right to B3 (V_+)!
-        userOrbitsG.innerHTML = "";
+        orbits.clear();
         const ohSeed = 0.45;
         const xFlat = (3 - Math.sqrt(3 + 6 * ohSeed)) / 2;
-        launchBaseOrbit(xFlat - 0.055, ohSeed, C.emerald);
-        launchBaseOrbit(xFlat + 0.055, ohSeed, C.vermilion);
+        orbits.launch(xFlat - 0.055, ohSeed, C.emerald);
+        orbits.launch(xFlat + 0.055, ohSeed, C.vermilion);
       } else if (action === "flat-lower") {
         const xf = -0.12;
         const ohf = 1 - 2 * xf + (2 / 3) * xf * xf;
-        launchBaseOrbit(xf, ohf, C.klein);
+        orbits.launch(xf, ohf, C.klein);
       } else if (action === "closed-drop") {
-        launchBaseOrbit(1.35, 0.95, C.violet);
+        orbits.launch(1.35, 0.95, C.violet);
       }
     };
   }
@@ -783,7 +856,9 @@
       { x: 1, y: 2 / 3, name: "L4 (static E-frame)", color: C.amber, r: 0.035 },
     ];
 
-    function launchLambdaOrbit(x0, ol0, customColor = null) {
+    const orbits = phaseLayer("fig1b", userOrbitsG, drawLambdaOrbit, 7, hud);
+    function drawLambdaOrbit(grp, x0, ol0, customColor) {
+      if (customColor === "flux-3d") return draw3DFluxLift(grp, x0, ol0);
       const ok0 = 1 - ol0 - 2 * x0 + (2 / 3) * x0 * x0;
       const geom = Math.abs(ok0) < 0.03 ? "FLAT" : ok0 > 0 ? "OPEN" : "CLOSED";
       const color = customColor || (Math.abs(ok0) < 0.03 ? C.klein : ok0 > 0 ? C.emerald : C.klein);
@@ -791,10 +866,6 @@
       const fwd = integrate2D(lambdaRHS, x0, ol0, +1, data.xlim, data.ylim, stopPts, 340, 0.024);
       const bwd = integrate2D(lambdaRHS, x0, ol0, -1, data.xlim, data.ylim, stopPts, 180, 0.026);
 
-      while (userOrbitsG.childNodes.length >= 7) {
-        userOrbitsG.removeChild(userOrbitsG.firstChild);
-      }
-      const grp = el("g", {}, userOrbitsG);
       const dBwd = pathFromPts(bwd.pts, sx, sy);
       const dFwd = pathFromPts(fwd.pts, sx, sy);
 
@@ -815,12 +886,11 @@
       hud.classList.add("visible");
     }
 
-    function launch3DFluxLift() {
+    function draw3DFluxLift(grp, x0, ol0) {
       // Full 3D integration starting near V_- with nonzero Omega_h = 0.35!
-      const pts3 = integrate3D(X_MINUS + 0.02, 0.06, 0.35, data.xlim, data.ylim, 380, 0.024);
+      const pts3 = integrate3D(x0, ol0, 0.35, data.xlim, data.ylim, 380, 0.024);
       const pts2 = pts3.map((p) => [p[0], p[1]]);
       const d3 = pathFromPts(pts2, sx, sy);
-      const grp = el("g", {}, userOrbitsG);
       const pNode = el("path", { d: d3, class: "user-orbit-fwd", stroke: C.vermilion, "stroke-dasharray": "7 3" }, grp);
       animateStrokeReveal(pNode, 1150);
       addFlowParticle(d3, C.vermilion, 3.6, 0, 4.8, grp, 0.98);
@@ -876,19 +946,18 @@
       e.stopPropagation();
       const p = svgPointFromEvent(svg, e);
       if (p.x < pad.l || p.x > W - pad.r || p.y < pad.t || p.y > H - pad.b) return;
-      launchLambdaOrbit(invX(p.x), Math.max(0.01, invY(p.y)));
+      orbits.launch(invX(p.x), Math.max(0.01, invY(p.y)));
     });
 
     window.v5Fig1bAction = function (action) {
       if (action === "clear") {
-        userOrbitsG.innerHTML = "";
-        hud.classList.remove("visible");
+        orbits.clear();
       } else if (action === "open-l5") {
-        launchLambdaOrbit(-0.55, 0.34, C.emerald);
+        orbits.launch(-0.55, 0.34, C.emerald);
       } else if (action === "skim-l4") {
-        launchLambdaOrbit(0.96, 0.69, C.amber);
+        orbits.launch(0.96, 0.69, C.amber);
       } else if (action === "flux-3d") {
-        launch3DFluxLift();
+        orbits.launch(X_MINUS + 0.02, 0.06, "flux-3d");
       }
     };
   }
@@ -1753,16 +1822,20 @@
      7. SLIDE 6 — INTERACTIVE SINK / SADDLE / SOURCE LIVE PARTICLE LAUNCHER
      ======================================================================== */
   function attachLinearParticleLauncher(svg, cx, cy, W, H, mode, color) {
-    const trailG = el("g", {}, svg);
+    const trails = phaseLayer(mode, el("g", {}, svg), drawTrail, 6);
 
     svg.addEventListener("click", (e) => {
       e.stopPropagation();
       const p = svgPointFromEvent(svg, e);
-      let x = (p.x - cx) / 70;
-      let y = (p.y - cy) / 70;
+      trails.launch(p.x, p.y);
+    });
+
+    function drawTrail(grp, px, py) {
+      let x = (px - cx) / 70;
+      let y = (py - cy) / 70;
       if (Math.hypot(x, y) < 0.05) { x = 0.45; y = 0.35; }
 
-      const pts = [[p.x, p.y]];
+      const pts = [[px, py]];
       const dt = 0.035;
       for (let i = 0; i < 85; i++) {
         let vx, vy;
@@ -1777,16 +1850,14 @@
         if (mode === "sink" && Math.hypot(x, y) < 0.03) { pts.push([cx, cy]); break; }
       }
 
-      if (trailG.childNodes.length >= 6) trailG.removeChild(trailG.firstChild);
       let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
       for (let i = 1; i < pts.length; i++) d += ` L ${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`;
 
-      const grp = el("g", {}, trailG);
       const pathEl = el("path", { d, fill: "none", stroke: color, "stroke-width": 2.4, "stroke-linecap": "round" }, grp);
       animateStrokeReveal(pathEl, 720);
       addFlowParticle(d, color, 2.1, 0, 4.2, grp, 0.98);
       el("circle", { cx: pts[0][0], cy: pts[0][1], r: 3.8, fill: "#FFFFFF", stroke: color, "stroke-width": 2 }, grp);
-    });
+    }
   }
 
   function renderDSArchetypes() {

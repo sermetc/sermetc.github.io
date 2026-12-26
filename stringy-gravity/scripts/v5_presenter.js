@@ -248,6 +248,7 @@
   let guestFollowing = true;
   let latestPresenterState = null;
   let lastAppliedTs = 0;
+  let lastAppliedSeq = 0;
   let applyingRemote = false;
   let eventSource = null;
   let seq = 0;
@@ -303,6 +304,7 @@
     const idx = Reveal.getIndices();
     return {
       type: "state",
+      orbits: window.v5Phase?.snapshot(Reveal.getCurrentSlide()),
       h: idx.h || 0,
       v: idx.v || 0,
       f: typeof idx.f === "number" ? idx.f : -1,
@@ -401,34 +403,15 @@
   async function publishActionNow(action, val, opts = {}) {
     applyInteractiveAction(action, val);
     if (!isPresenter || !isBroadcasting) return;
-    const idx = Reveal.getIndices();
-    await publishSigned({
-      type: "action",
-      h: idx.h || 0,
-      v: idx.v || 0,
-      f: typeof idx.f === "number" ? idx.f : -1,
-      action,
-      val,
-      qa: qaPtrEnabled,
-      qt: qaPtrEnabled ? qaToken : "",
-      ts: Date.now(),
-      seq: ++seq,
-    }, opts);
+    // The chart publishes its complete state once, including multi-orbit
+    // presets. Sending the action too would draw the same orbit twice.
+    if (action === "fig1a" || action === "fig1b") return;
+    await publishSigned({ ...getCurrentStateObj(), type: "action", action, val }, opts);
   }
 
   async function publishQaPtrState() {
     if (!isPresenter || !privKey) return;
-    const idx = Reveal.getIndices();
-    await publishSigned({
-      type: "qa-ptr",
-      h: idx.h || 0,
-      v: idx.v || 0,
-      f: typeof idx.f === "number" ? idx.f : -1,
-      qa: qaPtrEnabled,
-      qt: qaPtrEnabled ? qaToken : "",
-      ts: Date.now(),
-      seq: ++seq,
-    }, { immediate: true });
+    await publishSigned({ ...getCurrentStateObj(), type: "qa-ptr" }, { immediate: true });
   }
 
   // ========================================================================
@@ -800,12 +783,24 @@
     updateGuestPill();
   }
 
+  function followPresenterSlide(msg) {
+    applyingRemote = true;
+    const cur = Reveal.getIndices();
+    const targetF = typeof msg.f === "number" ? msg.f : -1;
+    if (cur.h !== msg.h || cur.v !== (msg.v || 0) || (cur.f ?? -1) !== targetF) {
+      Reveal.slide(msg.h, msg.v || 0, targetF);
+    }
+    window.v5Phase?.restore(Reveal.getCurrentSlide(), msg.orbits);
+    setTimeout(() => { applyingRemote = false; }, 160);
+  }
+
   function handleVerifiedMessage(msg, isInitialPoll) {
     if (!msg || typeof msg.ts !== "number") return;
-    if (msg.ts <= lastAppliedTs) return;
+    if (msg.ts < lastAppliedTs || (msg.ts === lastAppliedTs && (msg.seq || 0) <= lastAppliedSeq)) return;
     if (Date.now() - msg.ts > 3 * 3600 * 1000) return;
 
     lastAppliedTs = msg.ts;
+    lastAppliedSeq = msg.seq || 0;
 
     if (msg.type === "end") {
       guestLive = false;
@@ -829,10 +824,9 @@
       guestLive = true;
       latestPresenterState = msg;
       applyQaPermissionFromMsg(msg);
-      if (isInitialPoll && !isPresenter && (guestFollowing || isProjector) && typeof msg.h === "number") {
-        applyingRemote = true;
-        Reveal.slide(msg.h, msg.v || 0, typeof msg.f === "number" ? msg.f : -1);
-        setTimeout(() => { applyingRemote = false; }, 160);
+      // A Q&A toggle can replace the pending orbit update on the HTTP relay.
+      if ((isInitialPoll || msg.orbits) && !isPresenter && (guestFollowing || isProjector) && typeof msg.h === "number") {
+        followPresenterSlide(msg);
       }
       return;
     }
@@ -846,16 +840,10 @@
       if (isPresenter) return;
       if (!guestFollowing && !isProjector) return;
 
-      applyingRemote = true;
-      const cur = Reveal.getIndices();
-      const targetF = typeof msg.f === "number" ? msg.f : -1;
-      if (cur.h !== msg.h || cur.v !== msg.v || (cur.f ?? -1) !== targetF) {
-        Reveal.slide(msg.h, msg.v, targetF);
-      }
+      followPresenterSlide(msg);
       if (msg.type === "action") {
         setTimeout(() => applyInteractiveAction(msg.action, msg.val), isInitialPoll ? 220 : 60);
       }
-      setTimeout(() => { applyingRemote = false; }, 160);
     }
   }
 
@@ -1005,12 +993,7 @@
     } else {
       guestFollowing = true;
       updateGuestPill();
-      if (latestPresenterState) {
-        applyingRemote = true;
-        const m = latestPresenterState;
-        Reveal.slide(m.h, m.v, typeof m.f === "number" ? m.f : -1);
-        setTimeout(() => { applyingRemote = false; }, 160);
-      }
+      if (latestPresenterState) followPresenterSlide(latestPresenterState);
     }
   });
 
@@ -1501,6 +1484,7 @@
   }
 
   function initPresenterBridge() {
+    window.addEventListener("v5:phasechange", publishStateNow);
     Reveal.on("slidechanged", onLocalSlideChange);
     Reveal.on("fragmentshown", onLocalSlideChange);
     Reveal.on("fragmenthidden", onLocalSlideChange);
